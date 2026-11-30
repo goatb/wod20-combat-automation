@@ -17,6 +17,15 @@
   </div>
   {{/if}}
 
+  {{#if damageTypes}}
+  <div class="form-group">
+    <label>{{localize "WCA.Dialog.DamageType"}}</label>
+    <select name="damageType">
+      {{#each damageTypes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </div>
+  {{/if}}
+
   {{#if showOffhand}}
   <div class="form-group">
     <label>{{localize "WCA.Dialog.Offhand"}}</label>

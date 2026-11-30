@@ -27,7 +27,7 @@ The module doesn't change any system files. The system's own weapon dialogs keep
    - the difficulty and the difficulty modifier;
    - offhand (+1 difficulty);
    - Willpower (+1 success; spends 1 temporary Willpower).
-4. The card posts the attack roll. On a hit, **Roll damage** appears for the attacker's owner (and the GM). The damage pool is the damage attribute + the weapon bonus + one die per attack success beyond the first.
+4. The card posts the attack roll. On a hit, **Roll damage** appears for the attacker's owner (and the GM). The damage pool is the damage attribute + the weapon bonus + one die per attack success beyond the first. The damage dialog has a **Damage type** dropdown, pre-set from the weapon, for changing the type by hand. The card notes when it was changed.
 
 ### Where the numbers come from
 | Part | Read from |

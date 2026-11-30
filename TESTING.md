@@ -26,6 +26,7 @@ Tick each case in a test world on Foundry v12.331 with `worldofdarkness` 4.2.12.
 - [ ] Attack with 0 successes → **Failure**, "The attack missed", no damage button.
 - [ ] On the damage roll, 1s are **not** struck through and a 10 counts as 1.
 - [ ] Damage roll with 0 successes on a hit → card shows "Health levels: 1" with the minimum-damage note.
+- [ ] The damage dialog's **Damage type** dropdown is pre-set from the weapon. Changing it changes the card's damage type and adds a "changed by hand" note.
 - [ ] Extra attack successes add damage dice (e.g. 3 attack successes → "Extra successes 2").
 
 ### Permissions and roll modes
@@ -50,7 +51,7 @@ Tick each case in a test world on Foundry v12.331 with `worldofdarkness` 4.2.12.
 - Dodge vs melee (difficulty 6) and vs ranged (difficulty 8)
 - Block with Melee and with Brawl vs melee, with a changed difficulty; block buttons unavailable vs ranged; Brawl block vs lethal without Fortitude/armor (claws/bites exempt)
 - 1s cancelling on a soak roll
-- Armor, armor-to-bashing conversion, piercing/AP, armor vs fire/sun, armor-destroyed note
+- Armor, armor-to-bashing conversion (lethal and bashing only, never aggravated), piercing/AP, armor vs fire/sun, armor-destroyed note
 - Token bar updating after damage on a linked PC and an unlinked NPC
 - Overflow past Incapacitated (book-style bashing → lethal upgrade, stops at max)
 - A hit fully soaked to 0; Undo (unchanged actor and changed actor)

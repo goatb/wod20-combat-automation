@@ -36,10 +36,12 @@
   "WCA.Card.Botched": "The attack botched. The GM decides what goes wrong.",
   "WCA.Card.DamageTypeMissing": "The weapon has no damage type set; treated as bashing.",
   "WCA.Card.NoDamageRoll": "This weapon has no damage roll.",
+  "WCA.Card.DamageTypeChanged": "Damage type changed by hand (weapon: {from}).",
 
   "WCA.Dialog.AttackTitle": "{weapon}: attack",
   "WCA.Dialog.DamageTitle": "{weapon}: damage",
   "WCA.Dialog.DiceModifier": "Dice modifier",
+  "WCA.Dialog.DamageType": "Damage type",
   "WCA.Dialog.Difficulty": "Difficulty",
   "WCA.Dialog.DifficultyModifier": "Difficulty modifier",
   "WCA.Dialog.Offhand": "Offhand (+1 difficulty)",

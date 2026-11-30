@@ -109,6 +109,7 @@ function buildContext(state) {
     const notes = [];
     if (d.minApplied) notes.push(t("WCA.Card.MinimumDamage", { n: HOUSE_RULES.minimumDamageOnHit }));
     if (d.poolRaised) notes.push(t("WCA.Card.MinimumPool", { n: HOUSE_RULES.minimumDamagePool }));
+    if (d.weaponType && d.type !== d.weaponType) notes.push(t("WCA.Card.DamageTypeChanged", { from: damageTypeLabel(d.weaponType) }));
     sections.push({
       id: "damage",
       title: `${t("WCA.Card.Damage")} (${damageTypeLabel(d.type)})`,
@@ -288,7 +289,8 @@ async function rollDamage(message) {
     parts: pool.parts,
     baseDice,
     difficulty: 6,
-    showDifficulty: true
+    showDifficulty: true,
+    damageType: state.weapon.damage.type
   });
   if (!opts) return;
 
@@ -308,7 +310,9 @@ async function rollDamage(message) {
   }
 
   state.damage = {
-    parts, dice, difficulty, type: state.weapon.damage.type,
+    parts, dice, difficulty,
+    type: opts.damageType || state.weapon.damage.type,
+    weaponType: state.weapon.damage.type,
     result, successes, minApplied, poolRaised: dice > rawDice
   };
   state.step = "done";

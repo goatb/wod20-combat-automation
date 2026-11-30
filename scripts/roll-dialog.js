@@ -17,14 +17,21 @@ export function formatPool(parts, total) {
  */
 export async function promptRoll({
   title, parts, baseDice, difficulty = 6, showDifficulty = true,
-  showOffhand = false, allowWillpower = false, willpowerAvailable = 0, notes = [], skip = false
+  showOffhand = false, allowWillpower = false, willpowerAvailable = 0, notes = [], skip = false,
+  damageType = null
 }) {
-  const defaults = { diceMod: 0, difficulty, diffMod: 0, offhand: false, willpower: false };
+  const defaults = { diceMod: 0, difficulty, diffMod: 0, offhand: false, willpower: false, damageType };
   if (skip || !game.settings.get(MODULE_ID, "showRollDialog")) return defaults;
+
+  const damageTypes = damageType
+    ? Object.entries(CONFIG.worldofdarkness?.damageTypes ?? {}).map(([value, label]) => ({
+      value, label: game.i18n.localize(label), selected: value === damageType
+    }))
+    : null;
 
   const content = await renderTemplate(TEMPLATES.rollDialog, {
     summary: formatPool(parts, baseDice),
-    difficulty, showDifficulty, showOffhand, allowWillpower, willpowerAvailable, notes
+    difficulty, showDifficulty, showOffhand, allowWillpower, willpowerAvailable, notes, damageTypes
   });
 
   return new Promise(resolve => {
@@ -45,7 +52,8 @@ export async function promptRoll({
               difficulty: showDifficulty ? (parseInt(form.elements.difficulty?.value) || difficulty) : difficulty,
               diffMod: showDifficulty ? int("diffMod") : 0,
               offhand: !!form.elements.offhand?.checked,
-              willpower: !!form.elements.willpower?.checked
+              willpower: !!form.elements.willpower?.checked,
+              damageType: form.elements.damageType?.value || damageType
             });
           }
         },
