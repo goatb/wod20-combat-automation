@@ -1,0 +1,54 @@
+<div class="wca-card" data-wca-step="{{step}}">
+  <header class="wca-header">
+    <div class="wca-combatant">
+      <img src="{{attacker.img}}" alt=""/>
+      <span>{{attacker.name}}</span>
+    </div>
+    <i class="fa-solid fa-arrow-right wca-arrow"></i>
+    <div class="wca-combatant">
+      {{#if target}}
+        <img src="{{target.img}}" alt=""/>
+        <span>{{target.name}}</span>
+      {{else}}
+        <span class="wca-muted">{{localize "WCA.Card.NoTarget"}}</span>
+      {{/if}}
+    </div>
+  </header>
+
+  <div class="wca-weapon">
+    <img src="{{weapon.img}}" alt=""/>
+    <span class="wca-weapon-name">{{weapon.name}}</span>
+    <span class="wca-weapon-code">{{weapon.code}}</span>
+  </div>
+
+  {{#each sections}}
+  <section class="wca-section wca-{{id}}">
+    <div class="wca-section-title">
+      <span>{{title}}</span>
+      {{#if result}}<span class="wca-result wca-{{result.outcome}}">{{result.text}}</span>{{/if}}
+    </div>
+    <div class="wca-pool">{{pool}}</div>
+    {{#if difficulty}}<div class="wca-difficulty">{{difficulty}}</div>{{/if}}
+    {{#if dice.length}}
+    <ol class="wca-dice">
+      {{#each dice}}<li class="wca-die {{cls}}" title="{{title}}">{{value}}</li>{{/each}}
+    </ol>
+    {{/if}}
+    {{#each notes}}<div class="wca-note">{{this}}</div>{{/each}}
+  </section>
+  {{/each}}
+
+  {{#if notes.length}}
+  <footer class="wca-notes">
+    {{#each notes}}<div class="wca-note">{{this}}</div>{{/each}}
+  </footer>
+  {{/if}}
+
+  {{#if buttons.length}}
+  <div class="wca-buttons">
+    {{#each buttons}}
+      <button type="button" data-wca-action="{{action}}" data-wca-role="{{role}}">{{{icon}}} {{label}}</button>
+    {{/each}}
+  </div>
+  {{/if}}
+</div>

@@ -1,0 +1,76 @@
+import { WEAPON_TYPES } from "./config.js";
+import { startAttack } from "./card.js";
+import { attackWeapons } from "./actor-data.js";
+import { isEnabled } from "./settings.js";
+
+const t = key => game.i18n.localize(key);
+
+/** Add an Attack icon to each weapon row on the system's (V1) actor sheets. */
+export function onRenderActorSheet(sheet, html) {
+  if (!isEnabled()) return;
+  const actor = sheet.actor;
+  if (!actor?.isOwner) return;
+
+  html.find(".item-row-area").each((_, row) => {
+    const roll = row.querySelector('[data-object="Melee"][data-itemid], [data-object="Ranged"][data-itemid]');
+    if (!roll) return;
+    const item = actor.items.get(roll.dataset.itemid);
+    if (!item || !WEAPON_TYPES.includes(item.type)) return;
+
+    const holder = row.querySelector(".pullRight") ?? row;
+    const wrap = document.createElement("div");
+    wrap.className = "pullLeft pointer wca-sheet-attack";
+    wrap.innerHTML = `<a title="${t("WCA.UI.AttackTooltip")}"><i class="icon fa-solid fa-crosshairs"></i></a>`;
+    wrap.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const token = sheet.token ?? actor.token ?? actor.getActiveTokens()[0] ?? null;
+      startAttack({ actor, item, token });
+    });
+    holder.prepend(wrap);
+  });
+}
+
+/** Pick a weapon from a small dialog. Resolves to the Item, or null. */
+export async function pickWeapon(actor) {
+  const weapons = attackWeapons(actor);
+  if (!weapons.length) {
+    ui.notifications.warn(t("WCA.Notify.NoWeapons"));
+    return null;
+  }
+  if (weapons.length === 1) return weapons[0];
+
+  return new Promise(resolve => {
+    let done = false;
+    const finish = v => { if (!done) { done = true; resolve(v); } };
+    const buttons = {};
+    for (const w of weapons) {
+      buttons[w.id] = { label: w.name, callback: () => finish(w) };
+    }
+    new Dialog({
+      title: t("WCA.UI.PickWeapon"),
+      content: `<p>${t("WCA.UI.PickWeaponHint")}</p>`,
+      buttons,
+      close: () => finish(null)
+    }, { classes: ["dialog", "wca-dialog", "wca-weapon-picker"] }).render(true);
+  });
+}
+
+/** Attack button on the token HUD. */
+export function onRenderTokenHUD(hud, html) {
+  if (!isEnabled()) return;
+  const token = hud.object;
+  const actor = token?.actor;
+  if (!actor?.isOwner) return;
+
+  const button = document.createElement("div");
+  button.className = "control-icon wca-hud-attack";
+  button.title = t("WCA.UI.AttackTooltip");
+  button.innerHTML = '<i class="fa-solid fa-crosshairs"></i>';
+  button.addEventListener("click", async event => {
+    event.preventDefault();
+    const item = await pickWeapon(actor);
+    if (item) startAttack({ actor, item, token });
+  });
+  html.find(".col.left").append(button);
+}

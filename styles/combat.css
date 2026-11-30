@@ -1,0 +1,49 @@
+.wca-card { display: flex; flex-direction: column; gap: 6px; font-size: var(--font-size-13, 13px); }
+
+.wca-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.wca-combatant { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; font-weight: bold; }
+.wca-combatant:last-child { justify-content: flex-end; text-align: right; }
+.wca-combatant img { width: 28px; height: 28px; border: none; object-fit: contain; flex: none; }
+.wca-combatant span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wca-arrow { flex: none; opacity: 0.6; }
+.wca-muted { opacity: 0.6; font-weight: normal; }
+
+.wca-weapon { display: flex; align-items: center; gap: 6px; padding: 2px 0; border-top: 1px solid rgba(0,0,0,0.2); border-bottom: 1px solid rgba(0,0,0,0.2); }
+.wca-weapon img { width: 20px; height: 20px; border: none; flex: none; }
+.wca-weapon-name { flex: 1; font-weight: bold; }
+.wca-weapon-code { opacity: 0.8; }
+
+.wca-section { padding: 4px 6px; border-radius: 4px; background: rgba(0,0,0,0.06); }
+.wca-section-title { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 2px; }
+.wca-pool, .wca-difficulty { font-size: 0.92em; }
+.wca-note { font-size: 0.88em; font-style: italic; opacity: 0.85; }
+
+.wca-result.wca-success { color: #1d6b2c; }
+.wca-result.wca-failure { color: #7a5b00; }
+.wca-result.wca-botch { color: #a01616; }
+
+.wca-dice { display: flex; flex-wrap: wrap; gap: 3px; list-style: none; margin: 4px 0 2px; padding: 0; }
+.wca-die {
+  width: 22px; height: 22px; line-height: 22px; text-align: center; font-weight: bold;
+  border-radius: 4px; border: 1px solid rgba(0,0,0,0.35); background: rgba(255,255,255,0.6);
+}
+.wca-die.wca-success { background: #cfe8d2; }
+.wca-die.wca-ten { background: #9fd8a8; box-shadow: inset 0 0 0 2px #1d6b2c; }
+.wca-die.wca-one { background: #f1c6c6; }
+.wca-die.wca-fail { opacity: 0.55; }
+.wca-die.wca-cancelled { text-decoration: line-through; opacity: 0.45; }
+
+.wca-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
+.wca-buttons button { flex: 1 1 45%; line-height: 24px; }
+
+/* system dark-mode chat */
+.dark-theme .wca-section { background: rgba(255,255,255,0.06); }
+.dark-theme .wca-die { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); }
+.dark-theme .wca-result.wca-success { color: #7fd48c; }
+.dark-theme .wca-result.wca-failure { color: #e0c060; }
+.dark-theme .wca-result.wca-botch { color: #ff8a8a; }
+
+.wca-dialog .wca-pool-summary { font-weight: bold; }
+.wca-dialog .wca-dialog-notes { font-size: 0.9em; font-style: italic; }
+.wca-weapon-picker .dialog-buttons { flex-direction: column; }
+.wca-sheet-attack a { padding: 0 2px; }

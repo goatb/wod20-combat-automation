@@ -1,0 +1,60 @@
+import { MODULE_ID, TEMPLATES, HOUSE_RULES } from "./config.js";
+import { registerSettings, isEnabled } from "./settings.js";
+import { startAttack, onRenderChatMessage, getCardState } from "./card.js";
+import { onRenderActorSheet, onRenderTokenHUD, pickWeapon } from "./ui-hooks.js";
+import { evaluateFaces } from "./dice.js";
+import { log } from "./logger.js";
+
+/** Resolve the weapon argument of the API: an Item, an item id, or an item name. */
+function resolveWeapon(actor, weapon) {
+  if (!weapon) return null;
+  if (weapon instanceof Item) return weapon;
+  return actor.items.get(weapon) ?? actor.items.getName(weapon) ?? null;
+}
+
+const api = {
+  /**
+   * Start an attack card.
+   * @param {Actor} actor
+   * @param {Item|string} [weapon]  Item, item id or item name; prompts if omitted
+   * @param {Array<Token|TokenDocument>} [targets]  defaults to the user's targets
+   * @param {object} [options]  { token, skipDialog }
+   */
+  async attack(actor, weapon, targets, options = {}) {
+    if (!actor) {
+      const token = canvas.tokens?.controlled[0];
+      actor = token?.actor;
+      options.token ??= token;
+    }
+    if (!actor) return ui.notifications.warn(game.i18n.localize("WCA.Notify.NoActor"));
+    const item = resolveWeapon(actor, weapon) ?? await pickWeapon(actor);
+    if (!item) return null;
+    return startAttack({ actor, item, targets, token: options.token, skipDialog: options.skipDialog });
+  },
+  getCardState,
+  HOUSE_RULES,
+  evaluateFaces
+};
+
+Hooks.once("init", async () => {
+  registerSettings();
+  await loadTemplates(Object.values(TEMPLATES));
+  game.modules.get(MODULE_ID).api = api;
+  log.info("initialised");
+});
+
+Hooks.once("ready", () => {
+  if (game.system.id !== "worldofdarkness") {
+    ui.notifications.error(game.i18n.localize("WCA.Notify.WrongSystem"));
+    return;
+  }
+  if (!isEnabled()) return;
+  Hooks.on("renderActorSheet", onRenderActorSheet);
+  Hooks.on("renderTokenHUD", onRenderTokenHUD);
+});
+
+// Registered at load so cards already in the log get their buttons wired on first render.
+Hooks.on("renderChatMessage", (message, html) => {
+  if (!isEnabled()) return;
+  onRenderChatMessage(message, html);
+});

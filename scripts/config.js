@@ -1,0 +1,37 @@
+export const MODULE_ID = "wod20-combat-automation";
+export const FLAG_KEY = "combat";
+export const CARD_VERSION = 1;
+
+export const TEMPLATES = {
+  card: `modules/${MODULE_ID}/templates/combat-card.hbs`,
+  rollDialog: `modules/${MODULE_ID}/templates/roll-dialog.hbs`
+};
+
+/**
+ * Table house rules. These override the system's own dice settings for rolls made by this module.
+ * Change them here; nothing else in the module hardcodes them.
+ *
+ * - standard: attack, dodge, block, soak and every other non-damage roll
+ * - damage:   damage rolls
+ */
+export const HOUSE_RULES = {
+  standard: {
+    tenSuccesses: 2,          // a 10 counts as this many successes (no specialty needed)
+    onesCancel: true,         // each 1 cancels one success die
+    onesCancelTensFirst: true,// a 1 removes a 10 (all its successes) before an ordinary success
+    canBotch: true            // no success dice and at least one 1 = botch
+  },
+  damage: {
+    tenSuccesses: 1,
+    onesCancel: false,
+    onesCancelTensFirst: false,
+    canBotch: false
+  },
+  // A successful attack always does at least this much damage, whatever the damage roll (it can still be soaked).
+  minimumDamageOnHit: 1,
+  // V20 p. 272: damage dice pools are never lower than one die.
+  minimumDamagePool: 1,
+  maxDifficulty: 10
+};
+
+export const WEAPON_TYPES = ["Melee Weapon", "Ranged Weapon"];

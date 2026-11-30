@@ -1,0 +1,39 @@
+<form class="wca-roll-dialog" autocomplete="off">
+  <p class="wca-pool-summary">{{summary}}</p>
+
+  <div class="form-group">
+    <label>{{localize "WCA.Dialog.DiceModifier"}}</label>
+    <input type="number" name="diceMod" value="0" step="1"/>
+  </div>
+
+  {{#if showDifficulty}}
+  <div class="form-group">
+    <label>{{localize "WCA.Dialog.Difficulty"}}</label>
+    <input type="number" name="difficulty" value="{{difficulty}}" min="2" max="10" step="1"/>
+  </div>
+  <div class="form-group">
+    <label>{{localize "WCA.Dialog.DifficultyModifier"}}</label>
+    <input type="number" name="diffMod" value="0" step="1"/>
+  </div>
+  {{/if}}
+
+  {{#if showOffhand}}
+  <div class="form-group">
+    <label>{{localize "WCA.Dialog.Offhand"}}</label>
+    <input type="checkbox" name="offhand"/>
+  </div>
+  {{/if}}
+
+  {{#if allowWillpower}}
+  <div class="form-group">
+    <label>{{localize "WCA.Dialog.Willpower"}} ({{willpowerAvailable}})</label>
+    <input type="checkbox" name="willpower" {{#unless willpowerAvailable}}disabled{{/unless}}/>
+  </div>
+  {{/if}}
+
+  {{#if notes.length}}
+  <ul class="wca-dialog-notes">
+    {{#each notes}}<li>{{this}}</li>{{/each}}
+  </ul>
+  {{/if}}
+</form>
