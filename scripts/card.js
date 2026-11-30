@@ -123,7 +123,7 @@ function buildContext(state) {
 
   const buttons = [];
   if (state.step === "damage") {
-    buttons.push({ action: "roll-damage", role: "attacker", label: t("WCA.Card.RollDamage"), icon: '<i class="fa-solid fa-burst"></i>' });
+    buttons.push({ action: "roll-damage", role: "attacker", label: t("WCA.Card.RollDamage"), title: t("WCA.Card.ShiftHint"), icon: '<i class="fa-solid fa-burst"></i>' });
   }
 
   const notes = [...(state.notes ?? [])];
@@ -272,7 +272,7 @@ export async function startAttack({ actor, item, token = null, targets = null, s
 /*  Step 2 (Phase 1): damage                    */
 /* -------------------------------------------- */
 
-async function rollDamage(message) {
+async function rollDamage(message, { skipDialog = false } = {}) {
   const state = foundry.utils.deepClone(getCardState(message));
   if (state?.step !== "damage") return;
 
@@ -290,7 +290,8 @@ async function rollDamage(message) {
     baseDice,
     difficulty: 6,
     showDifficulty: true,
-    damageType: state.weapon.damage.type
+    damageType: state.weapon.damage.type,
+    skip: skipDialog
   });
   if (!opts) return;
 
@@ -346,7 +347,8 @@ export function onRenderChatMessage(message, html) {
     busy.add(current.id);
     button.disabled = true;
     try {
-      await handler(current);
+      // shift-click skips the pre-roll dialog
+      await handler(current, { skipDialog: event.shiftKey });
     }
     catch (err) {
       log.error(err);

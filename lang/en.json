@@ -32,6 +32,7 @@
   "WCA.Card.MinimumDamage": "A successful attack always does at least {n} damage (house rule); it can still be soaked.",
   "WCA.Card.MinimumPool": "Damage pools are never lower than {n} die.",
   "WCA.Card.RollDamage": "Roll damage",
+  "WCA.Card.ShiftHint": "Shift-click to roll without the dialog",
   "WCA.Card.Missed": "The attack missed.",
   "WCA.Card.Botched": "The attack botched. The GM decides what goes wrong.",
   "WCA.Card.DamageTypeMissing": "The weapon has no damage type set; treated as bashing.",
@@ -64,7 +65,7 @@
   "WCA.Notify.ActionFailed": "That combat step failed. See the browser console for details.",
   "WCA.Notify.WrongSystem": "WoD20 Combat Automation only works with the World of Darkness 20th system.",
 
-  "WCA.UI.AttackTooltip": "Attack (combat card)",
+  "WCA.UI.AttackTooltip": "Attack (combat card). Shift-click to roll without the dialog.",
   "WCA.UI.PickWeapon": "Choose a weapon",
   "WCA.UI.PickWeaponHint": "Which weapon is this attack with?"
 }

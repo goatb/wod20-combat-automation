@@ -18,6 +18,9 @@ Tick each case in a test world on Foundry v12.331 with `worldofdarkness` 4.2.12.
 - [ ] Changing the dice modifier, difficulty, difficulty modifier and offhand changes the card's pool and difficulty text.
 - [ ] Willpower ticked: 1 temporary Willpower is spent and the card shows "+1 automatic success".
 - [ ] Turning off the per-user "Show pre-roll dialog" setting rolls straight away with the filled-in values.
+- [ ] Shift-click a weapon **name**: a combat card is posted with no dialog, and the system's dialog does not open. A plain click still opens the system's dialog.
+- [ ] Shift-click the sheet crosshairs and the HUD crosshairs: no roll dialog (the HUD still asks which weapon if there are several).
+- [ ] Shift-click **Roll damage**: rolls with no dialog, using the weapon's damage type.
 
 ### Dice rules (check the die faces on the card)
 - [ ] A 10 on the attack counts as 2 successes (green outline).

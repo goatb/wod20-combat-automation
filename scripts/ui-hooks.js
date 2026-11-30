@@ -21,13 +21,27 @@ export function onRenderActorSheet(sheet, html) {
     const wrap = document.createElement("div");
     wrap.className = "pullLeft pointer wca-sheet-attack";
     wrap.innerHTML = `<a title="${t("WCA.UI.AttackTooltip")}"><i class="icon fa-solid fa-crosshairs"></i></a>`;
+    const attack = skipDialog => {
+      const token = sheet.token ?? actor.token ?? actor.getActiveTokens()[0] ?? null;
+      startAttack({ actor, item, token, skipDialog });
+    };
+
+    // Attack icon: click = dialog, shift-click = roll straight away.
     wrap.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
-      const token = sheet.token ?? actor.token ?? actor.getActiveTokens()[0] ?? null;
-      startAttack({ actor, item, token });
+      attack(event.shiftKey);
     });
     holder.prepend(wrap);
+
+    // Shift-click on the weapon name: quick attack card instead of the system's dialog.
+    // Capture phase so it runs before the system's own (jQuery, bubbling) click handler.
+    roll.addEventListener("click", event => {
+      if (!event.shiftKey) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      attack(true);
+    }, { capture: true });
   });
 }
 
@@ -69,8 +83,9 @@ export function onRenderTokenHUD(hud, html) {
   button.innerHTML = '<i class="fa-solid fa-crosshairs"></i>';
   button.addEventListener("click", async event => {
     event.preventDefault();
+    const skipDialog = event.shiftKey;
     const item = await pickWeapon(actor);
-    if (item) startAttack({ actor, item, token });
+    if (item) startAttack({ actor, item, token, skipDialog });
   });
   html.find(".col.left").append(button);
 }

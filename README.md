@@ -29,6 +29,12 @@ The module doesn't change any system files. The system's own weapon dialogs keep
    - Willpower (+1 success; spends 1 temporary Willpower).
 4. The card posts the attack roll. On a hit, **Roll damage** appears for the attacker's owner (and the GM). The damage pool is the damage attribute + the weapon bonus + one die per attack success beyond the first. The damage dialog has a **Damage type** dropdown, pre-set from the weapon, for changing the type by hand. The card notes when it was changed.
 
+### Quick rolls (shift-click)
+Shift-click skips the pre-roll dialog and rolls with the filled-in values:
+- **Shift-click a weapon name** on the sheet. This starts a combat card instead of the system's own dialog; a normal click still opens the system dialog.
+- **Shift-click the crosshairs icon** on the sheet or the token HUD. On the HUD, the weapon picker still appears if the character has more than one weapon.
+- **Shift-click Roll damage** on the card.
+
 ### Where the numbers come from
 | Part | Read from |
 |---|---|
