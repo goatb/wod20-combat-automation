@@ -119,5 +119,8 @@
   "WCA.Notify.CantBlockLethal": "An unarmed block can't stop lethal or aggravated damage without Fortitude or armor (claws and bites excepted).",
   "WCA.Notify.NoGM": "A GM must be connected to advance a card you didn't post.",
   "WCA.UI.EquippedTooltip": "Equipped: only equipped weapons are offered on the token HUD (all of them if none are equipped).",
-  "WCA.Dialog.SoakTypeHint": "Changing the damage type or ticking fire/sunlight recalculates the soak pool when you roll."
+  "WCA.Dialog.SoakTypeHint": "Changing the damage type or ticking fire/sunlight recalculates the soak pool when you roll.",
+  "WCA.Notify.AutoSoakNoTarget": "Auto-soak skipped: the card has no target.",
+  "WCA.Notify.AutoSoakPlayerOwned": "Auto-soak skipped: a player owns the target.",
+  "WCA.Notify.AutoSoakFailed": "Auto-soak failed. See the browser console (F12) for details."
 }

@@ -37,7 +37,7 @@ Re-test with **Show pre-roll dialog** turned back on.
 ### Permissions and roll modes
 - [ ] A player attacking an NPC: only that player and the GM see the **Roll damage** button.
 - [ ] The GM can click **Roll damage** on a player's card.
-- [ ] Blind or private GM roll mode: the card is whispered and Dice So Nice respects it.
+- [ ] Blind or private GM roll mode, checked from a **second player's** screen: the card doesn't appear in their chat. (Dice So Nice may still animate dice for everyone unless its "hide 3D dice on secret rolls" setting is on.)
 - [ ] Dice So Nice animates the attack roll on posting and the damage roll when it's added. Check that no roll animates twice.
 - [ ] Without Dice So Nice, the card shows the faces and plays the dice sound.
 
@@ -78,7 +78,7 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Rolled damage ≥ 2× armor rating: "destroyed" note.
 - [ ] 1s cancel on a soak roll, and a botched soak counts as 0.
 - [ ] **No soak** (GM only) gives the full damage.
-- [ ] "Auto-roll soak for GM-owned NPCs" on: a player's damage roll against an NPC is followed by an automatic soak.
+- [ ] "Auto-roll soak for GM-owned NPCs" on: a damage roll against an NPC no player owns is followed by an automatic soak. If it's skipped, the GM gets a notice saying why.
 - [ ] Changing the **Damage type** dropdown before soaking changes the soak (e.g. lethal → bashing for a mortal). The damage and soak dialogs also have the dropdown.
 - [ ] The sheet's **equipped** checkbox (before the crosshairs) saves, and the token HUD lists only equipped weapons (all if none are).
 

@@ -400,8 +400,10 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     flags: { [MODULE_ID]: { [FLAG_KEY]: state } }
   };
   if (roll && !game.dice3d) chatData.sound = CONFIG.sounds.dice;
-  ChatMessage.applyRollMode(chatData, game.settings.get("core", "rollMode"));
-  return ChatMessage.create(chatData);
+  const rollMode = game.settings.get("core", "rollMode");
+  ChatMessage.applyRollMode(chatData, rollMode);
+  log.debug("roll mode", rollMode, { whisper: chatData.whisper, blind: chatData.blind });
+  return ChatMessage.create(chatData, { rollMode });
 }
 
 /* -------------------------------------------- */
@@ -528,21 +530,29 @@ async function rollDamage(message, { skipDialog = false } = {}) {
 /** Roll soak for GM-owned targets automatically when the world setting asks for it. */
 async function maybeAutoSoak(messageId, state) {
   if (!setting("autoSoakNpc")) return;
+  // Tell the GM why it didn't happen, so the setting never fails silently.
+  const skip = key => {
+    log.info("auto soak skipped:", key);
+    if (game.user.isGM) ui.notifications.info(t(`WCA.Notify.AutoSoak${key}`));
+  };
   const target = state.target ? refActor(state.target) : null;
-  if (!target) return log.debug("auto soak skipped: no target on the card");
-  if (target.hasPlayerOwner) return log.debug("auto soak skipped: a player owns the target", target.name);
+  if (!target) return skip("NoTarget");
+  if (target.hasPlayerOwner) return skip("PlayerOwned");
   try {
     if (game.user.isGM) await gmAutoSoak(messageId);
     else if (hasRelay()) await asGM("autoSoak", messageId);
+    else log.info("auto soak skipped: no GM connected");
   }
   catch (err) {
-    log.warn("auto soak failed", err);
+    log.error("auto soak failed", err);
+    ui.notifications.error(t("WCA.Notify.AutoSoakFailed"));
   }
 }
 
 async function gmAutoSoak(messageId) {
   const message = game.messages.get(messageId);
   if (!message) return false;
+  log.info("auto soak for", getCardState(message)?.target?.name);
   await rollSoak(message, { skipDialog: true });
   return true;
 }
@@ -696,6 +706,8 @@ export function onRenderChatMessage(message, html) {
 
   const select = root.querySelector('select[data-wca-field="damageType"]');
   if (select) {
+    // Set the shown value from the card's data; don't rely on the "selected" attribute surviving in the stored HTML.
+    select.value = currentType(state);
     if (!canAct(state, "attacker")) select.disabled = true;
     else {
       select.addEventListener("change", () => {
