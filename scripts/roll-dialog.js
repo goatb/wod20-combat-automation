@@ -23,14 +23,24 @@ export async function promptRoll({
   showOffhand = false, allowWillpower = false, willpowerAvailable = 0, notes = [], skip = false,
   fields = []
 }) {
-  const fieldDefaults = Object.fromEntries(fields.map(f => [f.name, f.type === "checkbox" ? !!f.value : (Number(f.value) || 0)]));
+  const fieldValue = (f, raw) => {
+    if (f.type === "checkbox") return !!raw;
+    if (f.type === "select") return raw ?? f.value;
+    return parseInt(raw) || 0;
+  };
+  const fieldDefaults = Object.fromEntries(fields.map(f => [f.name, fieldValue(f, f.value)]));
   const defaults = { diceMod: 0, difficulty, diffMod: 0, offhand: false, willpower: false, fields: fieldDefaults };
   if (skip || !game.settings.get(MODULE_ID, "showRollDialog")) return defaults;
 
   const content = await renderTemplate(TEMPLATES.rollDialog, {
     summary: formatPool(parts, baseDice),
     difficulty, showDifficulty, showOffhand, allowWillpower, willpowerAvailable, notes,
-    fields: fields.map(f => ({ ...f, isCheckbox: f.type === "checkbox" }))
+    fields: fields.map(f => ({
+      ...f,
+      isCheckbox: f.type === "checkbox",
+      isSelect: f.type === "select",
+      options: (f.options ?? []).map(o => ({ ...o, selected: o.value === f.value }))
+    }))
   });
 
   return new Promise(resolve => {
@@ -54,7 +64,7 @@ export async function promptRoll({
               willpower: !!form.elements.willpower?.checked,
               fields: Object.fromEntries(fields.map(f => {
                 const el = form.elements[`field-${f.name}`];
-                return [f.name, f.type === "checkbox" ? !!el?.checked : (parseInt(el?.value) || 0)];
+                return [f.name, fieldValue(f, f.type === "checkbox" ? el?.checked : el?.value)];
               }))
             });
           }

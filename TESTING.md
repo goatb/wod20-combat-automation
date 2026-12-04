@@ -53,7 +53,7 @@ Re-test with **Show pre-roll dialog** turned back on.
 ### Targeting and relay
 - [ ] Alt-click an enemy token you don't own: it becomes targeted. Alt-click again: untargeted. Alt+shift-click adds a second target.
 - [ ] Attack with no target: select the defender's token, click **Dodge**: the card picks up that token as the target.
-- [ ] Clicking a defense with the attacker's own token selected gives a warning.
+- [ ] Clicking a defense with the attacker's own token selected works, with a notice.
 - [ ] GM NPC attacks a player's PC: the player clicks **Dodge** and **Roll soak** on the GM's card and the card updates (relay). With no GM connected, the player gets a notice instead.
 
 ### Defense
@@ -69,7 +69,7 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Mortal, no armor, vs lethal: 0 dice, "Stamina can't soak lethal".
 - [ ] Mortal with armor vs lethal: armor dice only.
 - [ ] Plate (B2 L5 A2) vs a 6-lethal gun: "the hit becomes bashing", soak is Stamina + 2.
-- [ ] Same with armor piercing 2 in the attack dialog: stays lethal, armor 3.
+- [ ] Same with Armor piercing 2 on the gun's own sheet: stays lethal, armor 3.
 - [ ] Armor vs a fire attack with **Fire or sunlight** ticked: no armor dice.
 - [ ] Mortal vs aggravated: recorded as lethal; never converted to bashing.
 - [ ] Ghoul (Mortal variant) vs lethal: armor + Fortitude only.
@@ -79,7 +79,8 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] 1s cancel on a soak roll, and a botched soak counts as 0.
 - [ ] **No soak** (GM only) gives the full damage.
 - [ ] "Auto-roll soak for GM-owned NPCs" on: a player's damage roll against an NPC is followed by an automatic soak.
-- [ ] Changing the **Damage type** dropdown before soaking changes the soak (e.g. lethal → bashing for a mortal).
+- [ ] Changing the **Damage type** dropdown before soaking changes the soak (e.g. lethal → bashing for a mortal). The damage and soak dialogs also have the dropdown.
+- [ ] The sheet's **equipped** checkbox (before the crosshairs) saves, and the token HUD lists only equipped weapons (all if none are).
 
 ## Later phases
 - Apply wounds to the health track and token bar (linked PC and unlinked NPC)

@@ -108,15 +108,16 @@
   "WCA.Soak.Armor": "Armor",
   "WCA.Soak.Willpower": "Willpower",
   "WCA.Soak.Piercing": "Armor piercing removes {n} from the armor.",
-  "WCA.Dialog.Piercing": "Armor piercing (weapon or ammo)",
   "WCA.Dialog.DefenseTitle": "{name}: {defense}",
   "WCA.Dialog.SoakTitle": "{name}: soak ({type})",
   "WCA.Dialog.FireOrSun": "Fire or sunlight (armor doesn't protect)",
   "WCA.Dialog.MultipleActionsHint": "If this defense is one of several actions this turn, lower the dice modifier.",
   "WCA.Notify.TargetMissing": "The target on this card no longer exists.",
   "WCA.Notify.SelectDefender": "Select the defending token first, then click the button.",
-  "WCA.Notify.DefenderIsAttacker": "That's the attacker's token. Select the defender's token.",
+  "WCA.Notify.DefenderIsAttacker": "Defending with the attacker's own token.",
   "WCA.Notify.CantBlockRanged": "Ranged attacks can't be blocked.",
   "WCA.Notify.CantBlockLethal": "An unarmed block can't stop lethal or aggravated damage without Fortitude or armor (claws and bites excepted).",
-  "WCA.Notify.NoGM": "A GM must be connected to advance a card you didn't post."
+  "WCA.Notify.NoGM": "A GM must be connected to advance a card you didn't post.",
+  "WCA.UI.EquippedTooltip": "Equipped: only equipped weapons are offered on the token HUD (all of them if none are equipped).",
+  "WCA.Dialog.SoakTypeHint": "Changing the damage type or ticking fire/sunlight recalculates the soak pool when you roll."
 }

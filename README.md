@@ -22,14 +22,14 @@ The module doesn't change any system files. The system's own weapon dialogs keep
 2. Start the attack in one of these ways:
    - **Shift-click the weapon name** on the character sheet's Combat tab: rolls at once with no dialog.
    - Click the small **crosshairs icon** at the right-hand end of a weapon row (next to the chat, edit and delete icons): opens the pre-roll dialog.
-   - Right-click your token to open the **token HUD** and click the crosshairs icon in the left column (it asks which weapon if there's more than one).
+   - Right-click your token to open the **token HUD** and click the crosshairs icon in the left column. It asks which weapon if there's more than one, listing only weapons ticked as **equipped** (the checkbox just before the crosshairs on the sheet). If none are equipped, it lists them all.
    - From a macro: `game.modules.get("wod20-combat-automation").api.attack(actor, "Knife")`. With no actor, it uses your controlled token. With no weapon name, it asks.
-3. The pre-roll dialog shows the filled-in pool, e.g. "Dexterity 3 + Firearms 2 + Accuracy 1 = 6 dice". You can change the dice modifier, difficulty, difficulty modifier, offhand (+1 difficulty), **armor piercing** (from the weapon; raise it for AP ammo) and Willpower (+1 success).
+3. The pre-roll dialog shows the filled-in pool, e.g. "Dexterity 3 + Firearms 2 + Accuracy 1 = 6 dice". You can change the dice modifier, difficulty, difficulty modifier, offhand (+1 difficulty) and Willpower (+1 success). **Armor piercing** comes from the weapon's own sheet (the system's "Armor piercing" field); raise it there for AP ammo.
 4. On a hit, the card offers the defender **Dodge**, **Block (Brawl)** and **Block (Melee)** (blocks only against close combat), and **No defense**. Defense successes subtract from the attack's.
 5. If successes remain, **Roll damage** appears for the attacker: damage attribute + weapon bonus + one die per remaining success beyond the first.
 6. **Roll soak** appears for the defender. The card then shows the wounds taken.
 
-The card has a **Damage type** dropdown from the hit until soak, for changing the type by hand. Soak uses the type shown there.
+The damage type can be changed by hand from the hit until soak: in the **Damage type** dropdown on the card, or in the damage and soak dialogs. Soak uses the type shown on the card.
 
 ### Quick rolls (shift-click)
 Shift-click skips the pre-roll dialog and rolls with the filled-in values. It works on the weapon name, both crosshairs icons, and every button on the card. If the per-user **Show pre-roll dialog** setting is off, every click rolls straight away.

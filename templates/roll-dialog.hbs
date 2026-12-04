@@ -22,6 +22,10 @@
     <label>{{label}}</label>
     {{#if isCheckbox}}
     <input type="checkbox" name="field-{{name}}" {{#if value}}checked{{/if}}/>
+    {{else if isSelect}}
+    <select name="field-{{name}}">
+      {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
     {{else}}
     <input type="number" name="field-{{name}}" value="{{value}}" step="1"/>
     {{/if}}

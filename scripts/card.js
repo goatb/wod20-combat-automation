@@ -80,7 +80,8 @@ function resolveDefender(state) {
   }
   const token = canvas.tokens?.controlled?.[0];
   if (!token?.actor) return ui.notifications.warn(t("WCA.Notify.SelectDefender")), null;
-  if (token.document.uuid === state.attacker.tokenUuid) return ui.notifications.warn(t("WCA.Notify.DefenderIsAttacker")), null;
+  // Defending with the attacker's own token is allowed (misclicks happen); the card just says so.
+  if (token.document.uuid === state.attacker.tokenUuid) ui.notifications.info(t("WCA.Notify.DefenderIsAttacker"));
   if (!game.user.isGM && !token.actor.isOwner) return ui.notifications.warn(t("WCA.Notify.NotOwner")), null;
   state.target = combatantRef(token.actor, token);
   return token.actor;
@@ -89,6 +90,22 @@ function resolveDefender(state) {
 /** The damage type on the card now: the hand-picked one, else the weapon's. */
 function currentType(state) {
   return state.damageType ?? state.weapon.damage.type;
+}
+
+/** Damage type dropdown for a roll dialog. */
+function damageTypeField(state) {
+  return {
+    type: "select",
+    name: "damageType",
+    label: t("WCA.Card.DamageType"),
+    value: currentType(state),
+    options: DAMAGE_TYPES.map(value => ({ value, label: damageTypeLabel(value) }))
+  };
+}
+
+function setType(state, value) {
+  if (!DAMAGE_TYPES.includes(value)) return;
+  state.damageType = value === state.weapon.damage.type ? null : value;
 }
 
 /* -------------------------------------------- */
@@ -329,7 +346,6 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     allowWillpower: true,
     willpowerAvailable: willpowerAvailable(actor),
     notes: dialogNotes,
-    fields: [{ type: "number", name: "piercing", label: t("WCA.Dialog.Piercing"), value: weapon.piercing }],
     skip: skipDialog
   });
   if (!opts) return null;
@@ -367,7 +383,7 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     target: targetDoc ? combatantRef(targetDoc.actor, targetDoc) : null,
     weapon,
     damageType: null,
-    attack: { parts, dice, difficulty, result, piercing: Math.max(0, opts.fields.piercing) },
+    attack: { parts, dice, difficulty, result, piercing: Math.max(0, weapon.piercing) },
     defense: null,
     damage: null,
     soak: null,
@@ -477,9 +493,11 @@ async function rollDamage(message, { skipDialog = false } = {}) {
     parts: pool.parts,
     baseDice: sumParts(pool.parts),
     difficulty: 6,
+    fields: [damageTypeField(state)],
     skip: skipDialog
   });
   if (!opts) return;
+  setType(state, opts.fields.damageType);
 
   const parts = [...pool.parts];
   if (opts.diceMod) parts.push({ label: t("WCA.Card.Modifier"), value: opts.diceMod });
@@ -509,9 +527,10 @@ async function rollDamage(message, { skipDialog = false } = {}) {
 
 /** Roll soak for GM-owned targets automatically when the world setting asks for it. */
 async function maybeAutoSoak(messageId, state) {
-  if (!setting("autoSoakNpc") || !state.target) return;
-  const target = refActor(state.target);
-  if (!target || target.hasPlayerOwner) return;
+  if (!setting("autoSoakNpc")) return;
+  const target = state.target ? refActor(state.target) : null;
+  if (!target) return log.debug("auto soak skipped: no target on the card");
+  if (target.hasPlayerOwner) return log.debug("auto soak skipped: a player owns the target", target.name);
   try {
     if (game.user.isGM) await gmAutoSoak(messageId);
     else if (hasRelay()) await asGM("autoSoak", messageId);
@@ -557,14 +576,19 @@ async function rollSoak(message, { skipDialog = false } = {}) {
     difficulty: clampDifficulty(setting("soakDiff") + preview.diffMod),
     allowWillpower: true,
     willpowerAvailable: willpowerAvailable(actor),
-    notes: preview.notes,
-    fields: preview.armor.length ? [{ type: "checkbox", name: "fireOrSun", label: t("WCA.Dialog.FireOrSun"), value: false }] : [],
+    notes: [...preview.notes, t("WCA.Dialog.SoakTypeHint")],
+    fields: [
+      damageTypeField(state),
+      { type: "checkbox", name: "fireOrSun", label: t("WCA.Dialog.FireOrSun"), value: false }
+    ],
     skip: skipDialog
   });
   if (!opts) return;
 
-  const plan = opts.fields.fireOrSun
-    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, fireOrSun: true }, { HUMAN_TYPES, SHIFTER_TYPES })
+  // Rebuild the pool if the damage type or fire/sunlight was changed in the dialog.
+  setType(state, opts.fields.damageType);
+  const plan = (opts.fields.fireOrSun || currentType(state) !== preview.typeIn)
+    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, fireOrSun: !!opts.fields.fireOrSun }, { HUMAN_TYPES, SHIFTER_TYPES })
     : preview;
 
   const parts = [...plan.parts];
@@ -613,7 +637,7 @@ async function setDamageType(message, value) {
   const state = foundry.utils.deepClone(getCardState(message));
   if (!state || !DAMAGE_TYPES.includes(value)) return;
   if (!["defense", "damage", "soak"].includes(state.step)) return;
-  state.damageType = value === state.weapon.damage.type ? null : value;
+  setType(state, value);
   return updateCard(message, state);
 }
 

@@ -34,6 +34,15 @@ export function onRenderActorSheet(sheet, html) {
     });
     holder.prepend(wrap);
 
+    // Equipped checkbox before the crosshairs: only equipped weapons are offered on the token HUD.
+    const equip = document.createElement("div");
+    equip.className = "pullLeft wca-sheet-equip";
+    equip.innerHTML = `<input type="checkbox" title="${t("WCA.UI.EquippedTooltip")}" ${item.system.isequipped ? "checked" : ""}/>`;
+    const box = equip.querySelector("input");
+    box.addEventListener("click", event => event.stopPropagation());
+    box.addEventListener("change", () => item.update({ "system.isequipped": box.checked }));
+    holder.prepend(equip);
+
     // Shift-click on the weapon name: quick attack card instead of the system's dialog.
     // Capture phase so it runs before the system's own (jQuery, bubbling) click handler.
     roll.addEventListener("click", event => {
@@ -47,7 +56,10 @@ export function onRenderActorSheet(sheet, html) {
 
 /** Pick a weapon from a small dialog. Resolves to the Item, or null. */
 export async function pickWeapon(actor) {
-  const weapons = attackWeapons(actor);
+  const all = attackWeapons(actor);
+  // Only equipped weapons, unless none are equipped.
+  const equipped = all.filter(w => w.system.isequipped);
+  const weapons = equipped.length ? equipped : all;
   if (!weapons.length) {
     ui.notifications.warn(t("WCA.Notify.NoWeapons"));
     return null;
