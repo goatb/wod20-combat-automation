@@ -376,7 +376,7 @@ export async function startAttack({ actor, item, token = null, targets = null, s
       type: "select", name: "fireMode", label: t("WCA.Dialog.FireMode"), value: "single",
       options: modes.map(k => {
         const m = FIRE_MODES[k];
-        const rounds = m.rounds === "clip" ? t("WCA.Fire.Clip") : t("WCA.Fire.Rounds", { n: m.rounds });
+        const rounds = m.rounds === "magazine" ? t("WCA.Fire.Magazine") : t("WCA.Fire.Rounds", { n: m.rounds });
         const label = k === "single" ? t("WCA.Fire.single") : t("WCA.Fire.Option", { mode: t(`WCA.Fire.${k}`), dice: m.dice, diff: m.diff, rounds });
         return { value: k, label };
       })
@@ -400,10 +400,10 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   const fireMode = modes.includes(opts.fields.fireMode) ? opts.fields.fireMode : "single";
   const fire = FIRE_MODES[fireMode];
 
-  // Ammunition: bursts need 3 rounds; full auto and spray empty the clip.
+  // Ammunition: burst needs 3 rounds, full auto 10; spray empties the magazine.
   let rounds = 0;
   if (ammo.tracked) {
-    rounds = fire.rounds === "clip" ? ammo.value : fire.rounds;
+    rounds = fire.rounds === "magazine" ? ammo.value : fire.rounds;
     if (ammo.value < rounds) return ui.notifications.warn(t("WCA.Notify.NotEnoughAmmo", { weapon: item.name, n: rounds, value: ammo.value })), null;
   }
 
