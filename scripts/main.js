@@ -1,10 +1,11 @@
 import { MODULE_ID, TEMPLATES, HOUSE_RULES } from "./config.js";
 import { registerSettings, isEnabled } from "./settings.js";
-import { startAttack, onRenderChatMessage, getCardState } from "./card.js";
+import { startAttack, onRenderChatMessage, getCardState, rerollableSteps, rerollStep } from "./card.js";
 import { onRenderActorSheet, onRenderTokenHUD, pickWeapon } from "./ui-hooks.js";
 import { evaluateFaces } from "./dice.js";
 import { registerSocket } from "./socket.js";
 import { registerAltClickTargeting } from "./targeting.js";
+import { registerHealthHooks } from "./health.js";
 import { log } from "./logger.js";
 
 /** Resolve the weapon argument of the API: an Item, an item id, or an item name. */
@@ -58,6 +59,7 @@ Hooks.once("ready", () => {
     return;
   }
   if (!isEnabled()) return;
+  registerHealthHooks();
   Hooks.on("renderActorSheet", onRenderActorSheet);
   Hooks.on("renderTokenHUD", onRenderTokenHUD);
 });
@@ -69,4 +71,27 @@ Hooks.once("socketlib.ready", registerSocket);
 Hooks.on("renderChatMessage", (message, html) => {
   if (!isEnabled()) return;
   onRenderChatMessage(message, html);
+});
+
+// Right-click a combat card in the chat log: reroll one of its steps.
+Hooks.on("getChatLogEntryContext", (html, options) => {
+  const messageOf = li => game.messages.get((li[0] ?? li).dataset.messageId);
+  for (const key of ["attack", "defense", "damage", "soak"]) {
+    options.push({
+      name: game.i18n.localize(`WCA.Card.Reroll.${key}`),
+      icon: '<i class="fa-solid fa-dice-d10"></i>',
+      condition: li => {
+        if (!isEnabled()) return false;
+        const message = messageOf(li);
+        return !!message && rerollableSteps(message).includes(key);
+      },
+      callback: li => {
+        const message = messageOf(li);
+        if (message) rerollStep(message, key).catch(err => {
+          log.error(err);
+          ui.notifications.error(game.i18n.localize("WCA.Notify.ActionFailed"));
+        });
+      }
+    });
+  }
 });

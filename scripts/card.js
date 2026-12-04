@@ -11,6 +11,7 @@ import {
 } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
+import { readDamage, maxHealth, addWounds, writeDamage, deriveHealth, sameDamage, WOUND_TYPES } from "./health.js";
 import { log } from "./logger.js";
 
 const busy = new Set();
@@ -202,13 +203,31 @@ function buildContext(state) {
 
   if (state.wounds) {
     const w = state.wounds;
-    const notes = [...w.notes, t("WCA.Card.ApplyLater")];
+    const notes = [...w.notes];
     sections.push({
       id: "wounds",
       title: t("WCA.Card.Wounds"),
       pool: "",
       dice: [],
       result: { outcome: w.levels > 0 ? "botch" : "success", text: w.levels > 0 ? `${w.levels} ${damageTypeLabel(w.type)}` : t("WCA.Card.NoWounds") },
+      notes
+    });
+  }
+
+  if (state.applied) {
+    const ap = state.applied;
+    const short = { bashing: "B", lethal: "L", aggravated: "A" };
+    const notes = [];
+    if (ap.upgraded) notes.push(t("WCA.Card.Upgraded", { n: ap.upgraded }));
+    if (ap.lost) notes.push(t("WCA.Card.TrackFull", { n: ap.lost }));
+    if (ap.stunned) notes.push(t("WCA.Card.Stunned"));
+    if (ap.full) notes.push(t("WCA.Card.Incapacitated"));
+    sections.push({
+      id: "applied",
+      title: t("WCA.Card.Applied", { name: state.target?.name ?? "" }),
+      pool: WOUND_TYPES.map(k => `${short[k]} ${ap.before[k]} → ${ap.after[k]}`).join(" · "),
+      dice: [],
+      result: { outcome: "botch", text: ap.levelAfter ? `${game.i18n.localize(ap.levelAfter)}${ap.penaltyAfter > -99 ? ` (${ap.penaltyAfter})` : ""}` : t("WCA.Card.Healthy") },
       notes
     });
   }
@@ -226,6 +245,8 @@ function buildContext(state) {
     button("defend-none", "either", t("WCA.Defense.none"), "fa-forward", t("WCA.Card.NoDefenseHint"));
   }
   if (state.step === "damage") button("roll-damage", "attacker", t("WCA.Card.RollDamage"), "fa-burst");
+  if (state.step === "apply") button("apply-damage", "defender", t("WCA.Card.ApplyDamage"), "fa-heart-crack", t("WCA.Card.ApplyHint"));
+  if (state.step === "applied") button("undo-damage", "gm", t("WCA.Card.Undo"), "fa-rotate-left", t("WCA.Card.UndoHint"));
   if (state.step === "soak") {
     button("roll-soak", "defender", t("WCA.Card.RollSoak"), "fa-shield-heart");
     button("skip-soak", "gm", t("WCA.Card.SkipSoak"), "fa-forward", t("WCA.Card.SkipSoakHint"));
@@ -243,6 +264,8 @@ function buildContext(state) {
   if (state.step === "defense" && !state.target) notes.push(t("WCA.Card.NoTargetHint"));
   if (state.step === "done" && state.outcome === "miss") notes.push(t("WCA.Card.Missed"));
   if (state.step === "done" && state.outcome === "botch") notes.push(t("WCA.Card.Botched"));
+  if (state.rerolls?.length) notes.push(t("WCA.Card.Rerolled", { steps: state.rerolls.map(k => t(`WCA.Card.Step.${k}`)).join(", ") }));
+  if (state.undone) notes.push(t("WCA.Card.Undone", { how: t(state.undone === "exact" ? "WCA.Card.UndoExact" : "WCA.Card.UndoDelta") }));
 
   return {
     step: state.step,
@@ -637,7 +660,7 @@ async function rollSoak(message, { skipDialog = false } = {}) {
 
   state.soak = { parts, dice, difficulty, result, type: plan.type, typeIn: plan.typeIn, converted: plan.converted, notes };
   state.wounds = computeWounds(state, actor, soaked, plan.type);
-  state.step = "done";
+  state.step = state.wounds.levels > 0 ? "apply" : "done";
   return updateCard(message, state, roll);
 }
 
@@ -648,8 +671,140 @@ async function skipSoak(message) {
   const type = currentType(state);
   state.soak = { skipped: true, type, typeIn: type, notes: [] };
   state.wounds = computeWounds(state, actor, 0, type);
-  state.step = "done";
+  state.step = state.wounds.levels > 0 ? "apply" : "done";
   return updateCard(message, state);
+}
+
+/* -------------------------------------------- */
+/*  Step 5: apply (owner approves) and Undo     */
+/* -------------------------------------------- */
+
+async function applyDamage(message) {
+  const state = foundry.utils.deepClone(getCardState(message));
+  if (state?.step !== "apply" || !state.wounds?.levels) return;
+
+  const actor = resolveDefender(state);
+  if (!actor) return;
+
+  const before = readDamage(actor.system);
+  const max = maxHealth(actor.system);
+  const { after, upgraded, lost } = addWounds(before, max, state.wounds.levels, state.wounds.type);
+  const derivedBefore = deriveHealth(actor.system, before);
+  const derived = await writeDamage(actor, after);
+
+  // W20 p. 292 / V20: wounds taken in one hit at least equal to Stamina stun the character.
+  const stamina = parseInt(actor.system.attributes?.stamina?.total) || 0;
+
+  state.applied = {
+    actorUuid: actor.uuid,
+    before, after, upgraded, lost,
+    levelBefore: derivedBefore.woundlevel,
+    levelAfter: derived.woundlevel,
+    penaltyAfter: derived.woundpenalty,
+    stunned: stamina > 0 && state.wounds.levels >= stamina,
+    full: after.bashing + after.lethal + after.aggravated >= max
+  };
+  state.undone = null;
+  state.step = "applied";
+  return updateCard(message, state);
+}
+
+/**
+ * Hybrid Undo (GM only): if the actor's damage is still exactly what this card left, restore the snapshot.
+ * Otherwise something else changed it since, so take off only this card's own change per type (never below 0) and warn.
+ */
+async function undoDamage(message) {
+  const state = foundry.utils.deepClone(getCardState(message));
+  if (state?.step !== "applied" || !state.applied || !game.user.isGM) return;
+  const actor = refActor(state.target) ?? fromUuidSync(state.applied.actorUuid);
+  if (!actor) return ui.notifications.warn(t("WCA.Notify.TargetMissing"));
+
+  const { before, after } = state.applied;
+  const current = readDamage(actor.system);
+  let restored;
+  if (sameDamage(current, after)) {
+    restored = { ...before };
+    state.undone = "exact";
+  }
+  else {
+    restored = {};
+    for (const k of WOUND_TYPES) restored[k] = Math.max(0, current[k] - (after[k] - before[k]));
+    state.undone = "delta";
+    ui.notifications.warn(t("WCA.Notify.UndoChanged", { name: actor.name }));
+  }
+  await writeDamage(actor, restored);
+
+  state.applied = null;
+  state.step = "apply";
+  return updateCard(message, state);
+}
+
+/* -------------------------------------------- */
+/*  Reroll (chat card right-click menu)         */
+/* -------------------------------------------- */
+
+const REROLL_STEPS = {
+  attack: { role: "attacker", later: ["defense", "damage", "soak", "wounds", "applied"] },
+  defense: { role: "defender", later: ["damage", "soak", "wounds", "applied"] },
+  damage: { role: "attacker", later: ["soak", "wounds", "applied"] },
+  soak: { role: "defender", later: ["wounds", "applied"] }
+};
+
+/** Steps of a card that can be rerolled by this user right now. */
+export function rerollableSteps(message) {
+  const state = getCardState(message);
+  if (!state || state.step === "applied") return [];
+  return Object.entries(REROLL_STEPS)
+    .filter(([key, def]) => state[key]?.result && state[key].dice !== undefined && canAct(state, def.role))
+    .map(([key]) => key);
+}
+
+/**
+ * Reroll one step with the same pool, difficulty and Willpower (not spent again).
+ * Later steps are cleared and the card continues from there.
+ */
+export async function rerollStep(message, key) {
+  const state = foundry.utils.deepClone(getCardState(message));
+  const def = REROLL_STEPS[key];
+  if (!state || !def || !state[key]?.result) return;
+  if (state.step === "applied") return ui.notifications.warn(t("WCA.Notify.UndoFirst"));
+
+  const old = state[key];
+  const kind = key === "damage" ? "damage" : "standard";
+  const { roll, result } = await rollPool({
+    dice: old.dice, difficulty: old.difficulty.final, kind,
+    willpower: !!old.result.willpower, autoSuccesses: old.result.autoSuccesses ?? 0
+  });
+  state[key] = { ...old, result };
+  for (const later of def.later) state[later] = null;
+  state.undone = null;
+  state.rerolls = [...(state.rerolls ?? []), key];
+
+  if (key === "attack") {
+    state.outcome = result.outcome === "botch" ? "botch" : (result.total > 0 ? "hit" : "miss");
+    state.step = (state.outcome === "hit" && state.weapon.damage.isrollable) ? "defense" : "done";
+  }
+  else if (key === "defense") {
+    const defended = result.outcome === "botch" ? 0 : result.total;
+    state.defense.net = Math.max(0, state.attack.result.total - defended);
+    state.outcome = state.defense.net > 0 ? "hit" : "defended";
+    state.step = state.defense.net > 0 ? "damage" : "done";
+  }
+  else if (key === "damage") {
+    let successes = result.total;
+    const minApplied = successes < HOUSE_RULES.minimumDamageOnHit;
+    if (minApplied) successes = HOUSE_RULES.minimumDamageOnHit;
+    Object.assign(state.damage, { successes, minApplied });
+    state.step = "soak";
+  }
+  else if (key === "soak") {
+    const actor = refActor(state.target);
+    const soaked = result.outcome === "botch" ? 0 : result.total;
+    state.wounds = computeWounds(state, actor, soaked, state.soak.type);
+    state.step = state.wounds.levels > 0 ? "apply" : "done";
+  }
+
+  return updateCard(message, state, roll);
 }
 
 /* -------------------------------------------- */
@@ -675,7 +830,9 @@ const ACTIONS = {
   "defend-none": (m, o) => defend(m, "none", o),
   "roll-damage": rollDamage,
   "roll-soak": rollSoak,
-  "skip-soak": skipSoak
+  "skip-soak": skipSoak,
+  "apply-damage": applyDamage,
+  "undo-damage": undoDamage
 };
 
 async function runLocked(message, fn) {

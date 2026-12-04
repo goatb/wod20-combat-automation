@@ -2,7 +2,7 @@
 
 A Foundry VTT add-on for the **World of Darkness 20th** system (`worldofdarkness` 4.2.12, Foundry v12). Each attack becomes one chat card that moves through the steps of a fight. Every dice pool is read from the actor and the weapon.
 
-> **Status: Phase 2 (0.2.x).** Attack → defense → damage → soak on a single target. Applying wounds to the health track, Undo and the token-bar fix arrive in Phase 3.
+> **Status: Phase 3 (0.3.x).** Attack → defense → damage → soak → apply to the health track, with Undo, on a single target. Burst, full auto, spray and ammo come next.
 
 ## Install
 
@@ -28,6 +28,18 @@ The module doesn't change any system files. The system's own weapon dialogs keep
 4. On a hit, the card offers the defender **Dodge**, **Block (Brawl)** and **Block (Melee)** (blocks only against close combat), and **No defense**. Defense successes subtract from the attack's.
 5. If successes remain, **Roll damage** appears for the attacker: damage attribute + weapon bonus + one die per remaining success beyond the first.
 6. **Roll soak** appears for the defender. The card then shows the wounds taken.
+7. **Apply damage** appears for the target's owner (and the GM): clicking it approves the wounds and writes them to the health track. The card shows the track before and after, e.g. "B 0 → 0 · L 1 → 4 · A 0 → 0", and the new wound level.
+8. The GM gets an **Undo** button on applied cards.
+
+### Applying damage
+- Wounds go on the track one level at a time. Once the track is full, overflow is book style: bashing or lethal upgrades a bashing wound to lethal, aggravated upgrades a bashing (else lethal) wound to aggravated. When nothing is left to upgrade, extra damage is dropped and the card says so.
+- A full track is noted as Incapacitated; the GM decides torpor or death.
+- If one hit's wounds reach the target's Stamina, the card notes the target is stunned (W20 p. 292).
+- **Undo** (GM): if the target's damage is still what this card left, the track is restored exactly. If something changed it since, only this card's wounds are taken off (never below 0) and the GM is warned. After Undo the damage can be applied again.
+- The token bar and wound penalty are written in the same update. The module also recalculates them after any other health change, including on unlinked tokens, which the system skips.
+
+### Rerolling
+Right-click a combat card in the chat log for **Reroll attack / defense / damage / soak**. The step is rolled again with the same pool, difficulty and Willpower (not spent again), and every later step is cleared so the card continues from there. Only whoever could roll that step (or the GM) sees the option. Undo applied damage before rerolling.
 
 The damage type can be changed by hand from the hit until soak: in the **Damage type** dropdown on the card, or in the damage and soak dialogs. Soak uses the type shown on the card.
 
@@ -38,7 +50,8 @@ Shift-click skips the pre-roll dialog and rolls with the filled-in values. It wo
 | Button | Who |
 |---|---|
 | Roll damage, Damage type | the attacker's owner and the GM |
-| Dodge, Block, Roll soak | the target's owner and the GM; anyone with their own token selected when the card has no target |
+| Dodge, Block, Roll soak, Apply damage | the target's owner and the GM; anyone with their own token selected when the card has no target |
+| Undo | GM only |
 | No defense | attacker or defender |
 | No soak | GM only |
 
@@ -103,9 +116,8 @@ For **Werewolf** actors, melee weapons whose names contain "bite" or "claw" (the
 | Auto-roll soak for GM-owned NPCs | world | off |
 | Debug logging | per user | off |
 
-## Known limitations (Phase 2)
+## Known limitations
 - Single target only: if several are targeted, only the first is used (the card says so).
-- Wounds are shown on the card but not yet written to the health track (Phase 3).
 - No burst, full-auto, spray or ammo tracking yet.
 - Specialties have no effect (10s are always doubled on non-damage rolls).
 - Changeling chimerical damage is ignored.

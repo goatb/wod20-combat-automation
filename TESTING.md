@@ -89,8 +89,23 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Turn the setting off: rows reappear in Homid and claws stay aggravated in every form.
 - [ ] A vampire or mortal with a "Bite" item is unaffected.
 
-## Later phases
-- Apply wounds to the health track and token bar (linked PC and unlinked NPC)
-- Overflow past Incapacitated (book-style bashing → lethal upgrade, stops at max)
-- Undo (unchanged actor and changed actor)
+## Phase 3: applying damage
+- [ ] After soak, **Apply damage** shows for the target's owner and the GM only. Clicking it adds the wounds to the health track; the sheet's health boxes and the token bar update.
+- [ ] Linked PC and **unlinked** NPC: both token bars update after Apply.
+- [ ] Wound penalty after Apply matches the sheet (e.g. 3 levels → Injured −1), and the next attack from that character shows it.
+- [ ] Overflow: 5 bashing on the track + 3 bashing → 6 bashing, 1 lethal, "upgraded" note.
+- [ ] Full lethal track + more lethal: track stays at max, "didn't fit" note, Incapacitated note.
+- [ ] Hit whose wounds reach the target's Stamina: stunned note.
+- [ ] **Undo** right after Apply: track back exactly as before.
+- [ ] Apply, then change the target's health by hand, then **Undo**: warning, only this card's wounds removed.
+- [ ] After Undo, Apply works again.
+- [ ] Edit damage on an **unlinked** NPC's sheet by hand: its token bar now updates.
+- [ ] A player applies damage to their own PC on the GM's card (relay).
+
+## Rerolling
+- [ ] Right-click a card: "Reroll attack" (and defense/damage/soak once rolled) appear. Rerolling a step clears the later steps and the card continues from there, with a "Rerolled" note.
+- [ ] A player sees reroll options only for their own steps.
+- [ ] On an applied card, rerolling is refused until Undo.
+
+## Later
 - Burst, full auto, spray, ammo and reload
