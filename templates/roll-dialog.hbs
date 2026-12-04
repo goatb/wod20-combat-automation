@@ -17,14 +17,16 @@
   </div>
   {{/if}}
 
-  {{#if damageTypes}}
+  {{#each fields}}
   <div class="form-group">
-    <label>{{localize "WCA.Dialog.DamageType"}}</label>
-    <select name="damageType">
-      {{#each damageTypes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-    </select>
+    <label>{{label}}</label>
+    {{#if isCheckbox}}
+    <input type="checkbox" name="field-{{name}}" {{#if value}}checked{{/if}}/>
+    {{else}}
+    <input type="number" name="field-{{name}}" value="{{value}}" step="1"/>
+    {{/if}}
   </div>
-  {{/if}}
+  {{/each}}
 
   {{#if showOffhand}}
   <div class="form-group">

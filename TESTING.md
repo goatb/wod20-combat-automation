@@ -4,6 +4,8 @@ Tick each case in a test world on Foundry v12.331 with `worldofdarkness` 4.2.12.
 
 ## Phase 1: attack → damage
 
+Re-test with **Show pre-roll dialog** turned back on.
+
 ### Setup
 - [ ] The module enables without console errors. `socketlib` is listed as required.
 - [ ] Each weapon row on the Combat tab (melee, natural, ranged) shows a crosshairs icon. Clicking the weapon name still opens the system's own dialog.
@@ -27,9 +29,9 @@ Tick each case in a test world on Foundry v12.331 with `worldofdarkness` 4.2.12.
 - [ ] A 1 cancels a 10 first: both dice are struck through and the total drops by 2.
 - [ ] No success dice plus a 1 → **Botch** (no damage button).
 - [ ] Attack with 0 successes → **Failure**, "The attack missed", no damage button.
-- [ ] On the damage roll, 1s are **not** struck through and a 10 counts as 1.
+- [ ] On the damage roll, 1s are **not** struck through and a 10 counts as 1 with **no** green outline.
 - [ ] Damage roll with 0 successes on a hit → card shows "Health levels: 1" with the minimum-damage note.
-- [ ] The damage dialog's **Damage type** dropdown is pre-set from the weapon. Changing it changes the card's damage type and adds a "changed by hand" note.
+- [ ] The card's **Damage type** dropdown is pre-set from the weapon. Changing it updates the card and adds a "changed by hand" note. A player who doesn't own the attacker sees it greyed out.
 - [ ] Extra attack successes add damage dice (e.g. 3 attack successes → "Extra successes 2").
 
 ### Permissions and roll modes
@@ -40,21 +42,47 @@ Tick each case in a test world on Foundry v12.331 with `worldofdarkness` 4.2.12.
 - [ ] Without Dice So Nice, the card shows the faces and plays the dice sound.
 
 ### Edge cases
-- [ ] No target: you get a notice and the card says "No target".
-- [ ] Two targets: you get a warning and the first target is used.
+- [ ] No target: the card says "No target" and tells the defender to select their token.
+- [ ] Two targets: you get a warning, the card notes it, and the first target is used.
 - [ ] A weapon with difficulty "varies" defaults to 6 with a note.
 - [ ] A weapon with no damage type set is treated as bashing with a note.
 - [ ] Attacker on an **unlinked** NPC token: pools come from the token's own actor (change a stat on the token and check).
 
-## Later phases (from the brief; filled in per phase)
-- PC vs NPC, NPC vs PC; a player attacking an NPC they don't own (socket relay)
-- Mortal vs lethal (armor only), ghoul vs lethal
-- Vampire vs bashing (halved after soak), vampire vs aggravated with and without Fortitude
-- Garou vs aggravated in breed form and other forms; metis
-- Dodge vs melee (difficulty 6) and vs ranged (difficulty 8)
-- Block with Melee and with Brawl vs melee, with a changed difficulty; block buttons unavailable vs ranged; Brawl block vs lethal without Fortitude/armor (claws/bites exempt)
-- 1s cancelling on a soak roll
-- Armor, armor-to-bashing conversion (lethal and bashing only, never aggravated), piercing/AP, armor vs fire/sun, armor-destroyed note
-- Token bar updating after damage on a linked PC and an unlinked NPC
+## Phase 2: defense and soak
+
+### Targeting and relay
+- [ ] Alt-click an enemy token you don't own: it becomes targeted. Alt-click again: untargeted. Alt+shift-click adds a second target.
+- [ ] Attack with no target: select the defender's token, click **Dodge**: the card picks up that token as the target.
+- [ ] Clicking a defense with the attacker's own token selected gives a warning.
+- [ ] GM NPC attacks a player's PC: the player clicks **Dodge** and **Roll soak** on the GM's card and the card updates (relay). With no GM connected, the player gets a notice instead.
+
+### Defense
+- [ ] Dodge vs a melee or brawl attack: difficulty 6. Dodge vs a ranged attack: difficulty 8. Pool is Dexterity + Athletics (or Dodge if the sheet shows it).
+- [ ] Block buttons don't appear against a ranged attack.
+- [ ] Block (Brawl) vs a lethal knife with no Fortitude or armor: refused with a notice. With armor equipped: allowed. Against a claw (natural weapon): allowed.
+- [ ] Defense successes ≥ attack successes: "The attack is stopped", no damage button.
+- [ ] Defense leaves 2 net successes: the damage pool shows "Extra successes 1".
+- [ ] **No defense** works for both the attacker and the defender.
+- [ ] Willpower on a defense spends the defender's Willpower.
+
+### Soak (check the pool line and notes on the card)
+- [ ] Mortal, no armor, vs lethal: 0 dice, "Stamina can't soak lethal".
+- [ ] Mortal with armor vs lethal: armor dice only.
+- [ ] Plate (B2 L5 A2) vs a 6-lethal gun: "the hit becomes bashing", soak is Stamina + 2.
+- [ ] Same with armor piercing 2 in the attack dialog: stays lethal, armor 3.
+- [ ] Armor vs a fire attack with **Fire or sunlight** ticked: no armor dice.
+- [ ] Mortal vs aggravated: recorded as lethal; never converted to bashing.
+- [ ] Ghoul (Mortal variant) vs lethal: armor + Fortitude only.
+- [ ] Vampire vs bashing: halved after soak (note shows "5 → 2"). Vampire vs aggravated: Fortitude only.
+- [ ] Werewolf in breed form vs aggravated: no Stamina. In another form: Stamina. Metis in Crinos: Stamina.
+- [ ] Rolled damage ≥ 2× armor rating: "destroyed" note.
+- [ ] 1s cancel on a soak roll, and a botched soak counts as 0.
+- [ ] **No soak** (GM only) gives the full damage.
+- [ ] "Auto-roll soak for GM-owned NPCs" on: a player's damage roll against an NPC is followed by an automatic soak.
+- [ ] Changing the **Damage type** dropdown before soaking changes the soak (e.g. lethal → bashing for a mortal).
+
+## Later phases
+- Apply wounds to the health track and token bar (linked PC and unlinked NPC)
 - Overflow past Incapacitated (book-style bashing → lethal upgrade, stops at max)
-- A hit fully soaked to 0; Undo (unchanged actor and changed actor)
+- Undo (unchanged actor and changed actor)
+- Burst, full auto, spray, ammo and reload

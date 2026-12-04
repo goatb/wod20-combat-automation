@@ -181,3 +181,160 @@ export function sumParts(parts) {
 export function attackWeapons(actor) {
   return actor.items.filter(i => (i.type === "Melee Weapon" || i.type === "Ranged Weapon") && i.system.attack?.isrollable !== false);
 }
+
+/* -------------------------------------------- */
+/*  Defense                                     */
+/* -------------------------------------------- */
+
+function woundPart(actor) {
+  const wp = woundPenalty(actor);
+  return wp ? [{ label: woundLevelLabel(actor) || game.i18n.localize("WCA.Card.WoundPenalty"), value: wp }] : [];
+}
+
+/**
+ * Dice pool for a defense roll.
+ * Dodge uses the Dodge talent when the character sheet shows it (W20-style sheets), otherwise Athletics (V20 p. 275).
+ * @param {"dodge"|"blockBrawl"|"blockMelee"} kind
+ */
+export function defensePool(actor, kind) {
+  const dex = getAttribute(actor, "dexterity");
+  let abilityKey = "brawl";
+  if (kind === "blockMelee") abilityKey = "melee";
+  if (kind === "dodge") abilityKey = actor.system.abilities?.dodge?.isvisible ? "dodge" : "athletics";
+  const abil = getAbility(actor, abilityKey);
+  const parts = [{ label: dex.label, value: dex.value }, { label: abil.label, value: abil.value }, ...woundPart(actor)];
+  const diffBonus = sumBonuses(actor, "attribute_diff", ["dexterity"]) + sumBonuses(actor, "ability_diff", abilityKeys(abilityKey));
+  const autoSuccesses = sumBonuses(actor, "attribute_auto_buff", ["dexterity"]);
+  return { parts, diffBonus, autoSuccesses };
+}
+
+/* -------------------------------------------- */
+/*  Soak                                        */
+/* -------------------------------------------- */
+
+/** Fortitude rating: a discipline Power item named Fortitude (the system has no fixed key for it). */
+export function fortitude(actor) {
+  const item = actor.items.find(i => i.type === "Power"
+    && i.system?.type === "wod.types.discipline"
+    && i.name.trim().toLowerCase() === "fortitude");
+  return item ? num(item.system.value) : 0;
+}
+
+/** Active shapeshifter form key (homid, glabro, crinos, hispo, lupus), or null for actors without forms. */
+export function activeForm(actor) {
+  const shapes = actor.system.shapes;
+  if (!shapes) return null;
+  for (const [key, shape] of Object.entries(shapes)) {
+    if (shape?.isactive) return key;
+  }
+  return "homid";
+}
+
+/** Breed form (W20 p. 255): homid → homid, lupus → lupus, metis → crinos. */
+export function breedInfo(actor) {
+  const breed = String(actor.system.breed ?? "").split(".").pop().toLowerCase();
+  const form = { homid: "homid", lupus: "lupus", metis: "crinos" }[breed] ?? null;
+  return { breed, form, isMetis: breed === "metis" };
+}
+
+/** Equipped armor that counts in the actor's current form (same filter as the system's totals.js). */
+export function equippedArmor(actor) {
+  const form = activeForm(actor);
+  return actor.items.filter(i => {
+    if (i.type !== "Armor" || !i.system?.isequipped) return false;
+    if (!form) return true;
+    return !!i.system.forms?.[`has${form}`];
+  }).map(i => ({
+    name: i.name,
+    bashing: num(i.system.soak?.bashing),
+    lethal: num(i.system.soak?.lethal),
+    aggravated: num(i.system.soak?.aggravated)
+  }));
+}
+
+/**
+ * Work out what a target soaks with against one hit.
+ * Implements the module's soak rules (see README "Soak rules"); the system's single combined soak number isn't used.
+ *
+ * @param {Actor} actor
+ * @param {object} hit
+ * @param {string} hit.type          damage type on the card
+ * @param {number} hit.piercing      armor piercing (weapon or ammo); reduces the armor part only
+ * @param {boolean} hit.fireOrSun    armor doesn't protect at all
+ * @param {number} hit.weaponRating  weapon damage rating, for the armor-to-bashing house rule
+ * @param {{HUMAN_TYPES:string[], SHIFTER_TYPES:string[]}} rules
+ */
+export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponRating = 0 }, { HUMAN_TYPES, SHIFTER_TYPES }) {
+  const i18n = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
+  const notes = [];
+  const typeIn = type;
+
+  // Aggravated damage against humans is recorded as lethal (V20 p. 285).
+  if (type === "aggravated" && HUMAN_TYPES.includes(actor.type)) {
+    type = "lethal";
+    notes.push(i18n("WCA.Soak.AggAsLethal"));
+  }
+
+  const armor = fireOrSun ? [] : equippedArmor(actor);
+  if (fireOrSun) notes.push(i18n("WCA.Soak.FireOrSun"));
+  const armorRating = t => armor.reduce((s, a) => s + a[t], 0);
+  const armorAfterAP = t => Math.max(0, armorRating(t) - Math.max(0, piercing));
+
+  // House rule: armor whose rating (after piercing) + 1 reaches the weapon's damage turns the hit into bashing. Never aggravated.
+  let converted = false;
+  if (typeIn === "lethal" && type === "lethal") {
+    const rating = armorAfterAP("lethal");
+    if (rating > 0 && rating + 1 >= weaponRating) {
+      type = "bashing";
+      converted = true;
+      notes.push(i18n("WCA.Soak.Converted", { armor: rating, weapon: weaponRating }));
+    }
+  }
+
+  const parts = [];
+  const isSpirit = actor.system.settings?.variant === "spirit";
+
+  if (isSpirit) {
+    // Spirits soak everything with permanent Willpower (as the system does).
+    const wp = num(actor.system.advantages?.willpower?.permanent);
+    parts.push({ label: i18n("WCA.Soak.Willpower"), value: wp });
+  }
+  else {
+    let staminaSoaks = actor.system.settings?.soak?.[type]?.isrollable !== false;
+    let breedBlocked = false;
+    if (type === "aggravated" && SHIFTER_TYPES.includes(actor.type)) {
+      const { form, isMetis } = breedInfo(actor);
+      if (!isMetis && form && activeForm(actor) === form) {
+        staminaSoaks = false;
+        breedBlocked = true;
+        notes.push(i18n("WCA.Soak.BreedForm"));
+      }
+    }
+    if (staminaSoaks) {
+      const sta = getAttribute(actor, "stamina");
+      parts.push({ label: sta.label, value: sta.value });
+    }
+    else if (!breedBlocked) {
+      notes.push(i18n("WCA.Soak.NoStamina", { type: game.i18n.localize(CONFIG.worldofdarkness?.damageTypes?.[type] ?? type) }));
+    }
+
+    const fort = fortitude(actor);
+    if (fort) parts.push({ label: i18n("WCA.Soak.Fortitude"), value: fort });
+  }
+
+  const buff = sumBonuses(actor, "soak_buff");
+  if (buff) parts.push({ label: i18n("WCA.Soak.Bonus"), value: buff });
+
+  const rawArmor = armorRating(type);
+  const effArmor = armorAfterAP(type);
+  if (rawArmor > 0) {
+    const label = armor.filter(a => a[type] > 0).map(a => a.name).join(", ") || i18n("WCA.Soak.Armor");
+    parts.push({ label, value: effArmor });
+    if (piercing > 0) notes.push(i18n("WCA.Soak.Piercing", { n: Math.min(piercing, rawArmor) }));
+  }
+
+  const diffMod = sumBonuses(actor, "soak_diff");
+  const dice = parts.reduce((s, p) => s + num(p.value), 0);
+
+  return { typeIn, type, converted, parts, dice, diffMod, notes, armor: armor.filter(a => a[type] > 0).map(a => ({ name: a.name, rating: a[type] })) };
+}

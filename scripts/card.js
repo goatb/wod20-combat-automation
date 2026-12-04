@@ -1,15 +1,21 @@
-import { MODULE_ID, FLAG_KEY, CARD_VERSION, TEMPLATES, HOUSE_RULES, WEAPON_TYPES } from "./config.js";
+import {
+  MODULE_ID, FLAG_KEY, CARD_VERSION, TEMPLATES, HOUSE_RULES, WEAPON_TYPES,
+  DAMAGE_TYPES, HUMAN_TYPES, HALVES_BASHING, SHIFTER_TYPES
+} from "./config.js";
 import { rollPool, showDice, clampDifficulty } from "./dice.js";
 import { promptRoll, formatPool } from "./roll-dialog.js";
 import {
   describeWeapon, attackPool, damagePool, sumParts, getAttribute,
-  willpowerAvailable, spendWillpower, damageTypeLabel
+  willpowerAvailable, spendWillpower, damageTypeLabel,
+  defensePool, soakPlan, fortitude, equippedArmor
 } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
+import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
 import { log } from "./logger.js";
 
 const busy = new Set();
 const t = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
+const setting = key => game.settings.get(MODULE_ID, key);
 
 /* -------------------------------------------- */
 /*  References to combatants                    */
@@ -44,10 +50,45 @@ export function getCardState(message) {
   return message?.getFlag(MODULE_ID, FLAG_KEY) ?? null;
 }
 
+/**
+ * Who may press a button.
+ * - attacker: GM or an owner of the attacking actor
+ * - defender: GM or an owner of the target; anyone when the card has no target (they act with their selected token)
+ * - either:   attacker or defender
+ * - gm:       GM only
+ */
 function canAct(state, role) {
   if (game.user.isGM) return true;
-  const ref = role === "target" ? state.target : state.attacker;
-  return !!refActor(ref)?.isOwner;
+  const ownsAttacker = !!refActor(state.attacker)?.isOwner;
+  const ownsDefender = state.target ? !!refActor(state.target)?.isOwner : true;
+  if (role === "attacker") return ownsAttacker;
+  if (role === "defender") return ownsDefender;
+  if (role === "either") return ownsAttacker || ownsDefender;
+  return false;
+}
+
+/**
+ * The defending actor. Uses the card's target, or else the user's selected (controlled) token,
+ * which then becomes the card's target. Returns null (after a notice) if there's no usable defender.
+ */
+function resolveDefender(state) {
+  if (state.target) {
+    const actor = refActor(state.target);
+    if (!actor) return ui.notifications.warn(t("WCA.Notify.TargetMissing")), null;
+    if (!game.user.isGM && !actor.isOwner) return ui.notifications.warn(t("WCA.Notify.NotOwner")), null;
+    return actor;
+  }
+  const token = canvas.tokens?.controlled?.[0];
+  if (!token?.actor) return ui.notifications.warn(t("WCA.Notify.SelectDefender")), null;
+  if (token.document.uuid === state.attacker.tokenUuid) return ui.notifications.warn(t("WCA.Notify.DefenderIsAttacker")), null;
+  if (!game.user.isGM && !token.actor.isOwner) return ui.notifications.warn(t("WCA.Notify.NotOwner")), null;
+  state.target = combatantRef(token.actor, token);
+  return token.actor;
+}
+
+/** The damage type on the card now: the hand-picked one, else the weapon's. */
+function currentType(state) {
+  return state.damageType ?? state.weapon.damage.type;
 }
 
 /* -------------------------------------------- */
@@ -64,10 +105,9 @@ function dieView(d) {
   return { value: d.value, cls: cls.join(" "), title };
 }
 
-function resultView(result, kind) {
+function resultView(result) {
   if (!result) return null;
   if (result.outcome === "botch") return { outcome: "botch", text: t("WCA.Card.Botch") };
-  if (kind === "damage") return { outcome: "success", text: t("WCA.Card.Levels", { n: result.total }) };
   if (result.total > 0) return { outcome: "success", text: t("WCA.Card.Successes", { n: result.total }) };
   return { outcome: "failure", text: t("WCA.Card.Failure") };
 }
@@ -88,20 +128,38 @@ function rollNotes(result) {
   return notes;
 }
 
+function rollSection(id, title, roll, extraNotes = [], result = undefined) {
+  return {
+    id,
+    title,
+    pool: formatPool(roll.parts, roll.dice),
+    difficulty: difficultyText(roll.difficulty),
+    dice: roll.result.dice.map(dieView),
+    result: result === undefined ? resultView(roll.result) : result,
+    notes: [...rollNotes(roll.result), ...extraNotes]
+  };
+}
+
 function buildContext(state) {
   const sections = [];
 
   if (state.attack) {
-    const a = state.attack;
-    sections.push({
-      id: "attack",
-      title: t("WCA.Card.Attack"),
-      pool: formatPool(a.parts, a.dice),
-      difficulty: difficultyText(a.difficulty),
-      dice: a.result.dice.map(dieView),
-      result: resultView(a.result, "standard"),
-      notes: rollNotes(a.result)
-    });
+    const notes = [];
+    if (state.attack.piercing) notes.push(t("WCA.Card.PiercingNote", { n: state.attack.piercing }));
+    sections.push(rollSection("attack", t("WCA.Card.Attack"), state.attack, notes));
+  }
+
+  if (state.defense) {
+    const d = state.defense;
+    const notes = [];
+    if (d.result?.outcome === "botch") notes.push(t("WCA.Card.DefenseBotch"));
+    notes.push(d.net > 0 ? t("WCA.Card.NetSuccesses", { n: d.net }) : t("WCA.Card.Defended"));
+    if (d.kind === "none") {
+      sections.push({ id: "defense", title: t("WCA.Defense.none"), pool: "", dice: [], notes });
+    }
+    else {
+      sections.push(rollSection("defense", `${t("WCA.Card.Defense")}: ${t(`WCA.Defense.${d.kind}`)}`, d, notes));
+    }
   }
 
   if (state.damage) {
@@ -109,24 +167,63 @@ function buildContext(state) {
     const notes = [];
     if (d.minApplied) notes.push(t("WCA.Card.MinimumDamage", { n: HOUSE_RULES.minimumDamageOnHit }));
     if (d.poolRaised) notes.push(t("WCA.Card.MinimumPool", { n: HOUSE_RULES.minimumDamagePool }));
-    if (d.weaponType && d.type !== d.weaponType) notes.push(t("WCA.Card.DamageTypeChanged", { from: damageTypeLabel(d.weaponType) }));
+    sections.push(rollSection("damage", t("WCA.Card.Damage"), d, notes,
+      { outcome: "success", text: t("WCA.Card.Levels", { n: d.successes }) }));
+  }
+
+  if (state.soak) {
+    const s = state.soak;
+    const notes = [...s.notes];
+    if (s.result?.outcome === "botch") notes.push(t("WCA.Card.SoakBotch"));
+    if (s.skipped) {
+      sections.push({ id: "soak", title: t("WCA.Card.Soak"), pool: t("WCA.Card.SoakSkipped"), dice: [], notes });
+    }
+    else {
+      sections.push(rollSection("soak", `${t("WCA.Card.Soak")} (${damageTypeLabel(s.type)})`, s, notes));
+    }
+  }
+
+  if (state.wounds) {
+    const w = state.wounds;
+    const notes = [...w.notes, t("WCA.Card.ApplyLater")];
     sections.push({
-      id: "damage",
-      title: `${t("WCA.Card.Damage")} (${damageTypeLabel(d.type)})`,
-      pool: formatPool(d.parts, d.dice),
-      difficulty: difficultyText(d.difficulty),
-      dice: d.result.dice.map(dieView),
-      result: { outcome: "success", text: t("WCA.Card.Levels", { n: d.successes }) },
+      id: "wounds",
+      title: t("WCA.Card.Wounds"),
+      pool: "",
+      dice: [],
+      result: { outcome: w.levels > 0 ? "botch" : "success", text: w.levels > 0 ? `${w.levels} ${damageTypeLabel(w.type)}` : t("WCA.Card.NoWounds") },
       notes
     });
   }
 
   const buttons = [];
-  if (state.step === "damage") {
-    buttons.push({ action: "roll-damage", role: "attacker", label: t("WCA.Card.RollDamage"), title: t("WCA.Card.ShiftHint"), icon: '<i class="fa-solid fa-burst"></i>' });
+  const button = (action, role, label, icon, title = t("WCA.Card.ShiftHint")) =>
+    buttons.push({ action, role, label, title, icon: `<i class="fa-solid ${icon}"></i>` });
+
+  if (state.step === "defense") {
+    button("defend-dodge", "defender", t("WCA.Defense.dodge"), "fa-person-running");
+    if (state.weapon.kind !== "ranged") {
+      button("defend-blockBrawl", "defender", t("WCA.Defense.blockBrawl"), "fa-hand-fist");
+      button("defend-blockMelee", "defender", t("WCA.Defense.blockMelee"), "fa-shield-halved");
+    }
+    button("defend-none", "either", t("WCA.Defense.none"), "fa-forward", t("WCA.Card.NoDefenseHint"));
+  }
+  if (state.step === "damage") button("roll-damage", "attacker", t("WCA.Card.RollDamage"), "fa-burst");
+  if (state.step === "soak") {
+    button("roll-soak", "defender", t("WCA.Card.RollSoak"), "fa-shield-heart");
+    button("skip-soak", "gm", t("WCA.Card.SkipSoak"), "fa-forward", t("WCA.Card.SkipSoakHint"));
   }
 
+  // Hand-picked damage type, while it can still matter.
+  const damageTypes = (state.outcome === "hit" && ["defense", "damage", "soak"].includes(state.step))
+    ? DAMAGE_TYPES.map(value => ({ value, label: damageTypeLabel(value), selected: value === currentType(state) }))
+    : null;
+
   const notes = [...(state.notes ?? [])];
+  if (state.damageType && state.damageType !== state.weapon.damage.type) {
+    notes.push(t("WCA.Card.DamageTypeChanged", { from: damageTypeLabel(state.weapon.damage.type) }));
+  }
+  if (state.step === "defense" && !state.target) notes.push(t("WCA.Card.NoTargetHint"));
   if (state.step === "done" && state.outcome === "miss") notes.push(t("WCA.Card.Missed"));
   if (state.step === "done" && state.outcome === "botch") notes.push(t("WCA.Card.Botched"));
 
@@ -134,7 +231,9 @@ function buildContext(state) {
     step: state.step,
     attacker: state.attacker,
     target: state.target,
-    weapon: state.weapon,
+    weapon: { ...state.weapon, code: `${state.weapon.code}` },
+    typeLabel: damageTypeLabel(currentType(state)),
+    damageTypes,
     sections,
     notes,
     buttons
@@ -145,20 +244,34 @@ async function renderCard(state) {
   return renderTemplate(TEMPLATES.card, buildContext(state));
 }
 
-async function updateCard(message, state, roll = null) {
-  if (!message.canUserModify(game.user, "update")) {
-    // Phase 3 relays this through socketlib to the GM.
-    ui.notifications.warn(t("WCA.Notify.CannotUpdateCard"));
-    return false;
-  }
-  if (roll) await showDice(roll, message);
+/** Write a card update on this client (GM or the card's author). */
+async function writeCard(message, state, rollData = null) {
   const update = {
     content: await renderCard(state),
     [`flags.${MODULE_ID}.${FLAG_KEY}`]: state
   };
-  if (roll) update.rolls = [...message.rolls.map(r => JSON.stringify(r)), JSON.stringify(roll)];
+  if (rollData) update.rolls = [...message.rolls.map(r => JSON.stringify(r)), JSON.stringify(rollData)];
   await message.update(update);
   return true;
+}
+
+/** Update a card, relaying through the GM when this user can't modify the message. */
+async function updateCard(message, state, roll = null) {
+  if (roll) await showDice(roll, message);
+  const rollData = roll ? roll.toJSON() : null;
+  if (message.canUserModify(game.user, "update")) return writeCard(message, state, rollData);
+  if (!hasRelay()) {
+    ui.notifications.warn(t("WCA.Notify.NoGM"));
+    return false;
+  }
+  return asGM("updateCard", message.id, state, rollData);
+}
+
+/** GM side of the relay. */
+async function gmUpdateCard(messageId, state, rollData) {
+  const message = game.messages.get(messageId);
+  if (!message || !getCardState(message)) return false;
+  return writeCard(message, state, rollData);
 }
 
 /* -------------------------------------------- */
@@ -169,7 +282,7 @@ function weaponCode(actor, weapon) {
   const parts = [];
   if (weapon.damage.attribute) parts.push(getAttribute(actor, weapon.damage.attribute).label);
   if (weapon.damage.bonus || !parts.length) parts.push(String(weapon.damage.bonus));
-  return `${parts.join(" + ")} ${damageTypeLabel(weapon.damage.type)}`;
+  return parts.join(" + ");
 }
 
 /**
@@ -193,10 +306,13 @@ export async function startAttack({ actor, item, token = null, targets = null, s
 
   token = token ?? actor.token ?? actor.getActiveTokens()[0] ?? null;
 
+  const notes = [];
   const targetList = [...(targets ?? game.user.targets)].map(tokenDocOf).filter(Boolean);
-  if (targetList.length > 1) ui.notifications.warn(t("WCA.Notify.MultipleTargets"));
+  if (targetList.length > 1) {
+    ui.notifications.warn(t("WCA.Notify.MultipleTargets"));
+    notes.push(t("WCA.Card.MultipleTargets", { n: targetList.length, name: targetList[0].name }));
+  }
   const targetDoc = targetList[0] ?? null;
-  if (!targetDoc) ui.notifications.info(t("WCA.Notify.NoTarget"));
   if (targetDoc && !targetDoc.actor) return ui.notifications.warn(t("WCA.Notify.TargetNoActor")), null;
 
   const pool = attackPool(actor, weapon);
@@ -213,6 +329,7 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     allowWillpower: true,
     willpowerAvailable: willpowerAvailable(actor),
     notes: dialogNotes,
+    fields: [{ type: "number", name: "piercing", label: t("WCA.Dialog.Piercing"), value: weapon.piercing }],
     skip: skipDialog
   });
   if (!opts) return null;
@@ -239,19 +356,22 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   });
 
   const outcome = result.outcome === "botch" ? "botch" : (result.total > 0 ? "hit" : "miss");
-  const notes = [];
   if (weapon.damage.typeMissing) notes.push(t("WCA.Card.DamageTypeMissing"));
   if (outcome === "hit" && !weapon.damage.isrollable) notes.push(t("WCA.Card.NoDamageRoll"));
 
   const state = {
     version: CARD_VERSION,
-    step: (outcome === "hit" && weapon.damage.isrollable) ? "damage" : "done",
+    step: (outcome === "hit" && weapon.damage.isrollable) ? "defense" : "done",
     outcome,
     attacker: combatantRef(actor, token),
     target: targetDoc ? combatantRef(targetDoc.actor, targetDoc) : null,
     weapon,
-    attack: { parts, dice, difficulty, result },
+    damageType: null,
+    attack: { parts, dice, difficulty, result, piercing: Math.max(0, opts.fields.piercing) },
+    defense: null,
     damage: null,
+    soak: null,
+    wounds: null,
     notes
   };
 
@@ -269,7 +389,77 @@ export async function startAttack({ actor, item, token = null, targets = null, s
 }
 
 /* -------------------------------------------- */
-/*  Step 2 (Phase 1): damage                    */
+/*  Step 2: defense                             */
+/* -------------------------------------------- */
+
+async function defend(message, kind, { skipDialog = false } = {}) {
+  const state = foundry.utils.deepClone(getCardState(message));
+  if (state?.step !== "defense") return;
+  const attackSuccesses = state.attack.result.total;
+
+  if (kind === "none") {
+    state.defense = { kind: "none", net: attackSuccesses };
+    state.step = "damage";
+    return updateCard(message, state);
+  }
+
+  if (kind !== "dodge" && state.weapon.kind === "ranged") return ui.notifications.warn(t("WCA.Notify.CantBlockRanged"));
+
+  const actor = resolveDefender(state);
+  if (!actor) return;
+
+  // V20 p. 275: an unarmed block can't stop lethal or aggravated damage without Fortitude or armor.
+  // Table rule: claws and bites (natural weapons) can be blocked.
+  if (kind === "blockBrawl" && ["lethal", "aggravated"].includes(currentType(state)) && !state.weapon.isNatural
+    && !fortitude(actor) && !equippedArmor(actor).length) {
+    return ui.notifications.warn(t("WCA.Notify.CantBlockLethal"));
+  }
+
+  const pool = defensePool(actor, kind);
+  const baseDifficulty = kind === "dodge"
+    ? setting(state.weapon.kind === "ranged" ? "dodgeDiffRanged" : "dodgeDiffMelee")
+    : setting("blockDiff");
+
+  const opts = await promptRoll({
+    title: t("WCA.Dialog.DefenseTitle", { defense: t(`WCA.Defense.${kind}`), name: actor.name }),
+    parts: pool.parts,
+    baseDice: sumParts(pool.parts),
+    difficulty: clampDifficulty(baseDifficulty + pool.diffBonus),
+    allowWillpower: true,
+    willpowerAvailable: willpowerAvailable(actor),
+    notes: [t("WCA.Dialog.MultipleActionsHint")],
+    skip: skipDialog
+  });
+  if (!opts) return;
+
+  const parts = [...pool.parts];
+  if (opts.diceMod) parts.push({ label: t("WCA.Card.Modifier"), value: opts.diceMod });
+  const dice = Math.max(0, sumParts(parts));
+  const difficulty = { base: opts.difficulty, mod: opts.diffMod, offhand: false, final: clampDifficulty(opts.difficulty + opts.diffMod) };
+
+  let willpower = false;
+  if (opts.willpower) {
+    willpower = await spendWillpower(actor);
+    if (!willpower) ui.notifications.warn(t("WCA.Notify.NoWillpower"));
+  }
+
+  const { roll, result } = await rollPool({ dice, difficulty: difficulty.final, kind: "standard", willpower, autoSuccesses: pool.autoSuccesses });
+
+  // A botched defense counts as a failure (0 successes); the GM decides anything worse.
+  const defenseSuccesses = result.outcome === "botch" ? 0 : result.total;
+  const net = Math.max(0, attackSuccesses - defenseSuccesses);
+
+  state.defense = { kind, parts, dice, difficulty, result, net };
+  if (net > 0) state.step = "damage";
+  else {
+    state.step = "done";
+    state.outcome = "defended";
+  }
+  return updateCard(message, state, roll);
+}
+
+/* -------------------------------------------- */
+/*  Step 3: damage                              */
 /* -------------------------------------------- */
 
 async function rollDamage(message, { skipDialog = false } = {}) {
@@ -279,18 +469,14 @@ async function rollDamage(message, { skipDialog = false } = {}) {
   const actor = refActor(state.attacker);
   if (!actor) return ui.notifications.warn(t("WCA.Notify.AttackerMissing"));
 
-  // Phase 1: no defense step yet, so net successes are the attack successes.
-  const net = state.attack.result.total;
+  const net = state.defense?.net ?? state.attack.result.total;
   const pool = damagePool(actor, state.weapon, net);
-  const baseDice = sumParts(pool.parts);
 
   const opts = await promptRoll({
     title: t("WCA.Dialog.DamageTitle", { weapon: state.weapon.name }),
     parts: pool.parts,
-    baseDice,
+    baseDice: sumParts(pool.parts),
     difficulty: 6,
-    showDifficulty: true,
-    damageType: state.weapon.damage.type,
     skip: skipDialog
   });
   if (!opts) return;
@@ -310,15 +496,125 @@ async function rollDamage(message, { skipDialog = false } = {}) {
     minApplied = true;
   }
 
-  state.damage = {
-    parts, dice, difficulty,
-    type: opts.damageType || state.weapon.damage.type,
-    weaponType: state.weapon.damage.type,
-    result, successes, minApplied, poolRaised: dice > rawDice
-  };
-  state.step = "done";
+  state.damage = { parts, dice, difficulty, result, successes, minApplied, poolRaised: dice > rawDice };
+  state.step = "soak";
 
-  await updateCard(message, state, roll);
+  const ok = await updateCard(message, state, roll);
+  if (ok) await maybeAutoSoak(message.id, state);
+}
+
+/* -------------------------------------------- */
+/*  Step 4: soak                                */
+/* -------------------------------------------- */
+
+/** Roll soak for GM-owned targets automatically when the world setting asks for it. */
+async function maybeAutoSoak(messageId, state) {
+  if (!setting("autoSoakNpc") || !state.target) return;
+  const target = refActor(state.target);
+  if (!target || target.hasPlayerOwner) return;
+  try {
+    if (game.user.isGM) await gmAutoSoak(messageId);
+    else if (hasRelay()) await asGM("autoSoak", messageId);
+  }
+  catch (err) {
+    log.warn("auto soak failed", err);
+  }
+}
+
+async function gmAutoSoak(messageId) {
+  const message = game.messages.get(messageId);
+  if (!message) return false;
+  await rollSoak(message, { skipDialog: true });
+  return true;
+}
+
+function computeWounds(state, actor, soakTotal, type) {
+  const notes = [];
+  let levels = Math.max(0, state.damage.successes - soakTotal);
+  if (type === "bashing" && actor && HALVES_BASHING.includes(actor.type) && levels > 0) {
+    const halved = Math.floor(levels / 2);
+    notes.push(t("WCA.Card.BashingHalved", { from: levels, to: halved }));
+    levels = halved;
+  }
+  return { levels, type, notes };
+}
+
+async function rollSoak(message, { skipDialog = false } = {}) {
+  const state = foundry.utils.deepClone(getCardState(message));
+  if (state?.step !== "soak") return;
+
+  const actor = resolveDefender(state);
+  if (!actor) return;
+
+  const weaponRating = state.weapon.damage.bonus;
+  const piercing = state.attack.piercing ?? 0;
+  const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating }, { HUMAN_TYPES, SHIFTER_TYPES });
+
+  const opts = await promptRoll({
+    title: t("WCA.Dialog.SoakTitle", { name: actor.name, type: damageTypeLabel(preview.type) }),
+    parts: preview.parts,
+    baseDice: preview.dice,
+    difficulty: clampDifficulty(setting("soakDiff") + preview.diffMod),
+    allowWillpower: true,
+    willpowerAvailable: willpowerAvailable(actor),
+    notes: preview.notes,
+    fields: preview.armor.length ? [{ type: "checkbox", name: "fireOrSun", label: t("WCA.Dialog.FireOrSun"), value: false }] : [],
+    skip: skipDialog
+  });
+  if (!opts) return;
+
+  const plan = opts.fields.fireOrSun
+    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, fireOrSun: true }, { HUMAN_TYPES, SHIFTER_TYPES })
+    : preview;
+
+  const parts = [...plan.parts];
+  if (opts.diceMod) parts.push({ label: t("WCA.Card.Modifier"), value: opts.diceMod });
+  const dice = Math.max(0, sumParts(parts));
+  const difficulty = { base: opts.difficulty, mod: opts.diffMod, offhand: false, final: clampDifficulty(opts.difficulty + opts.diffMod) };
+
+  let willpower = false;
+  if (opts.willpower) {
+    willpower = await spendWillpower(actor);
+    if (!willpower) ui.notifications.warn(t("WCA.Notify.NoWillpower"));
+  }
+
+  const { roll, result } = await rollPool({ dice, difficulty: difficulty.final, kind: "standard", willpower });
+  // A botched soak counts as a failure.
+  const soaked = result.outcome === "botch" ? 0 : result.total;
+
+  const notes = [...plan.notes];
+  // V20 p. 274: armor is destroyed when one attack's rolled damage is at least twice its rating.
+  for (const a of plan.armor) {
+    if (state.damage.result.total >= 2 * a.rating) notes.push(t("WCA.Card.ArmorDestroyed", { name: a.name }));
+  }
+
+  state.soak = { parts, dice, difficulty, result, type: plan.type, typeIn: plan.typeIn, converted: plan.converted, notes };
+  state.wounds = computeWounds(state, actor, soaked, plan.type);
+  state.step = "done";
+  return updateCard(message, state, roll);
+}
+
+async function skipSoak(message) {
+  const state = foundry.utils.deepClone(getCardState(message));
+  if (state?.step !== "soak" || !game.user.isGM) return;
+  const actor = state.target ? refActor(state.target) : null;
+  const type = currentType(state);
+  state.soak = { skipped: true, type, typeIn: type, notes: [] };
+  state.wounds = computeWounds(state, actor, 0, type);
+  state.step = "done";
+  return updateCard(message, state);
+}
+
+/* -------------------------------------------- */
+/*  Damage type picker on the card              */
+/* -------------------------------------------- */
+
+async function setDamageType(message, value) {
+  const state = foundry.utils.deepClone(getCardState(message));
+  if (!state || !DAMAGE_TYPES.includes(value)) return;
+  if (!["defense", "damage", "soak"].includes(state.step)) return;
+  state.damageType = value === state.weapon.damage.type ? null : value;
+  return updateCard(message, state);
 }
 
 /* -------------------------------------------- */
@@ -326,37 +622,64 @@ async function rollDamage(message, { skipDialog = false } = {}) {
 /* -------------------------------------------- */
 
 const ACTIONS = {
-  "roll-damage": rollDamage
+  "defend-dodge": (m, o) => defend(m, "dodge", o),
+  "defend-blockBrawl": (m, o) => defend(m, "blockBrawl", o),
+  "defend-blockMelee": (m, o) => defend(m, "blockMelee", o),
+  "defend-none": (m, o) => defend(m, "none", o),
+  "roll-damage": rollDamage,
+  "roll-soak": rollSoak,
+  "skip-soak": skipSoak
 };
+
+async function runLocked(message, fn) {
+  if (busy.has(message.id)) return;
+  busy.add(message.id);
+  try {
+    await fn();
+  }
+  catch (err) {
+    log.error(err);
+    ui.notifications.error(t("WCA.Notify.ActionFailed"));
+  }
+  finally {
+    busy.delete(message.id);
+  }
+}
 
 export function onRenderChatMessage(message, html) {
   const state = getCardState(message);
   if (!state) return;
+  const root = html[0] ?? html;
 
-  html.find("[data-wca-action]").each((_, el) => {
-    if (!canAct(state, el.dataset.wcaRole)) el.remove();
-  });
-
-  html.find("[data-wca-action]").on("click", async event => {
-    event.preventDefault();
-    const button = event.currentTarget;
-    const handler = ACTIONS[button.dataset.wcaAction];
-    const current = game.messages.get(message.id);
-    if (!handler || !current || busy.has(current.id)) return;
-
-    busy.add(current.id);
-    button.disabled = true;
-    try {
+  for (const el of root.querySelectorAll("[data-wca-action]")) {
+    if (!canAct(state, el.dataset.wcaRole)) {
+      el.remove();
+      continue;
+    }
+    el.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const handler = ACTIONS[el.dataset.wcaAction];
+      const current = game.messages.get(message.id);
+      if (!handler || !current) return;
       // shift-click skips the pre-roll dialog
-      await handler(current, { skipDialog: event.shiftKey });
+      const skipDialog = !!event.shiftKey;
+      log.debug("card action", el.dataset.wcaAction, { skipDialog });
+      el.disabled = true;
+      runLocked(current, () => handler(current, { skipDialog })).finally(() => { el.disabled = false; });
+    });
+  }
+
+  const select = root.querySelector('select[data-wca-field="damageType"]');
+  if (select) {
+    if (!canAct(state, "attacker")) select.disabled = true;
+    else {
+      select.addEventListener("change", () => {
+        const current = game.messages.get(message.id);
+        if (current) runLocked(current, () => setDamageType(current, select.value));
+      });
     }
-    catch (err) {
-      log.error(err);
-      ui.notifications.error(t("WCA.Notify.ActionFailed"));
-    }
-    finally {
-      busy.delete(current.id);
-      button.disabled = false;
-    }
-  });
+  }
 }
+
+setSocketHandlers({ updateCard: gmUpdateCard, autoSoak: gmAutoSoak });

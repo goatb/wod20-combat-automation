@@ -29,6 +29,29 @@ export function registerSettings() {
     default: false
   });
 
+  game.settings.register(MODULE_ID, "altClickTarget", {
+    name: "WCA.Settings.AltClickTarget.Name",
+    hint: "WCA.Settings.AltClickTarget.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+
+  const difficulty = (key, value) => game.settings.register(MODULE_ID, key, {
+    name: `WCA.Settings.${key}.Name`,
+    hint: `WCA.Settings.${key}.Hint`,
+    scope: "world",
+    config: true,
+    type: Number,
+    range: { min: 2, max: 10, step: 1 },
+    default: value
+  });
+  difficulty("dodgeDiffMelee", 6);
+  difficulty("dodgeDiffRanged", 8);
+  difficulty("blockDiff", 6);
+  difficulty("soakDiff", 6);
+
   game.settings.register(MODULE_ID, "debug", {
     name: "WCA.Settings.Debug.Name",
     hint: "WCA.Settings.Debug.Hint",

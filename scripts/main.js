@@ -3,6 +3,8 @@ import { registerSettings, isEnabled } from "./settings.js";
 import { startAttack, onRenderChatMessage, getCardState } from "./card.js";
 import { onRenderActorSheet, onRenderTokenHUD, pickWeapon } from "./ui-hooks.js";
 import { evaluateFaces } from "./dice.js";
+import { registerSocket } from "./socket.js";
+import { registerAltClickTargeting } from "./targeting.js";
 import { log } from "./logger.js";
 
 /** Resolve the weapon argument of the API: an Item, an item id, or an item name. */
@@ -49,9 +51,13 @@ Hooks.once("ready", () => {
     return;
   }
   if (!isEnabled()) return;
+  registerAltClickTargeting();
   Hooks.on("renderActorSheet", onRenderActorSheet);
   Hooks.on("renderTokenHUD", onRenderTokenHUD);
 });
+
+// socketlib fires this during setup; registering at load time is its documented pattern.
+Hooks.once("socketlib.ready", registerSocket);
 
 // Registered at load so cards already in the log get their buttons wired on first render.
 Hooks.on("renderChatMessage", (message, html) => {

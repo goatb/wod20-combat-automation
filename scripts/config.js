@@ -1,6 +1,6 @@
 export const MODULE_ID = "wod20-combat-automation";
 export const FLAG_KEY = "combat";
-export const CARD_VERSION = 1;
+export const CARD_VERSION = 2;
 
 export const TEMPLATES = {
   card: `modules/${MODULE_ID}/templates/combat-card.hbs`,
@@ -35,3 +35,14 @@ export const HOUSE_RULES = {
 };
 
 export const WEAPON_TYPES = ["Melee Weapon", "Ranged Weapon"];
+
+export const DAMAGE_TYPES = ["bashing", "lethal", "aggravated"];
+
+/** Actor types the module treats as human: aggravated damage is recorded as lethal (V20 p. 285). */
+export const HUMAN_TYPES = ["Mortal", "Mage", "Hunter"];
+
+/** Actor types whose bashing damage is halved after soak (V20 p. 285). Ghouls are Mortals, so they aren't halved. */
+export const HALVES_BASHING = ["Vampire"];
+
+/** Actor types with a breed form (W20 p. 255): no aggravated soak in breed form unless metis. */
+export const SHIFTER_TYPES = ["Werewolf", "Changing Breed"];

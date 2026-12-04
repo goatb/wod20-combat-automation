@@ -20,7 +20,8 @@ export function evaluateFaces(faces, difficulty, kind = "standard", { willpower 
 
   const dice = faces.map(value => ({
     value,
-    status: value === 1 ? "one" : value >= difficulty ? (value === 10 ? "ten" : "success") : "fail",
+    // "ten" marks a 10 that is worth extra successes; on damage rolls a 10 is an ordinary success.
+    status: value === 1 ? "one" : value >= difficulty ? ((value === 10 && rules.tenSuccesses > 1) ? "ten" : "success") : "fail",
     cancelled: false
   }));
 

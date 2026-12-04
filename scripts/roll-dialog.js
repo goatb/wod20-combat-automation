@@ -14,24 +14,23 @@ export function formatPool(parts, total) {
 /**
  * Pre-roll confirmation dialog. Resolves to the chosen options, or null if cancelled.
  * Skipped (defaults returned) when the client setting is off or `skip` is true.
+ *
+ * `fields` adds extra inputs: [{ type: "number"|"checkbox", name, label, value }].
+ * Their values come back in `result.fields[name]`.
  */
 export async function promptRoll({
   title, parts, baseDice, difficulty = 6, showDifficulty = true,
   showOffhand = false, allowWillpower = false, willpowerAvailable = 0, notes = [], skip = false,
-  damageType = null
+  fields = []
 }) {
-  const defaults = { diceMod: 0, difficulty, diffMod: 0, offhand: false, willpower: false, damageType };
+  const fieldDefaults = Object.fromEntries(fields.map(f => [f.name, f.type === "checkbox" ? !!f.value : (Number(f.value) || 0)]));
+  const defaults = { diceMod: 0, difficulty, diffMod: 0, offhand: false, willpower: false, fields: fieldDefaults };
   if (skip || !game.settings.get(MODULE_ID, "showRollDialog")) return defaults;
-
-  const damageTypes = damageType
-    ? Object.entries(CONFIG.worldofdarkness?.damageTypes ?? {}).map(([value, label]) => ({
-      value, label: game.i18n.localize(label), selected: value === damageType
-    }))
-    : null;
 
   const content = await renderTemplate(TEMPLATES.rollDialog, {
     summary: formatPool(parts, baseDice),
-    difficulty, showDifficulty, showOffhand, allowWillpower, willpowerAvailable, notes, damageTypes
+    difficulty, showDifficulty, showOffhand, allowWillpower, willpowerAvailable, notes,
+    fields: fields.map(f => ({ ...f, isCheckbox: f.type === "checkbox" }))
   });
 
   return new Promise(resolve => {
@@ -53,7 +52,10 @@ export async function promptRoll({
               diffMod: showDifficulty ? int("diffMod") : 0,
               offhand: !!form.elements.offhand?.checked,
               willpower: !!form.elements.willpower?.checked,
-              damageType: form.elements.damageType?.value || damageType
+              fields: Object.fromEntries(fields.map(f => {
+                const el = form.elements[`field-${f.name}`];
+                return [f.name, f.type === "checkbox" ? !!el?.checked : (parseInt(el?.value) || 0)];
+              }))
             });
           }
         },

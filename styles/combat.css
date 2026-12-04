@@ -47,3 +47,8 @@
 .wca-dialog .wca-dialog-notes { font-size: 0.9em; font-style: italic; }
 .wca-weapon-picker .dialog-buttons { flex-direction: column; }
 .wca-sheet-attack a { padding: 0 2px; }
+
+.wca-damage-type { display: flex; align-items: center; gap: 6px; }
+.wca-damage-type label { flex: none; font-weight: bold; }
+.wca-damage-type select { flex: 1; height: 24px; }
+.wca-wounds { border: 1px solid rgba(0,0,0,0.25); }

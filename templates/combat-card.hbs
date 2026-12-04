@@ -18,8 +18,17 @@
   <div class="wca-weapon">
     <img src="{{weapon.img}}" alt=""/>
     <span class="wca-weapon-name">{{weapon.name}}</span>
-    <span class="wca-weapon-code">{{weapon.code}}</span>
+    <span class="wca-weapon-code">{{weapon.code}} {{typeLabel}}</span>
   </div>
+
+  {{#if damageTypes}}
+  <div class="wca-damage-type">
+    <label>{{localize "WCA.Card.DamageType"}}</label>
+    <select data-wca-field="damageType" title="{{localize "WCA.Card.DamageTypeHint"}}">
+      {{#each damageTypes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </div>
+  {{/if}}
 
   {{#each sections}}
   <section class="wca-section wca-{{id}}">
@@ -27,7 +36,7 @@
       <span>{{title}}</span>
       {{#if result}}<span class="wca-result wca-{{result.outcome}}">{{result.text}}</span>{{/if}}
     </div>
-    <div class="wca-pool">{{pool}}</div>
+    {{#if pool}}<div class="wca-pool">{{pool}}</div>{{/if}}
     {{#if difficulty}}<div class="wca-difficulty">{{difficulty}}</div>{{/if}}
     {{#if dice.length}}
     <ol class="wca-dice">
