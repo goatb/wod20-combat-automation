@@ -28,7 +28,6 @@ export function evaluateFaces(faces, difficulty, kind = "standard", { willpower 
   const tens = dice.filter(d => d.status === "ten");
   const plain = dice.filter(d => d.status === "success");
   const ones = dice.filter(d => d.status === "one");
-  const anySuccessDie = tens.length + plain.length > 0;
 
   if (rules.onesCancel) {
     const tenPool = [...tens];
@@ -53,8 +52,11 @@ export function evaluateFaces(faces, difficulty, kind = "standard", { willpower 
   const bonus = Math.max(0, Number(autoSuccesses) || 0) + (willpower ? 1 : 0);
   const total = rolledSuccesses + bonus;
 
+  // Botch: nothing left after cancelling and at least one 1 that didn't cancel anything
+  // (covers "no successes rolled + a 1" and "more 1s than successes"). Willpower or automatic successes prevent it.
+  const leftoverOnes = ones.filter(d => !d.cancelled).length;
   let outcome = total > 0 ? "success" : "failure";
-  if (rules.canBotch && total === 0 && !anySuccessDie && ones.length > 0) outcome = "botch";
+  if (rules.canBotch && total === 0 && leftoverOnes > 0) outcome = "botch";
 
   return {
     kind,

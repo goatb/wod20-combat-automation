@@ -27,7 +27,7 @@ Re-test with **Show pre-roll dialog** turned back on.
 ### Dice rules (check the die faces on the card)
 - [ ] A 10 on the attack counts as 2 successes (green outline).
 - [ ] A 1 cancels a 10 first: both dice are struck through and the total drops by 2.
-- [ ] No success dice plus a 1 → **Botch** (no damage button).
+- [ ] No success dice plus a 1 → **Botch** (no damage button). More 1s than successes (e.g. 1, 1, 1, 6, 9) → **Botch**. Equal 1s and successes → Failure.
 - [ ] Attack with 0 successes → **Failure**, "The attack missed", no damage button.
 - [ ] On the damage roll, 1s are **not** struck through and a 10 counts as 1 with **no** green outline.
 - [ ] Damage roll with 0 successes on a hit → card shows "Health levels: 1" with the minimum-damage note.

@@ -19,7 +19,7 @@ export const HOUSE_RULES = {
     tenSuccesses: 2,          // a 10 counts as this many successes (no specialty needed)
     onesCancel: true,         // each 1 cancels one success die
     onesCancelTensFirst: true,// a 1 removes a 10 (all its successes) before an ordinary success
-    canBotch: true            // no success dice and at least one 1 = botch
+    canBotch: true            // 0 successes with at least one 1 left over (not used up cancelling) = botch
   },
   damage: {
     tenSuccesses: 1,

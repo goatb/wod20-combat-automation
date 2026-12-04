@@ -45,13 +45,19 @@ Hooks.once("init", async () => {
   log.info("initialised");
 });
 
+// Tokens copy their click handlers when the canvas draws them, which happens before "ready",
+// so the alt-click patch has to be in place during setup.
+Hooks.once("setup", () => {
+  if (game.system.id !== "worldofdarkness" || !isEnabled()) return;
+  registerAltClickTargeting();
+});
+
 Hooks.once("ready", () => {
   if (game.system.id !== "worldofdarkness") {
     ui.notifications.error(game.i18n.localize("WCA.Notify.WrongSystem"));
     return;
   }
   if (!isEnabled()) return;
-  registerAltClickTargeting();
   Hooks.on("renderActorSheet", onRenderActorSheet);
   Hooks.on("renderTokenHUD", onRenderTokenHUD);
 });

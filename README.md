@@ -61,7 +61,7 @@ Configured in one place: `HOUSE_RULES` in `scripts/config.js`.
 - **Non-damage rolls** (attack, dodge, block, soak…):
   - every 10 is **two successes**, no specialty needed;
   - each 1 cancels a success, and **a 1 cancels a 10 first** (the whole 10);
-  - a botch is no success dice plus at least one 1. Willpower prevents a botch.
+  - a **botch** is 0 successes with at least one 1 left over after cancelling (e.g. three 1s against two successes). Willpower prevents a botch.
 - **Damage rolls:** 1s don't cancel, a 10 is one success, and they never botch.
 - A successful attack always does **at least 1 damage**. That point can still be soaked.
 - Damage pools are never lower than 1 die (V20).
