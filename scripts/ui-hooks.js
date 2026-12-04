@@ -1,6 +1,6 @@
 import { WEAPON_TYPES } from "./config.js";
 import { startAttack } from "./card.js";
-import { attackWeapons } from "./actor-data.js";
+import { attackWeapons, naturalWeaponRule } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 
 const t = key => game.i18n.localize(key);
@@ -12,6 +12,13 @@ export function onRenderActorSheet(sheet, html) {
   if (!actor?.isOwner) return;
 
   html.find(".item-row-area").each((_, row) => {
+    // Werewolf bites and claws are hidden in Homid form (table rule, world setting).
+    const anyItem = actor.items.get(row.querySelector("[data-itemid]")?.dataset.itemid);
+    if (anyItem && naturalWeaponRule(actor, anyItem).hidden) {
+      row.style.display = "none";
+      return;
+    }
+
     const roll = row.querySelector('[data-object="Melee"][data-itemid], [data-object="Ranged"][data-itemid]');
     if (!roll) return;
     const item = actor.items.get(roll.dataset.itemid);
@@ -56,7 +63,7 @@ export function onRenderActorSheet(sheet, html) {
 
 /** Pick a weapon from a small dialog. Resolves to the Item, or null. */
 export async function pickWeapon(actor) {
-  const all = attackWeapons(actor);
+  const all = attackWeapons(actor).filter(w => !naturalWeaponRule(actor, w).hidden);
   // Only equipped weapons, unless none are equipped.
   const equipped = all.filter(w => w.system.isequipped);
   const weapons = equipped.length ? equipped : all;

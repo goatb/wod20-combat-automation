@@ -29,6 +29,25 @@ export function registerSettings() {
     default: false
   });
 
+  game.settings.register(MODULE_ID, "werewolfNaturalWeapons", {
+    name: "WCA.Settings.WerewolfNatural.Name",
+    hint: "WCA.Settings.WerewolfNatural.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => Object.values(ui.windows).forEach(w => w.actor && w.render(false))
+  });
+
+  game.settings.register(MODULE_ID, "werewolfNaturalWeaponNames", {
+    name: "WCA.Settings.WerewolfNaturalNames.Name",
+    hint: "WCA.Settings.WerewolfNaturalNames.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    default: "bite, claw"
+  });
+
   game.settings.register(MODULE_ID, "altClickTarget", {
     name: "WCA.Settings.AltClickTarget.Name",
     hint: "WCA.Settings.AltClickTarget.Hint",

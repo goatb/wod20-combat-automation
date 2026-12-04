@@ -81,12 +81,19 @@ The module builds the soak pool itself from Stamina, Fortitude, soak Bonus items
 - Armor whose rating is at most half the rolled damage is noted as **destroyed** on the card. Nothing is changed on the item.
 - A botched defense or soak counts as a failure; the GM decides anything worse.
 
+## Werewolf bites and claws (table rule, can be turned off)
+For **Werewolf** actors, melee weapons whose names contain "bite" or "claw" (the list is a world setting):
+- are hidden on the sheet and the token HUD in **Homid** form, and can't be used there;
+- do **lethal** instead of aggravated damage in every form except **Crinos**. The card notes it, and the damage type dropdown can still override it.
+
 ## Settings
 | Setting | Scope | Default |
 |---|---|---|
 | Enable combat automation | world | on |
 | Show pre-roll dialog | per user | on |
 | Alt-click to target | per user | on |
+| Werewolf bites and claws by form | world | on |
+| Werewolf bite/claw weapon names | world | bite, claw |
 | Dodge difficulty vs melee/brawl | world | 6 |
 | Dodge difficulty vs ranged | world | 8 |
 | Block difficulty | world | 6 |

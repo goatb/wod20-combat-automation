@@ -3,6 +3,8 @@
  * Mirrors what the system's own weapon dialog reads (module/dialogs/dialog-weapon.js) without importing system code.
  */
 
+import { MODULE_ID } from "./config.js";
+
 const num = v => {
   const n = parseInt(v);
   return Number.isFinite(n) ? n : 0;
@@ -337,4 +339,28 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
   const dice = parts.reduce((s, p) => s + num(p.value), 0);
 
   return { typeIn, type, converted, parts, dice, diffMod, notes, armor: armor.filter(a => a[type] > 0).map(a => ({ name: a.name, rating: a[type] })) };
+}
+
+/**
+ * Table rule for werewolves' bites and claws (world setting, toggleable):
+ * - not available in Homid form;
+ * - aggravated becomes lethal in every form except Crinos.
+ * Weapons are matched by name (comma-separated list in the settings). Werewolf actors only.
+ * @returns {{applies: boolean, hidden: boolean, lethal: boolean, form: string|null}}
+ */
+export function naturalWeaponRule(actor, item) {
+  const none = { applies: false, hidden: false, lethal: false, form: null };
+  if (!game.settings.get(MODULE_ID, "werewolfNaturalWeapons")) return none;
+  if (actor?.type !== "Werewolf" || item?.type !== "Melee Weapon") return none;
+  const names = String(game.settings.get(MODULE_ID, "werewolfNaturalWeaponNames") ?? "")
+    .split(",").map(n => n.trim().toLowerCase()).filter(Boolean);
+  const name = item.name.toLowerCase();
+  if (!names.some(n => name.includes(n))) return none;
+  const form = activeForm(actor);
+  return {
+    applies: true,
+    form,
+    hidden: form === "homid",
+    lethal: form !== "crinos" && item.system.damage?.type === "aggravated"
+  };
 }

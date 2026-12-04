@@ -7,7 +7,7 @@ import { promptRoll, formatPool } from "./roll-dialog.js";
 import {
   describeWeapon, attackPool, damagePool, sumParts, getAttribute,
   willpowerAvailable, spendWillpower, damageTypeLabel,
-  defensePool, soakPlan, fortitude, equippedArmor
+  defensePool, soakPlan, fortitude, equippedArmor, naturalWeaponRule
 } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
@@ -321,9 +321,16 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   if (!weapon.attack.isrollable) return ui.notifications.warn(t("WCA.Notify.NoAttackRoll")), null;
   weapon.code = weaponCode(actor, weapon);
 
+  const notes = [];
+  const natural = naturalWeaponRule(actor, item);
+  if (natural.hidden) return ui.notifications.warn(t("WCA.Notify.NaturalHomid", { weapon: item.name })), null;
+  if (natural.lethal) {
+    weapon.damage.type = "lethal";
+    notes.push(t("WCA.Card.NaturalLethal"));
+  }
+
   token = token ?? actor.token ?? actor.getActiveTokens()[0] ?? null;
 
-  const notes = [];
   const targetList = [...(targets ?? game.user.targets)].map(tokenDocOf).filter(Boolean);
   if (targetList.length > 1) {
     ui.notifications.warn(t("WCA.Notify.MultipleTargets"));

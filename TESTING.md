@@ -82,6 +82,13 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Changing the **Damage type** dropdown before soaking changes the soak (e.g. lethal → bashing for a mortal). The damage and soak dialogs also have the dropdown.
 - [ ] The sheet's **equipped** checkbox (before the crosshairs) saves, and the token HUD lists only equipped weapons (all if none are).
 
+## Werewolf bites and claws
+- [ ] Werewolf in Homid: Bite and Claw rows are hidden on the sheet and missing from the HUD picker.
+- [ ] Glabro, Hispo or Lupus: a claw attack's card shows lethal, with the table-rule note.
+- [ ] Crinos: a claw attack stays aggravated.
+- [ ] Turn the setting off: rows reappear in Homid and claws stay aggravated in every form.
+- [ ] A vampire or mortal with a "Bite" item is unaffected.
+
 ## Later phases
 - Apply wounds to the health track and token bar (linked PC and unlinked NPC)
 - Overflow past Incapacitated (book-style bashing → lethal upgrade, stops at max)

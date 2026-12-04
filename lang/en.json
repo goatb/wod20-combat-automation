@@ -122,5 +122,11 @@
   "WCA.Dialog.SoakTypeHint": "Changing the damage type or ticking fire/sunlight recalculates the soak pool when you roll.",
   "WCA.Notify.AutoSoakNoTarget": "Auto-soak skipped: the card has no target.",
   "WCA.Notify.AutoSoakPlayerOwned": "Auto-soak skipped: a player owns the target.",
-  "WCA.Notify.AutoSoakFailed": "Auto-soak failed. See the browser console (F12) for details."
+  "WCA.Notify.AutoSoakFailed": "Auto-soak failed. See the browser console (F12) for details.",
+  "WCA.Settings.WerewolfNatural.Name": "Werewolf bites and claws by form",
+  "WCA.Settings.WerewolfNatural.Hint": "Werewolf actors only: bites and claws are hidden in Homid form, and do lethal instead of aggravated damage in every form except Crinos.",
+  "WCA.Settings.WerewolfNaturalNames.Name": "Werewolf bite/claw weapon names",
+  "WCA.Settings.WerewolfNaturalNames.Hint": "Comma-separated. A melee weapon whose name contains any of these counts as a bite or claw for the rule above.",
+  "WCA.Notify.NaturalHomid": "{weapon} isn't available in Homid form.",
+  "WCA.Card.NaturalLethal": "Bites and claws do lethal damage outside Crinos form (table rule)."
 }
