@@ -1,13 +1,13 @@
 import {
   MODULE_ID, FLAG_KEY, CARD_VERSION, TEMPLATES, HOUSE_RULES, WEAPON_TYPES,
-  DAMAGE_TYPES, HUMAN_TYPES, HALVES_BASHING, SHIFTER_TYPES
+  DAMAGE_TYPES, HUMAN_TYPES, HALVES_BASHING, SHIFTER_TYPES, FIRE_MODES
 } from "./config.js";
 import { rollPool, showDice, clampDifficulty } from "./dice.js";
 import { promptRoll, formatPool } from "./roll-dialog.js";
 import {
   describeWeapon, attackPool, damagePool, sumParts, getAttribute,
   willpowerAvailable, spendWillpower, damageTypeLabel,
-  defensePool, soakPlan, fortitude, equippedArmor, naturalWeaponRule
+  defensePool, soakPlan, fortitude, equippedArmor, naturalWeaponRule, ammoInfo, fireModes
 } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
@@ -134,6 +134,7 @@ function difficultyText(diff) {
   const extras = [];
   if (diff.mod) extras.push(`${diff.mod > 0 ? "+" : "−"}${Math.abs(diff.mod)} ${t("WCA.Card.Modifier")}`);
   if (diff.offhand) extras.push(`+1 ${t("WCA.Card.Offhand")}`);
+  if (diff.fire) extras.push(`+${diff.fire} ${t(`WCA.Fire.${diff.fireMode}`)}`);
   const breakdown = extras.length ? ` (${diff.base} ${extras.join(" ")})` : "";
   return `${t("WCA.Card.Difficulty")} ${diff.final}${breakdown}`;
 }
@@ -164,6 +165,8 @@ function buildContext(state) {
   if (state.attack) {
     const notes = [];
     if (state.attack.piercing) notes.push(t("WCA.Card.PiercingNote", { n: state.attack.piercing }));
+    if (state.attack.ammo) notes.push(t("WCA.Card.Ammo", state.attack.ammo));
+    if (state.attack.spray) notes.push(t("WCA.Card.SprayShare", state.attack.spray));
     sections.push(rollSection("attack", t("WCA.Card.Attack"), state.attack, notes));
   }
 
@@ -355,17 +358,30 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   token = token ?? actor.token ?? actor.getActiveTokens()[0] ?? null;
 
   const targetList = [...(targets ?? game.user.targets)].map(tokenDocOf).filter(Boolean);
-  if (targetList.length > 1) {
-    ui.notifications.warn(t("WCA.Notify.MultipleTargets"));
-    notes.push(t("WCA.Card.MultipleTargets", { n: targetList.length, name: targetList[0].name }));
-  }
-  const targetDoc = targetList[0] ?? null;
-  if (targetDoc && !targetDoc.actor) return ui.notifications.warn(t("WCA.Notify.TargetNoActor")), null;
+  if (targetList.some(d => !d.actor)) return ui.notifications.warn(t("WCA.Notify.TargetNoActor")), null;
+
+  const ammo = ammoInfo(item);
+  if (ammo.tracked && ammo.value <= 0) return ui.notifications.warn(t("WCA.Notify.OutOfAmmo", { weapon: item.name })), null;
+  const modes = fireModes(item, FIRE_MODES);
 
   const pool = attackPool(actor, weapon);
   const baseDice = sumParts(pool.parts);
   const dialogNotes = [];
   if (weapon.difficultyVaries) dialogNotes.push(t("WCA.Dialog.DifficultyVaries"));
+  if (ammo.tracked) dialogNotes.push(t("WCA.Dialog.AmmoLoaded", { value: ammo.value, max: ammo.max }));
+
+  const fields = [];
+  if (modes.length > 1) {
+    fields.push({
+      type: "select", name: "fireMode", label: t("WCA.Dialog.FireMode"), value: "single",
+      options: modes.map(k => {
+        const m = FIRE_MODES[k];
+        const rounds = m.rounds === "clip" ? t("WCA.Fire.Clip") : t("WCA.Fire.Rounds", { n: m.rounds });
+        const label = k === "single" ? t("WCA.Fire.single") : t("WCA.Fire.Option", { mode: t(`WCA.Fire.${k}`), dice: m.dice, diff: m.diff, rounds });
+        return { value: k, label };
+      })
+    });
+  }
 
   const opts = await promptRoll({
     title: t("WCA.Dialog.AttackTitle", { weapon: weapon.name }),
@@ -376,11 +392,23 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     allowWillpower: true,
     willpowerAvailable: willpowerAvailable(actor),
     notes: dialogNotes,
+    fields,
     skip: skipDialog
   });
   if (!opts) return null;
 
+  const fireMode = modes.includes(opts.fields.fireMode) ? opts.fields.fireMode : "single";
+  const fire = FIRE_MODES[fireMode];
+
+  // Ammunition: bursts need 3 rounds; full auto and spray empty the clip.
+  let rounds = 0;
+  if (ammo.tracked) {
+    rounds = fire.rounds === "clip" ? ammo.value : fire.rounds;
+    if (ammo.value < rounds) return ui.notifications.warn(t("WCA.Notify.NotEnoughAmmo", { weapon: item.name, n: rounds, value: ammo.value })), null;
+  }
+
   const parts = [...pool.parts];
+  if (fire.dice) parts.push({ label: t(`WCA.Fire.${fireMode}`), value: fire.dice });
   if (opts.diceMod) parts.push({ label: t("WCA.Card.Modifier"), value: opts.diceMod });
   const dice = Math.max(0, sumParts(parts));
 
@@ -388,7 +416,9 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     base: opts.difficulty,
     mod: opts.diffMod,
     offhand: opts.offhand,
-    final: clampDifficulty(opts.difficulty + opts.diffMod + (opts.offhand ? 1 : 0))
+    fire: fire.diff,
+    fireMode,
+    final: clampDifficulty(opts.difficulty + opts.diffMod + (opts.offhand ? 1 : 0) + fire.diff)
   };
 
   let willpower = false;
@@ -401,28 +431,66 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     dice, difficulty: difficulty.final, kind: "standard", willpower, autoSuccesses: pool.autoSuccesses
   });
 
-  const outcome = result.outcome === "botch" ? "botch" : (result.total > 0 ? "hit" : "miss");
-  if (weapon.damage.typeMissing) notes.push(t("WCA.Card.DamageTypeMissing"));
-  if (outcome === "hit" && !weapon.damage.isrollable) notes.push(t("WCA.Card.NoDamageRoll"));
+  let ammoNote = null;
+  if (ammo.tracked && rounds > 0) {
+    await item.update({ "system.clip.value": ammo.value - rounds });
+    ammoNote = { from: ammo.value, to: ammo.value - rounds, n: rounds };
+  }
 
-  const state = {
-    version: CARD_VERSION,
-    step: (outcome === "hit" && weapon.damage.isrollable) ? "defense" : "done",
-    outcome,
-    attacker: combatantRef(actor, token),
-    target: targetDoc ? combatantRef(targetDoc.actor, targetDoc) : null,
-    weapon,
-    damageType: null,
-    attack: { parts, dice, difficulty, result, piercing: Math.max(0, weapon.piercing) },
-    defense: null,
-    damage: null,
-    soak: null,
-    wounds: null,
-    notes
+  if (weapon.damage.typeMissing) notes.push(t("WCA.Card.DamageTypeMissing"));
+  const attackBase = { parts, dice, difficulty, piercing: Math.max(0, weapon.piercing), ammo: ammoNote, fireMode };
+
+  const makeState = (targetDoc, res, extraNotes = [], spray = null) => {
+    const outcome = res.outcome === "botch" ? "botch" : (res.total > 0 ? "hit" : "miss");
+    const cardNotes = [...notes, ...extraNotes];
+    if (outcome === "hit" && !weapon.damage.isrollable) cardNotes.push(t("WCA.Card.NoDamageRoll"));
+    return {
+      version: CARD_VERSION,
+      step: (outcome === "hit" && weapon.damage.isrollable) ? "defense" : "done",
+      outcome,
+      attacker: combatantRef(actor, token),
+      target: targetDoc ? combatantRef(targetDoc.actor, targetDoc) : null,
+      weapon,
+      damageType: null,
+      attack: { ...attackBase, result: res, spray },
+      defense: null,
+      damage: null,
+      soak: null,
+      wounds: null,
+      notes: cardNotes
+    };
   };
 
-  log.debug("attack", state);
+  // Spray with several targets: split the successes, one card per target hit.
+  // Each target hit gets one success first, the rest are dealt round-robin (system rule);
+  // targets beyond the number of successes are missed.
+  if (fireMode === "spray" && targetList.length > 1 && result.total > 0) {
+    const hitCount = Math.min(targetList.length, result.total);
+    const shares = Array(hitCount).fill(1);
+    for (let i = 0; i < result.total - hitCount; i++) shares[i % hitCount] += 1;
+    const missed = targetList.slice(hitCount).map(d => d.name);
+    const messages = [];
+    for (let i = 0; i < hitCount; i++) {
+      const res = { ...result, total: shares[i] };
+      const extra = (i === 0 && missed.length) ? [t("WCA.Card.SprayMissed", { names: missed.join(", ") })] : [];
+      const spray = { share: shares[i], total: result.total, hit: hitCount, targets: targetList.length };
+      messages.push(await postCard(makeState(targetList[i], res, extra, spray), i === 0 ? roll : null, actor, token, targetList[i]));
+    }
+    return messages[0];
+  }
 
+  const extra = [];
+  if (targetList.length > 1) {
+    ui.notifications.warn(t("WCA.Notify.MultipleTargets"));
+    extra.push(t("WCA.Card.MultipleTargets", { n: targetList.length, name: targetList[0].name }));
+  }
+  const targetDoc = targetList[0] ?? null;
+  const state = makeState(targetDoc, result, extra);
+  log.debug("attack", state);
+  return postCard(state, roll, actor, token, targetDoc);
+}
+
+async function postCard(state, roll, actor, token, targetDoc) {
   const chatData = {
     content: await renderCard(state),
     speaker: ChatMessage.getSpeaker({ actor, token: tokenDocOf(token) }),
@@ -756,6 +824,7 @@ export function rerollableSteps(message) {
   if (!state || state.step === "applied") return [];
   return Object.entries(REROLL_STEPS)
     .filter(([key, def]) => state[key]?.result && state[key].dice !== undefined && canAct(state, def.role))
+    .filter(([key]) => !(key === "attack" && state.attack?.spray))
     .map(([key]) => key);
 }
 

@@ -46,3 +46,15 @@ export const HALVES_BASHING = ["Vampire"];
 
 /** Actor types with a breed form (W20 p. 255): no aggravated soak in breed form unless metis. */
 export const SHIFTER_TYPES = ["Werewolf", "Changing Breed"];
+
+/**
+ * Fire modes for ranged weapons (the numbers the system's own weapon dialog uses).
+ * rounds: bullets used per attack; "clip" empties whatever is loaded.
+ * Only modes ticked on the weapon's sheet (system.mode.hasburst / hasfullauto / hasspray) are offered.
+ */
+export const FIRE_MODES = {
+  single:   { dice: 0,  diff: 0, rounds: 1 },
+  burst:    { dice: 3,  diff: 1, rounds: 3, flag: "hasburst" },
+  fullauto: { dice: 10, diff: 2, rounds: "clip", flag: "hasfullauto" },
+  spray:    { dice: 10, diff: 2, rounds: "clip", flag: "hasspray" }
+};

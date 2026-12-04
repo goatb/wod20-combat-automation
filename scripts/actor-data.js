@@ -364,3 +364,17 @@ export function naturalWeaponRule(actor, item) {
     lethal: form !== "crinos" && item.system.damage?.type === "aggravated"
   };
 }
+
+/** Loaded rounds of a ranged weapon. Tracked only when the world setting is on and the weapon has a clip size. */
+export function ammoInfo(item) {
+  const max = num(item?.system?.clip?.max);
+  const value = Math.max(0, num(item?.system?.clip?.value));
+  const tracked = item?.type === "Ranged Weapon" && max > 0 && game.settings.get(MODULE_ID, "trackAmmo");
+  return { tracked, value, max };
+}
+
+/** Fire modes a weapon offers (keys of FIRE_MODES). */
+export function fireModes(item, FIRE_MODES) {
+  if (item?.type !== "Ranged Weapon") return ["single"];
+  return Object.entries(FIRE_MODES).filter(([, m]) => !m.flag || item.system?.mode?.[m.flag]).map(([k]) => k);
+}

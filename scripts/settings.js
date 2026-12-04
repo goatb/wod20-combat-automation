@@ -48,6 +48,15 @@ export function registerSettings() {
     default: "bite, claw"
   });
 
+  game.settings.register(MODULE_ID, "trackAmmo", {
+    name: "WCA.Settings.TrackAmmo.Name",
+    hint: "WCA.Settings.TrackAmmo.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+
   game.settings.register(MODULE_ID, "altClickTarget", {
     name: "WCA.Settings.AltClickTarget.Name",
     hint: "WCA.Settings.AltClickTarget.Hint",

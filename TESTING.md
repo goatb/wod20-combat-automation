@@ -107,5 +107,12 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] A player sees reroll options only for their own steps.
 - [ ] On an applied card, rerolling is refused until Undo.
 
-## Later
-- Burst, full auto, spray, ammo and reload
+## Fire modes and ammunition
+- [ ] A gun with Burst and Full auto ticked on its sheet shows a **Fire mode** dropdown with only Single, Burst and Full auto.
+- [ ] Burst: pool shows "Burst 3", difficulty shows "+1 Burst", ammo drops by 3, card shows "Ammo: 12 → 9".
+- [ ] Full auto: +10 dice, +2 difficulty, clip goes to 0.
+- [ ] Empty gun: attacking is refused with "Reload it first". Burst with 2 rounds left: refused.
+- [ ] Sheet row shows "9/12" and a reload icon; clicking it refills the clip. Empty shows red.
+- [ ] Clip size 0 or the setting off: nothing tracked, no count shown.
+- [ ] Spray at 3 targets with 5 successes: three cards (2, 2 and 1 successes), each with its own defense/damage/soak. With 2 successes: two cards and a "missed" note naming the third.
+- [ ] Shift-click quick roll on a gun: always a single shot.

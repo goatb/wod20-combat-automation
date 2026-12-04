@@ -1,6 +1,6 @@
 import { WEAPON_TYPES } from "./config.js";
 import { startAttack } from "./card.js";
-import { attackWeapons, naturalWeaponRule } from "./actor-data.js";
+import { attackWeapons, naturalWeaponRule, ammoInfo } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 
 const t = key => game.i18n.localize(key);
@@ -41,6 +41,23 @@ export function onRenderActorSheet(sheet, html) {
     });
     holder.prepend(wrap);
 
+    // Ammo count and Reload button for ranged weapons with a clip.
+    const ammo = ammoInfo(item);
+    let reloadEl = null;
+    if (ammo.tracked) {
+      const reload = document.createElement("div");
+      reload.className = "pullLeft pointer wca-sheet-ammo";
+      reload.title = t("WCA.UI.ReloadTooltip");
+      reload.innerHTML = `<span class="wca-ammo-count${ammo.value ? "" : " wca-empty"}">${ammo.value}/${ammo.max}</span> <a><i class="icon fa-solid fa-rotate-right"></i></a>`;
+      reload.addEventListener("click", async event => {
+        event.preventDefault();
+        event.stopPropagation();
+        await item.update({ "system.clip.value": ammo.max });
+        ui.notifications.info(game.i18n.format("WCA.Notify.Reloaded", { weapon: item.name, n: ammo.max }));
+      });
+      reloadEl = reload;
+    }
+
     // Equipped checkbox before the crosshairs: only equipped weapons are offered on the token HUD.
     const equip = document.createElement("div");
     equip.className = "pullLeft wca-sheet-equip";
@@ -49,6 +66,8 @@ export function onRenderActorSheet(sheet, html) {
     box.addEventListener("click", event => event.stopPropagation());
     box.addEventListener("change", () => item.update({ "system.isequipped": box.checked }));
     holder.prepend(equip);
+    // Order on the row: ammo/reload, equipped, crosshairs.
+    if (reloadEl) holder.prepend(reloadEl);
 
     // Shift-click on the weapon name: quick attack card instead of the system's dialog.
     // Capture phase so it runs before the system's own (jQuery, bubbling) click handler.

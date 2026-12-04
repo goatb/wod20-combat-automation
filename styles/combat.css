@@ -53,3 +53,6 @@
 .wca-damage-type select { flex: 1; height: 24px; }
 .wca-wounds { border: 1px solid rgba(0,0,0,0.25); }
 .wca-sheet-equip input { width: 14px; height: 14px; margin: 0 3px; vertical-align: middle; }
+.wca-sheet-ammo { white-space: nowrap; margin-right: 2px; }
+.wca-sheet-ammo .wca-ammo-count { font-size: 0.85em; }
+.wca-sheet-ammo .wca-empty { color: #a01616; font-weight: bold; }

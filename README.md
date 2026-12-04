@@ -2,7 +2,7 @@
 
 A Foundry VTT add-on for the **World of Darkness 20th** system (`worldofdarkness` 4.2.12, Foundry v12). Each attack becomes one chat card that moves through the steps of a fight. Every dice pool is read from the actor and the weapon.
 
-> **Status: Phase 3 (0.3.x).** Attack → defense → damage → soak → apply to the health track, with Undo, on a single target. Burst, full auto, spray and ammo come next.
+> **Status: 0.4.x.** Attack → defense → damage → soak → apply to the health track, with Undo. Fire modes, ammunition and spray across several targets.
 
 ## Install
 
@@ -30,6 +30,21 @@ The module doesn't change any system files. The system's own weapon dialogs keep
 6. **Roll soak** appears for the defender. The card then shows the wounds taken.
 7. **Apply damage** appears for the target's owner (and the GM): clicking it approves the wounds and writes them to the health track. The card shows the track before and after, e.g. "B 0 → 0 · L 1 → 4 · A 0 → 0", and the new wound level.
 8. The GM gets an **Undo** button on applied cards.
+
+### Fire modes and ammunition
+Ranged weapons offer the fire modes ticked on their own sheet (Burst, Full auto, Spray) in the attack dialog's **Fire mode** dropdown. Shift-click quick rolls are always a single shot.
+
+| Mode | Dice | Difficulty | Rounds |
+|---|---|---|---|
+| Single shot | — | — | 1 |
+| Burst | +3 | +1 | 3 |
+| Full auto | +10 | +2 | the whole clip |
+| Spray | +10 | +2 | the whole clip |
+
+The numbers are the ones the system's own weapon dialog uses; change them in `FIRE_MODES` in `scripts/config.js`.
+
+- **Ammunition** (world setting, on by default): a ranged weapon with a clip size uses the clip's current value. The sheet shows "loaded/clip" next to the weapon with a **Reload** button. An empty weapon can't fire, and a burst needs 3 rounds. Weapons with clip size 0 aren't tracked.
+- **Spray at several targets:** target them all, then pick Spray. One roll is made. Each target gets one success until the successes run out (targets past that are missed), and any extra successes are dealt round-robin. Each target hit gets its own card for defense, damage and soak. Spray cards can't reroll the attack.
 
 ### Applying damage
 - Wounds go on the track one level at a time. Once the track is full, overflow is book style: bashing or lethal upgrades a bashing wound to lethal, aggravated upgrades a bashing (else lethal) wound to aggravated. When nothing is left to upgrade, extra damage is dropped and the card says so.
@@ -106,6 +121,7 @@ For **Werewolf** actors, melee weapons whose names contain "bite" or "claw" (the
 |---|---|---|
 | Enable combat automation | world | on |
 | Show pre-roll dialog | per user | on |
+| Track ammunition | world | on |
 | Alt-click to target | per user | on |
 | Werewolf bites and claws by form | world | on |
 | Werewolf bite/claw weapon names | world | bite, claw |
@@ -117,8 +133,7 @@ For **Werewolf** actors, melee weapons whose names contain "bite" or "claw" (the
 | Debug logging | per user | off |
 
 ## Known limitations
-- Single target only: if several are targeted, only the first is used (the card says so).
-- No burst, full-auto, spray or ammo tracking yet.
+- Single target only, except Spray: if several are targeted, only the first is used (the card says so).
 - Specialties have no effect (10s are always doubled on non-damage rolls).
 - Changeling chimerical damage is ignored.
 
