@@ -409,6 +409,12 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   if (roll && !game.dice3d) chatData.sound = CONFIG.sounds.dice;
   const rollMode = game.settings.get("core", "rollMode");
   ChatMessage.applyRollMode(chatData, rollMode);
+  // A hidden roll still has to reach the defender, or they can't dodge or soak:
+  // add the target's player owners to the whisper list.
+  if (chatData.whisper?.length && targetDoc?.actor) {
+    const owners = game.users.filter(u => !u.isGM && targetDoc.actor.testUserPermission(u, "OWNER")).map(u => u.id);
+    chatData.whisper = [...new Set([...chatData.whisper, ...owners])];
+  }
   log.debug("roll mode", rollMode, { whisper: chatData.whisper, blind: chatData.blind });
   return ChatMessage.create(chatData, { rollMode });
 }

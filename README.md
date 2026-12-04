@@ -42,6 +42,8 @@ Shift-click skips the pre-roll dialog and rolls with the filled-in values. It wo
 | No defense | attacker or defender |
 | No soak | GM only |
 
+With a private or blind GM roll, the card is also whispered to the **target's owners**, so they can defend and soak; other players don't see it. A hidden attack with no target can't reach a defender, so target first.
+
 A player can press buttons on a card posted by someone else (e.g. dodging the GM's NPC). The GM's client writes the update through socketlib, so **a GM must be connected**.
 
 ### Where the numbers come from
