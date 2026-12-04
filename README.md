@@ -39,11 +39,11 @@ Ranged weapons offer the fire modes ticked on their own sheet (Burst, Full auto,
 | Single shot | — | — | 1 |
 | Burst | +3 | +1 | 3 |
 | Full auto | +10 | +2 | 10 |
-| Spray | +10 | +2 | the whole magazine |
+| Spray | +10 | +2 | 10 |
 
 The numbers are the ones the system's own weapon dialog uses; change them in `FIRE_MODES` in `scripts/config.js`.
 
-- **Ammunition** (world setting, on by default): a ranged weapon with a magazine size (the system's "Clip" field) uses up its loaded rounds. The sheet shows "loaded/magazine" next to the weapon with a **Reload** button. An empty weapon can't fire; a burst needs 3 rounds and full auto 10. Weapons with magazine size 0 aren't tracked.
+- **Ammunition** (world setting, on by default): a ranged weapon with a magazine size (the system's "Clip" field) uses up its loaded rounds. The sheet shows "loaded/magazine" next to the weapon with a **Reload** button. An empty weapon can't fire; a burst needs 3 rounds, full auto and spray 10. Weapons with magazine size 0 aren't tracked.
 - **Spray at several targets:** target them all, then pick Spray. One roll is made. Each target gets one success until the successes run out (targets past that are missed), and any extra successes are dealt round-robin. Each target hit gets its own card for defense, damage and soak. Spray cards can't reroll the attack.
 
 ### Applying damage

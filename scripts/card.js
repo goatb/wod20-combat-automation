@@ -400,7 +400,7 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   const fireMode = modes.includes(opts.fields.fireMode) ? opts.fields.fireMode : "single";
   const fire = FIRE_MODES[fireMode];
 
-  // Ammunition: burst needs 3 rounds, full auto 10; spray empties the magazine.
+  // Ammunition: burst needs 3 rounds, full auto and spray 10.
   let rounds = 0;
   if (ammo.tracked) {
     rounds = fire.rounds === "magazine" ? ammo.value : fire.rounds;

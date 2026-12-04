@@ -56,5 +56,5 @@ export const FIRE_MODES = {
   single:   { dice: 0,  diff: 0, rounds: 1 },
   burst:    { dice: 3,  diff: 1, rounds: 3, flag: "hasburst" },
   fullauto: { dice: 10, diff: 2, rounds: 10, flag: "hasfullauto" },
-  spray:    { dice: 10, diff: 2, rounds: "magazine", flag: "hasspray" }
+  spray:    { dice: 10, diff: 2, rounds: 10, flag: "hasspray" }
 };

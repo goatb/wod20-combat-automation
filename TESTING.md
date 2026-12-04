@@ -115,4 +115,5 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Sheet row shows "9/12" and a reload icon; clicking it refills the magazine. Empty shows red.
 - [ ] Magazine size 0 or the setting off: nothing tracked, no count shown.
 - [ ] Spray at 3 targets with 5 successes: three cards (2, 2 and 1 successes), each with its own defense/damage/soak. With 2 successes: two cards and a "missed" note naming the third.
+- [ ] Spray uses 10 rounds; with fewer than 10 loaded it's refused.
 - [ ] Shift-click quick roll on a gun: always a single shot.
