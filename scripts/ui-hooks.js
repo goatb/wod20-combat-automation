@@ -1,4 +1,4 @@
-import { WEAPON_TYPES } from "./config.js";
+import { WEAPON_TYPES, MODULE_ID } from "./config.js";
 import { startAttack } from "./card.js";
 import { attackWeapons, naturalWeaponRule, ammoInfo } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
@@ -10,6 +10,25 @@ export function onRenderActorSheet(sheet, html) {
   if (!isEnabled()) return;
   const actor = sheet.actor;
   if (!actor?.isOwner) return;
+  const sheetToken = () => sheet.token ?? actor.token ?? actor.getActiveTokens()[0] ?? null;
+
+  // Shift-click any weapon name on the sheet: automated attack card with no dialog, instead of the system's roll.
+  // One capture-phase listener on the sheet runs before every handler the system binds on the rows.
+  const root = html[0] ?? html;
+  if (root && !root.dataset.wcaShift) {
+    root.dataset.wcaShift = "1";
+    root.addEventListener("click", event => {
+      if (!event.shiftKey) return;
+      const el = event.target.closest?.("[data-itemid], [data-item-id]");
+      if (!el || !root.contains(el)) return;
+      if (el.closest(".item-edit, .item-delete, .send-chat, .wca-sheet-attack, .wca-sheet-equip, .wca-sheet-ammo")) return;
+      const item = actor.items.get(el.dataset.itemid ?? el.dataset.itemId);
+      if (!item || !WEAPON_TYPES.includes(item.type)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      startAttack({ actor, item, token: sheetToken(), skipDialog: true });
+    }, { capture: true });
+  }
 
   html.find(".item-row-area").each((_, row) => {
     // Werewolf bites and claws are hidden in Homid form (table rule, world setting).
@@ -28,10 +47,7 @@ export function onRenderActorSheet(sheet, html) {
     const wrap = document.createElement("div");
     wrap.className = "pullLeft pointer wca-sheet-attack";
     wrap.innerHTML = `<a title="${t("WCA.UI.AttackTooltip")}"><i class="icon fa-solid fa-crosshairs"></i></a>`;
-    const attack = skipDialog => {
-      const token = sheet.token ?? actor.token ?? actor.getActiveTokens()[0] ?? null;
-      startAttack({ actor, item, token, skipDialog });
-    };
+    const attack = skipDialog => startAttack({ actor, item, token: sheetToken(), skipDialog });
 
     // Attack icon: click = dialog, shift-click = roll straight away.
     wrap.addEventListener("click", event => {
@@ -68,20 +84,15 @@ export function onRenderActorSheet(sheet, html) {
     holder.prepend(equip);
     // Order on the row: ammo/reload, equipped, crosshairs.
     if (reloadEl) holder.prepend(reloadEl);
-
-    // Shift-click on the weapon name: quick attack card instead of the system's dialog.
-    // Capture phase so it runs before the system's own (jQuery, bubbling) click handler.
-    roll.addEventListener("click", event => {
-      if (!event.shiftKey) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      attack(true);
-    }, { capture: true });
   });
 }
 
-/** Pick a weapon from a small dialog. Resolves to the Item, or null. */
-export async function pickWeapon(actor) {
+/**
+ * Pick a weapon from a small dialog. Resolves to the Item, or null.
+ * The last weapon this actor attacked with is listed first and is the default (Enter).
+ * With `useLast`, that weapon is returned straight away when it's still available.
+ */
+export async function pickWeapon(actor, { useLast = false } = {}) {
   const all = attackWeapons(actor).filter(w => !naturalWeaponRule(actor, w).hidden);
   // Only equipped weapons, unless none are equipped.
   const equipped = all.filter(w => w.system.isequipped);
@@ -91,6 +102,10 @@ export async function pickWeapon(actor) {
     return null;
   }
   if (weapons.length === 1) return weapons[0];
+
+  const last = weapons.find(w => w.id === actor.getFlag(MODULE_ID, "lastWeapon"));
+  if (useLast && last) return last;
+  if (last) weapons.sort((a, b) => (b === last) - (a === last));
 
   return new Promise(resolve => {
     let done = false;
@@ -103,6 +118,7 @@ export async function pickWeapon(actor) {
       title: t("WCA.UI.PickWeapon"),
       content: `<p>${t("WCA.UI.PickWeaponHint")}</p>`,
       buttons,
+      default: last?.id ?? weapons[0].id,
       close: () => finish(null)
     }, { classes: ["dialog", "wca-dialog", "wca-weapon-picker"] }).render(true);
   });
@@ -121,8 +137,9 @@ export function onRenderTokenHUD(hud, html) {
   button.innerHTML = '<i class="fa-solid fa-crosshairs"></i>';
   button.addEventListener("click", async event => {
     event.preventDefault();
+    // Shift-click: last weapon used, no dialogs.
     const skipDialog = event.shiftKey;
-    const item = await pickWeapon(actor);
+    const item = await pickWeapon(actor, { useLast: skipDialog });
     if (item) startAttack({ actor, item, token, skipDialog });
   });
   html.find(".col.left").append(button);

@@ -11,7 +11,9 @@ import {
 } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
-import { readDamage, maxHealth, addWounds, writeDamage, deriveHealth, sameDamage, WOUND_TYPES } from "./health.js";
+import { readDamage, maxHealth, addWounds, writeDamage, deriveHealth, sameDamage, WOUND_TYPES, markDead } from "./health.js";
+import { roundCounts, saveRoundCounts } from "./rounds.js";
+import { spendRageForExtraAttack } from "./werewolf.js";
 import { log } from "./logger.js";
 
 const busy = new Set();
@@ -224,7 +226,9 @@ function buildContext(state) {
     if (ap.upgraded) notes.push(t("WCA.Card.Upgraded", { n: ap.upgraded }));
     if (ap.lost) notes.push(t("WCA.Card.TrackFull", { n: ap.lost }));
     if (ap.stunned) notes.push(t("WCA.Card.Stunned"));
-    if (ap.full) notes.push(t("WCA.Card.Incapacitated"));
+    if (ap.killed) notes.push(t("WCA.Card.Killed"));
+    else if (ap.torpor) notes.push(t("WCA.Card.Torpor"));
+    else if (ap.full) notes.push(t("WCA.Card.Incapacitated"));
     sections.push({
       id: "applied",
       title: t("WCA.Card.Applied", { name: state.target?.name ?? "" }),
@@ -427,6 +431,18 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     if (!willpower) ui.notifications.warn(t("WCA.Notify.NoWillpower"));
   }
 
+  // Werewolves pay 1 Rage for each attack after the first in a combat round.
+  const counts = roundCounts(actor);
+  const rage = await spendRageForExtraAttack(actor, counts);
+  if (rage.warn) ui.notifications.warn(rage.warn);
+  if (rage.note) notes.push(rage.note);
+  if (counts) {
+    counts.attacks += 1;
+    await saveRoundCounts(actor, counts);
+  }
+  // Remembered for the token HUD's attack button.
+  actor.setFlag(MODULE_ID, "lastWeapon", item.id).catch(() => {});
+
   const { roll, result } = await rollPool({
     dice, difficulty: difficulty.final, kind: "standard", willpower, autoSuccesses: pool.autoSuccesses
   });
@@ -530,17 +546,17 @@ async function defend(message, kind, { skipDialog = false } = {}) {
   const actor = resolveDefender(state);
   if (!actor) return;
 
-  // V20 p. 275: an unarmed block can't stop lethal or aggravated damage without Fortitude or armor.
-  // Table rule: claws and bites (natural weapons) can be blocked.
-  if (kind === "blockBrawl" && ["lethal", "aggravated"].includes(currentType(state)) && !state.weapon.isNatural
-    && !fortitude(actor) && !equippedArmor(actor).length) {
-    return ui.notifications.warn(t("WCA.Notify.CantBlockLethal"));
-  }
-
+  // Table rule: an unarmed block can stop a melee weapon, at a higher difficulty (world setting, default 8).
+  const armedAttack = state.weapon.kind === "melee";
   const pool = defensePool(actor, kind);
-  const baseDifficulty = kind === "dodge"
+  let baseDifficulty = kind === "dodge"
     ? setting(state.weapon.kind === "ranged" ? "dodgeDiffRanged" : "dodgeDiffMelee")
     : setting("blockDiff");
+  if (kind === "blockBrawl" && armedAttack) baseDifficulty = setting("blockArmedDiff");
+
+  // Each defense after the first in a combat round loses one more die.
+  const counts = roundCounts(actor);
+  if (counts?.defenses) pool.parts.push({ label: t("WCA.Card.MultipleDefenses", { n: counts.defenses + 1 }), value: -counts.defenses });
 
   const opts = await promptRoll({
     title: t("WCA.Dialog.DefenseTitle", { defense: t(`WCA.Defense.${kind}`), name: actor.name }),
@@ -566,6 +582,10 @@ async function defend(message, kind, { skipDialog = false } = {}) {
   }
 
   const { roll, result } = await rollPool({ dice, difficulty: difficulty.final, kind: "standard", willpower, autoSuccesses: pool.autoSuccesses });
+  if (counts) {
+    counts.defenses += 1;
+    await saveRoundCounts(actor, counts);
+  }
 
   // A botched defense counts as a failure (0 successes); the GM decides anything worse.
   const defenseSuccesses = result.outcome === "botch" ? 0 : result.total;
@@ -763,8 +783,14 @@ async function applyDamage(message) {
   // W20 p. 292 / V20: wounds taken in one hit at least equal to Stamina stun the character.
   const stamina = parseInt(actor.system.attributes?.stamina?.total) || 0;
 
+  // Damage that didn't fit on a full track kills, except a vampire's bashing/lethal (torpor, GM's call).
+  const vampireTorpor = actor.type === "Vampire" && state.wounds.type !== "aggravated";
+  const killed = lost > 0 && !vampireTorpor;
+  const markedDead = killed ? await markDead(actor, true) : false;
+
   state.applied = {
     actorUuid: actor.uuid,
+    killed, markedDead, torpor: lost > 0 && vampireTorpor,
     before, after, upgraded, lost,
     levelBefore: derivedBefore.woundlevel,
     levelAfter: derived.woundlevel,
@@ -801,6 +827,7 @@ async function undoDamage(message) {
     ui.notifications.warn(t("WCA.Notify.UndoChanged", { name: actor.name }));
   }
   await writeDamage(actor, restored);
+  if (state.applied.markedDead) await markDead(actor, false);
 
   state.applied = null;
   state.step = "apply";

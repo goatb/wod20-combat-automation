@@ -6,6 +6,7 @@ import { evaluateFaces } from "./dice.js";
 import { registerSocket } from "./socket.js";
 import { registerAltClickTargeting } from "./targeting.js";
 import { registerHealthHooks } from "./health.js";
+import { registerWerewolfHooks } from "./werewolf.js";
 import { log } from "./logger.js";
 
 /** Resolve the weapon argument of the API: an Item, an item id, or an item name. */
@@ -60,6 +61,7 @@ Hooks.once("ready", () => {
   }
   if (!isEnabled()) return;
   registerHealthHooks();
+  registerWerewolfHooks();
   Hooks.on("renderActorSheet", onRenderActorSheet);
   Hooks.on("renderTokenHUD", onRenderTokenHUD);
 });

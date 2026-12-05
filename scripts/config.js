@@ -48,6 +48,15 @@ export const HALVES_BASHING = ["Vampire"];
 export const SHIFTER_TYPES = ["Werewolf", "Changing Breed"];
 
 /**
+ * Table rule for werewolf bites and claws: the forms in which they stay aggravated
+ * (everywhere else they do lethal; in Homid they can't be used). Matched by name.
+ */
+export const NATURAL_AGG_FORMS = {
+  bite: ["crinos", "hispo"],
+  default: ["crinos"]
+};
+
+/**
  * Fire modes for ranged weapons (the numbers the system's own weapon dialog uses).
  * rounds: bullets used per attack; "magazine" empties whatever is loaded.
  * Only modes ticked on the weapon's sheet (system.mode.hasburst / hasfullauto / hasspray) are offered.

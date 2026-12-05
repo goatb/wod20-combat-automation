@@ -26,6 +26,8 @@ The module doesn't change any system files. The system's own weapon dialogs keep
    - From a macro: `game.modules.get("wod20-combat-automation").api.attack(actor, "Knife")`. With no actor, it uses your controlled token. With no weapon name, it asks.
 3. The pre-roll dialog shows the filled-in pool, e.g. "Dexterity 3 + Firearms 2 + Accuracy 1 = 6 dice". You can change the dice modifier, difficulty, difficulty modifier, offhand (+1 difficulty) and Willpower (+1 success). **Armor piercing** comes from the weapon's own sheet (the system's "Armor piercing" field); raise it there for AP ammo.
 4. On a hit, the card offers the defender **Dodge**, **Block (Brawl)** and **Block (Melee)** (blocks only against close combat), and **No defense**. Defense successes subtract from the attack's.
+   - Block (Brawl) against a melee weapon is allowed at difficulty 8 (table rule, world setting).
+   - In combat, each defense after the first in a round loses one more die ("Defense #2 this round −1").
 5. If successes remain, **Roll damage** appears for the attacker: damage attribute + weapon bonus + one die per remaining success beyond the first.
 6. **Roll soak** appears for the defender. The card then shows the wounds taken.
 7. **Apply damage** appears for the target's owner (and the GM): clicking it approves the wounds and writes them to the health track. The card shows the track before and after, e.g. "B 0 → 0 · L 1 → 4 · A 0 → 0", and the new wound level.
@@ -59,7 +61,7 @@ Right-click a combat card in the chat log for **Reroll attack / defense / damage
 The damage type can be changed by hand from the hit until soak: in the **Damage type** dropdown on the card, or in the damage and soak dialogs. Soak uses the type shown on the card.
 
 ### Quick rolls (shift-click)
-Shift-click skips the pre-roll dialog and rolls with the filled-in values. It works on the weapon name, both crosshairs icons, and every button on the card. If the per-user **Show pre-roll dialog** setting is off, every click rolls straight away.
+Shift-click skips the pre-roll dialog and rolls with the filled-in values. It works on any weapon name on the sheet, both crosshairs icons, and every button on the card. On the token HUD, shift-click reuses the last weapon that character attacked with; a plain click lists that weapon first. If the per-user **Show pre-roll dialog** setting is off, every click rolls straight away.
 
 ### Who can click what
 | Button | Who |
@@ -111,10 +113,13 @@ The module builds the soak pool itself from Stamina, Fortitude, soak Bonus items
 - Armor whose rating is at most half the rolled damage is noted as **destroyed** on the card. Nothing is changed on the item.
 - A botched defense or soak counts as a failure; the GM decides anything worse.
 
-## Werewolf bites and claws (table rule, can be turned off)
-For **Werewolf** actors, melee weapons whose names contain "bite" or "claw" (the list is a world setting):
-- are hidden on the sheet and the token HUD in **Homid** form, and can't be used there;
-- do **lethal** instead of aggravated damage in every form except **Crinos**. The card notes it, and the damage type dropdown can still override it.
+## Werewolves (each can be turned off)
+- **Bites and claws** (melee weapons whose names contain "bite" or "claw"; the list is a world setting): hidden on the sheet and the token HUD in **Homid** form. They do **lethal** instead of aggravated except bites in **Crinos and Hispo** and claws in **Crinos**. The card notes it, and the damage type dropdown can still override it. The forms are in `NATURAL_AGG_FORMS` in `scripts/config.js`.
+- **Rage for extra attacks:** in combat, each attack after the first in a round spends 1 Rage, up to half the werewolf's permanent Rage per round (W20 p. 266). With no Rage or past the limit, the attack still rolls and the card warns.
+- **Regeneration:** at each new combat round, werewolf combatants with bashing or lethal damage roll Stamina at difficulty 8 and heal their worst level on a success (W20 p. 256). Not in breed form, except metis. A botch stops it for the rest of the combat. The result is whispered to the GM and the owner.
+
+## Token icons
+While a health track is full, the token gets the **Unconscious** icon; it's removed when the track has room again (only if the module put it there). When damage that didn't fit on a full track kills the target, the **skull** overlay is marked (Undo removes it). A vampire's bashing or lethal overflow is torpor instead: noted, no skull.
 
 ## Settings
 | Setting | Scope | Default |
@@ -123,6 +128,10 @@ For **Werewolf** actors, melee weapons whose names contain "bite" or "claw" (the
 | Show pre-roll dialog | per user | on |
 | Track ammunition | world | on |
 | Alt-click to target | per user | on |
+| Unarmed block difficulty vs melee weapons | world | 8 |
+| Werewolves spend Rage for extra attacks | world | on |
+| Werewolf regeneration in combat | world | on |
+| Incapacitated and dead token icons | world | on |
 | Werewolf bites and claws by form | world | on |
 | Werewolf bite/claw weapon names | world | bite, claw |
 | Dodge difficulty vs melee/brawl | world | 6 |

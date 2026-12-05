@@ -3,7 +3,7 @@
  * Mirrors what the system's own weapon dialog reads (module/dialogs/dialog-weapon.js) without importing system code.
  */
 
-import { MODULE_ID } from "./config.js";
+import { MODULE_ID, NATURAL_AGG_FORMS } from "./config.js";
 
 const num = v => {
   const n = parseInt(v);
@@ -344,7 +344,7 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
 /**
  * Table rule for werewolves' bites and claws (world setting, toggleable):
  * - not available in Homid form;
- * - aggravated becomes lethal in every form except Crinos.
+ * - aggravated becomes lethal outside the forms in NATURAL_AGG_FORMS (bites: Crinos and Hispo; claws: Crinos).
  * Weapons are matched by name (comma-separated list in the settings). Werewolf actors only.
  * @returns {{applies: boolean, hidden: boolean, lethal: boolean, form: string|null}}
  */
@@ -357,11 +357,13 @@ export function naturalWeaponRule(actor, item) {
   const name = item.name.toLowerCase();
   if (!names.some(n => name.includes(n))) return none;
   const form = activeForm(actor);
+  const key = Object.keys(NATURAL_AGG_FORMS).find(k => k !== "default" && name.includes(k)) ?? "default";
+  const aggForms = NATURAL_AGG_FORMS[key];
   return {
     applies: true,
     form,
     hidden: form === "homid",
-    lethal: form !== "crinos" && item.system.damage?.type === "aggravated"
+    lethal: !aggForms.includes(form) && item.system.damage?.type === "aggravated"
   };
 }
 

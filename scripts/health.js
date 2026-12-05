@@ -107,7 +107,47 @@ export { sameDamage };
 export async function writeDamage(actor, damage) {
   const derived = deriveHealth(actor.system, damage);
   await actor.update({ ...damageUpdate(damage), ...derivedUpdate(derived) }, { [MODULE_ID]: { health: true } });
+  await syncIncapacitated(actor);
   return derived;
+}
+
+/* -------------------------------------------- */
+/*  Token status icons                          */
+/* -------------------------------------------- */
+
+function hasStatus(id) {
+  return CONFIG.statusEffects?.some(e => e.id === id);
+}
+
+async function setStatus(actor, id, active, overlay = false) {
+  if (!hasStatus(id) || typeof actor.toggleStatusEffect !== "function") return false;
+  if (actor.statuses?.has(id) === active) return false;
+  await actor.toggleStatusEffect(id, { active, overlay });
+  return true;
+}
+
+/**
+ * Incapacitated icon while the health track is full (world setting).
+ * Only removes the icon if the module put it there, so a GM's own marking isn't undone.
+ */
+export async function syncIncapacitated(actor) {
+  if (!game.settings.get(MODULE_ID, "statusIcons")) return;
+  const damage = readDamage(actor.system);
+  const full = damage.bashing + damage.lethal + damage.aggravated >= maxHealth(actor.system) && maxHealth(actor.system) > 0;
+  const ours = !!actor.getFlag(MODULE_ID, "autoIncap");
+  if (full && !actor.statuses?.has("unconscious")) {
+    if (await setStatus(actor, "unconscious", true)) await actor.setFlag(MODULE_ID, "autoIncap", true);
+  }
+  else if (!full && ours) {
+    await setStatus(actor, "unconscious", false);
+    await actor.unsetFlag(MODULE_ID, "autoIncap");
+  }
+}
+
+/** Skull overlay for a target killed by damage that didn't fit on a full track. */
+export async function markDead(actor, active) {
+  if (!game.settings.get(MODULE_ID, "statusIcons")) return false;
+  return setStatus(actor, "dead", active, true);
 }
 
 /* -------------------------------------------- */
@@ -139,9 +179,10 @@ async function recalc(actor, options, userId) {
     woundpenalty: num(actor.system.health?.damage?.woundpenalty)
   };
   const differs = Object.keys(derived).some(k => derived[k] !== current[k]);
-  if (!differs) return;
+  if (!differs) return syncIncapacitated(actor);
   log.debug("health recalc", actor.name, current, "→", derived);
   await actor.update(derivedUpdate(derived), { [MODULE_ID]: { health: true } });
+  await syncIncapacitated(actor);
 }
 
 export function registerHealthHooks() {

@@ -48,6 +48,18 @@ export function registerSettings() {
     default: "bite, claw"
   });
 
+  const toggle = (key, value) => game.settings.register(MODULE_ID, key, {
+    name: `WCA.Settings.${key}.Name`,
+    hint: `WCA.Settings.${key}.Hint`,
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: value
+  });
+  toggle("werewolfRageActions", true);
+  toggle("werewolfRegen", true);
+  toggle("statusIcons", true);
+
   game.settings.register(MODULE_ID, "trackAmmo", {
     name: "WCA.Settings.TrackAmmo.Name",
     hint: "WCA.Settings.TrackAmmo.Hint",
@@ -78,6 +90,7 @@ export function registerSettings() {
   difficulty("dodgeDiffMelee", 6);
   difficulty("dodgeDiffRanged", 8);
   difficulty("blockDiff", 6);
+  difficulty("blockArmedDiff", 8);
   difficulty("soakDiff", 6);
 
   game.settings.register(MODULE_ID, "debug", {

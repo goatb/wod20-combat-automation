@@ -117,3 +117,14 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Spray at 3 targets with 5 successes: three cards (2, 2 and 1 successes), each with its own defense/damage/soak. With 2 successes: two cards and a "missed" note naming the third.
 - [ ] Spray uses 10 rounds; with fewer than 10 loaded it's refused.
 - [ ] Shift-click quick roll on a gun: always a single shot.
+
+## 0.5.0
+- [ ] Shift-click any weapon name on the sheet (melee, natural, ranged): automated card, no system dialog.
+- [ ] Token HUD: plain click lists the last weapon used first (Enter picks it). Shift-click attacks with the last weapon straight away.
+- [ ] In combat: second dodge in the same round shows "Defense #2 this round −1", third −2. Next round it resets.
+- [ ] Block (Brawl) against a sword: allowed at difficulty 8. Against a punch or claw: difficulty 6.
+- [ ] Werewolf in Hispo: bite stays aggravated, claw is lethal.
+- [ ] Werewolf in combat: first attack in a round costs nothing; second spends 1 Rage with a card note; past half permanent Rage or at 0 Rage, the card warns.
+- [ ] Werewolf (not in breed form) with lethal damage: at the next round a "Regeneration" message rolls Stamina diff 8 and heals 1 lethal on a success. Homid-breed in Homid: no roll. Metis: rolls in any form.
+- [ ] Damage filling the track: Unconscious icon on the token. Undo or healing below full: icon removed.
+- [ ] Mortal with a full lethal track takes more lethal: skull overlay and "dead" note. Undo removes the skull. Vampire with lethal overflow: torpor note, no skull.
