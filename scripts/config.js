@@ -11,8 +11,9 @@ export const TEMPLATES = {
  * Table house rules. These override the system's own dice settings for rolls made by this module.
  * Change them here; nothing else in the module hardcodes them.
  *
- * - standard: attack, dodge, block, soak and every other non-damage roll
+ * - standard: attack, dodge, block and every other roll not listed below
  * - damage:   damage rolls
+ * - soak:     soak rolls
  */
 export const HOUSE_RULES = {
   standard: {
@@ -22,6 +23,13 @@ export const HOUSE_RULES = {
     canBotch: true            // 0 successes with at least one 1 left over (not used up cancelling) = botch
   },
   damage: {
+    tenSuccesses: 1,
+    onesCancel: false,
+    onesCancelTensFirst: false,
+    canBotch: false
+  },
+  // Soak rolls: like damage, 1s and 10s are nothing special and they can't botch.
+  soak: {
     tenSuccesses: 1,
     onesCancel: false,
     onesCancelTensFirst: false,

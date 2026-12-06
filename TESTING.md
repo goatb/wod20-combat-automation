@@ -128,3 +128,9 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Werewolf (not in breed form) with lethal damage: at the next round a "Regeneration" message rolls Stamina diff 8 and heals 1 lethal on a success. Homid-breed in Homid: no roll. Metis: rolls in any form.
 - [ ] Damage filling the track: Unconscious icon on the token. Undo or healing below full: icon removed.
 - [ ] Mortal with a full lethal track takes more lethal: skull overlay and "dead" note. Undo removes the skull. Vampire with lethal overflow: torpor note, no skull.
+
+## 0.5.1
+- [ ] Soak roll: 1s aren't struck through, a 10 counts once, and it never botches.
+- [ ] Vampire with Potence 2 hits with a sword: damage pool shows "Potence 2". Ticking the blood box removes those dice, adds 2 automatic successes and spends 1 blood.
+- [ ] Vampire with Celerity 3 dodges: pool shows "Celerity 3".
+- [ ] Armor sheet shows a **Ballistic** checkbox. A ballistic vest against a knife: ignored (note). Against a gun or a punch: counts.

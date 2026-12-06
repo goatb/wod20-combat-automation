@@ -94,7 +94,7 @@ Configured in one place: `HOUSE_RULES` in `scripts/config.js`.
   - every 10 is **two successes**, no specialty needed;
   - each 1 cancels a success, and **a 1 cancels a 10 first** (the whole 10);
   - a **botch** is 0 successes with at least one 1 left over after cancelling (e.g. three 1s against two successes). Willpower prevents a botch.
-- **Damage rolls:** 1s don't cancel, a 10 is one success, and they never botch.
+- **Damage and soak rolls:** 1s don't cancel, a 10 is one success, and they never botch.
 - A successful attack always does **at least 1 damage**. That point can still be soaked.
 - Damage pools are never lower than 1 die (V20).
 
@@ -111,7 +111,14 @@ The module builds the soak pool itself from Stamina, Fortitude, soak Bonus items
 - **Aggravated damage against humans** (Mortal, Mage, Hunter actors) is recorded as lethal.
 - **Vampires** halve bashing damage (round down) after soak.
 - Armor whose rating is at most half the rolled damage is noted as **destroyed** on the card. Nothing is changed on the item.
-- A botched defense or soak counts as a failure; the GM decides anything worse.
+- **Ballistic armor** (vests): tick **Ballistic** on the armor's sheet. It then protects only against ranged attacks and bashing hits, not blades or claws. Until the box is set, armor named "ballistic" or "kevlar" counts as ballistic.
+- A botched defense counts as a failure; the GM decides anything worse.
+
+## Disciplines
+Found by name on the character's discipline Power items.
+- **Potence** (V20): adds a die per dot to the damage of Strength-based melee and brawl attacks. The damage dialog can spend 1 blood to make them automatic successes instead.
+- **Celerity** (V20): adds a die per dot to Dodge and Block rolls.
+- **Fortitude:** adds to soak against all damage types.
 
 ## Werewolves (each can be turned off)
 - **Bites and claws** (melee weapons whose names contain "bite" or "claw"; the list is a world setting): hidden on the sheet and the token HUD in **Homid** form. They do **lethal** instead of aggravated except bites in **Crinos and Hispo** and claws in **Crinos**. The card notes it, and the damage type dropdown can still override it. The forms are in `NATURAL_AGG_FORMS` in `scripts/config.js`.

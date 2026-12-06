@@ -1,6 +1,6 @@
 import { WEAPON_TYPES, MODULE_ID } from "./config.js";
 import { startAttack } from "./card.js";
-import { attackWeapons, naturalWeaponRule, ammoInfo } from "./actor-data.js";
+import { attackWeapons, naturalWeaponRule, ammoInfo, isBallistic } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 
 const t = key => game.i18n.localize(key);
@@ -143,4 +143,24 @@ export function onRenderTokenHUD(hud, html) {
     if (item) startAttack({ actor, item, token, skipDialog });
   });
   html.find(".col.left").append(button);
+}
+
+/** "Ballistic" checkbox on the system's armor sheet (stored as a module flag on the item). */
+export function onRenderItemSheet(sheet, html) {
+  if (!isEnabled()) return;
+  const item = sheet.item;
+  if (item?.type !== "Armor") return;
+  const root = html[0] ?? html;
+  if (root.querySelector(".wca-ballistic")) return;
+  const anchor = root.querySelector(".item-body .infobox") ?? root.querySelector(".item-body") ?? root;
+
+  const box = document.createElement("div");
+  box.className = "infobox clearareaBox wca-ballistic";
+  box.innerHTML = `<label title="${t("WCA.UI.BallisticHint")}"><input type="checkbox" ${isBallistic(item) ? "checked" : ""} ${item.isOwner ? "" : "disabled"}/> ${t("WCA.UI.Ballistic")}</label>`;
+  const input = box.querySelector("input");
+  input.addEventListener("change", event => {
+    event.stopPropagation();
+    item.setFlag(MODULE_ID, "ballistic", input.checked);
+  });
+  anchor.after(box);
 }

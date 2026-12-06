@@ -82,7 +82,6 @@
   "WCA.Card.NetSuccesses": "Attack successes left: {n}",
   "WCA.Card.Defended": "The attack is stopped.",
   "WCA.Card.DefenseBotch": "Botched defense: counted as a failure (the GM decides anything worse).",
-  "WCA.Card.SoakBotch": "Botched soak: counted as a failure.",
   "WCA.Card.SoakSkipped": "No soak roll (skipped by the GM).",
   "WCA.Card.RollSoak": "Roll soak",
   "WCA.Card.SkipSoak": "No soak",
@@ -187,5 +186,13 @@
   "WCA.Regen.Pool": "Stamina {n}, difficulty 8: {faces} → {successes} success(es)",
   "WCA.Regen.Healed": "Healed 1 {type} level.",
   "WCA.Regen.Failed": "No healing this turn.",
-  "WCA.Regen.Botch": "Botch: no more regeneration until the werewolf can rest."
+  "WCA.Regen.Botch": "Botch: no more regeneration until the werewolf can rest.",
+  "WCA.Disc.Celerity": "Celerity",
+  "WCA.Disc.Potence": "Potence",
+  "WCA.Dialog.PotenceBlood": "Spend 1 blood: Potence {n} as automatic successes",
+  "WCA.Card.PotenceBlood": "1 blood spent: Potence adds {n} automatic successes.",
+  "WCA.Notify.NoBlood": "No blood left to spend; Potence rolls as dice.",
+  "WCA.Soak.Ballistic": "Ballistic armor doesn't stop blades or claws: {names} ignored.",
+  "WCA.UI.Ballistic": "Ballistic (only stops ranged attacks and bashing)",
+  "WCA.UI.BallisticHint": "Bullet-proof vests and similar: ignored against lethal or aggravated close-combat hits such as blades and claws."
 }

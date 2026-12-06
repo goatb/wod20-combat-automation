@@ -166,13 +166,16 @@ export function damagePool(actor, weapon, netSuccesses) {
     parts.push({ label: attr.label, value: attr.value });
   }
   if (weapon.damage.bonus) parts.push({ label: game.i18n.localize("WCA.Card.WeaponDamage"), value: weapon.damage.bonus });
+  // V20: Potence adds a die per dot to Strength rolls; in melee and brawl its successes count toward damage.
+  const pot = weapon.damage.attribute === "strength" && weapon.kind !== "ranged" ? potence(actor) : 0;
+  if (pot) parts.push({ label: game.i18n.localize("WCA.Disc.Potence"), value: pot, potence: true });
   const extra = Math.max(0, netSuccesses - 1);
   if (extra) parts.push({ label: game.i18n.localize("WCA.Card.ExtraSuccesses"), value: extra });
   if (CONFIG.worldofdarkness?.usePenaltyDamage) {
     const wp = woundPenalty(actor);
     if (wp) parts.push({ label: woundLevelLabel(actor) || game.i18n.localize("WCA.Card.WoundPenalty"), value: wp });
   }
-  return { parts };
+  return { parts, potence: pot };
 }
 
 export function sumParts(parts) {
@@ -204,7 +207,11 @@ export function defensePool(actor, kind) {
   if (kind === "blockMelee") abilityKey = "melee";
   if (kind === "dodge") abilityKey = actor.system.abilities?.dodge?.isvisible ? "dodge" : "athletics";
   const abil = getAbility(actor, abilityKey);
-  const parts = [{ label: dex.label, value: dex.value }, { label: abil.label, value: abil.value }, ...woundPart(actor)];
+  const parts = [{ label: dex.label, value: dex.value }, { label: abil.label, value: abil.value }];
+  // V20: each dot of Celerity adds a die to every Dexterity roll.
+  const cel = celerity(actor);
+  if (cel) parts.push({ label: game.i18n.localize("WCA.Disc.Celerity"), value: cel });
+  parts.push(...woundPart(actor));
   const diffBonus = sumBonuses(actor, "attribute_diff", ["dexterity"]) + sumBonuses(actor, "ability_diff", abilityKeys(abilityKey));
   const autoSuccesses = sumBonuses(actor, "attribute_auto_buff", ["dexterity"]);
   return { parts, diffBonus, autoSuccesses };
@@ -214,13 +221,17 @@ export function defensePool(actor, kind) {
 /*  Soak                                        */
 /* -------------------------------------------- */
 
-/** Fortitude rating: a discipline Power item named Fortitude (the system has no fixed key for it). */
-export function fortitude(actor) {
+/** Rating of a discipline Power item found by name (the system has no fixed keys for disciplines). */
+export function disciplineRating(actor, name) {
   const item = actor.items.find(i => i.type === "Power"
     && i.system?.type === "wod.types.discipline"
-    && i.name.trim().toLowerCase() === "fortitude");
+    && i.name.trim().toLowerCase() === name);
   return item ? num(item.system.value) : 0;
 }
+
+export const fortitude = actor => disciplineRating(actor, "fortitude");
+export const potence = actor => disciplineRating(actor, "potence");
+export const celerity = actor => disciplineRating(actor, "celerity");
 
 /** Active shapeshifter form key (homid, glabro, crinos, hispo, lupus), or null for actors without forms. */
 export function activeForm(actor) {
@@ -239,6 +250,16 @@ export function breedInfo(actor) {
   return { breed, form, isMetis: breed === "metis" };
 }
 
+/**
+ * Ballistic armor (vests) protects against ranged attacks and bashing hits only, not blades or claws.
+ * Set by the checkbox the module adds to the armor sheet; until it's set, armor named "ballistic" or "kevlar" counts.
+ */
+export function isBallistic(item) {
+  const flag = item.getFlag?.(MODULE_ID, "ballistic");
+  if (flag !== undefined && flag !== null) return !!flag;
+  return /ballistic|kevlar/i.test(item.name);
+}
+
 /** Equipped armor that counts in the actor's current form (same filter as the system's totals.js). */
 export function equippedArmor(actor) {
   const form = activeForm(actor);
@@ -248,6 +269,7 @@ export function equippedArmor(actor) {
     return !!i.system.forms?.[`has${form}`];
   }).map(i => ({
     name: i.name,
+    ballistic: isBallistic(i),
     bashing: num(i.system.soak?.bashing),
     lethal: num(i.system.soak?.lethal),
     aggravated: num(i.system.soak?.aggravated)
@@ -266,7 +288,7 @@ export function equippedArmor(actor) {
  * @param {number} hit.weaponRating  weapon damage rating, for the armor-to-bashing house rule
  * @param {{HUMAN_TYPES:string[], SHIFTER_TYPES:string[]}} rules
  */
-export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponRating = 0 }, { HUMAN_TYPES, SHIFTER_TYPES }) {
+export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponRating = 0, attackKind = "melee" }, { HUMAN_TYPES, SHIFTER_TYPES }) {
   const i18n = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
   const notes = [];
   const typeIn = type;
@@ -277,8 +299,16 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
     notes.push(i18n("WCA.Soak.AggAsLethal"));
   }
 
-  const armor = fireOrSun ? [] : equippedArmor(actor);
+  let armor = fireOrSun ? [] : equippedArmor(actor);
   if (fireOrSun) notes.push(i18n("WCA.Soak.FireOrSun"));
+  // Ballistic armor doesn't stop blades or claws (lethal or aggravated close-combat hits).
+  if (attackKind !== "ranged" && typeIn !== "bashing") {
+    const skipped = armor.filter(a => a.ballistic);
+    if (skipped.length) {
+      armor = armor.filter(a => !a.ballistic);
+      notes.push(i18n("WCA.Soak.Ballistic", { names: skipped.map(a => a.name).join(", ") }));
+    }
+  }
   const armorRating = t => armor.reduce((s, a) => s + a[t], 0);
   const armorAfterAP = t => Math.max(0, armorRating(t) - Math.max(0, piercing));
 

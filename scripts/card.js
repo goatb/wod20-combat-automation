@@ -190,6 +190,7 @@ function buildContext(state) {
     const notes = [];
     if (d.minApplied) notes.push(t("WCA.Card.MinimumDamage", { n: HOUSE_RULES.minimumDamageOnHit }));
     if (d.poolRaised) notes.push(t("WCA.Card.MinimumPool", { n: HOUSE_RULES.minimumDamagePool }));
+    notes.push(...(d.notes ?? []));
     sections.push(rollSection("damage", t("WCA.Card.Damage"), d, notes,
       { outcome: "success", text: t("WCA.Card.Levels", { n: d.successes }) }));
   }
@@ -197,7 +198,6 @@ function buildContext(state) {
   if (state.soak) {
     const s = state.soak;
     const notes = [...s.notes];
-    if (s.result?.outcome === "botch") notes.push(t("WCA.Card.SoakBotch"));
     if (s.skipped) {
       sections.push({ id: "soak", title: t("WCA.Card.Soak"), pool: t("WCA.Card.SoakSkipped"), dice: [], notes });
     }
@@ -619,19 +619,38 @@ async function rollDamage(message, { skipDialog = false } = {}) {
     parts: pool.parts,
     baseDice: sumParts(pool.parts),
     difficulty: 6,
-    fields: [damageTypeField(state)],
+    fields: [
+      damageTypeField(state),
+      ...(pool.potence && actor.system.advantages?.bloodpool
+        ? [{ type: "checkbox", name: "potenceBlood", label: t("WCA.Dialog.PotenceBlood", { n: pool.potence }), value: false }]
+        : [])
+    ],
     skip: skipDialog
   });
   if (!opts) return;
   setType(state, opts.fields.damageType);
 
-  const parts = [...pool.parts];
+  // V20: 1 blood point turns the Potence dice into automatic successes.
+  let parts = [...pool.parts];
+  let autoSuccesses = 0;
+  const damageNotes = [];
+  if (opts.fields.potenceBlood) {
+    const blood = parseInt(actor.system.advantages.bloodpool.temporary) || 0;
+    if (blood > 0) {
+      await actor.update({ "system.advantages.bloodpool.temporary": blood - 1 });
+      parts = parts.filter(p => !p.potence);
+      autoSuccesses = pool.potence;
+      damageNotes.push(t("WCA.Card.PotenceBlood", { n: pool.potence }));
+    }
+    else ui.notifications.warn(t("WCA.Notify.NoBlood"));
+  }
+
   if (opts.diceMod) parts.push({ label: t("WCA.Card.Modifier"), value: opts.diceMod });
   const rawDice = sumParts(parts);
   const dice = Math.max(HOUSE_RULES.minimumDamagePool, rawDice);
   const difficulty = { base: opts.difficulty, mod: opts.diffMod, offhand: false, final: clampDifficulty(opts.difficulty + opts.diffMod) };
 
-  const { roll, result } = await rollPool({ dice, difficulty: difficulty.final, kind: "damage" });
+  const { roll, result } = await rollPool({ dice, difficulty: difficulty.final, kind: "damage", autoSuccesses });
 
   let successes = result.total;
   let minApplied = false;
@@ -640,7 +659,7 @@ async function rollDamage(message, { skipDialog = false } = {}) {
     minApplied = true;
   }
 
-  state.damage = { parts, dice, difficulty, result, successes, minApplied, poolRaised: dice > rawDice };
+  state.damage = { parts, dice, difficulty, result, successes, minApplied, poolRaised: dice > rawDice, notes: damageNotes };
   state.step = "soak";
 
   const ok = await updateCard(message, state, roll);
@@ -701,7 +720,8 @@ async function rollSoak(message, { skipDialog = false } = {}) {
 
   const weaponRating = state.weapon.damage.bonus;
   const piercing = state.attack.piercing ?? 0;
-  const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating }, { HUMAN_TYPES, SHIFTER_TYPES });
+  const attackKind = state.weapon.kind;
+  const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating, attackKind }, { HUMAN_TYPES, SHIFTER_TYPES });
 
   const opts = await promptRoll({
     title: t("WCA.Dialog.SoakTitle", { name: actor.name, type: damageTypeLabel(preview.type) }),
@@ -722,7 +742,7 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   // Rebuild the pool if the damage type or fire/sunlight was changed in the dialog.
   setType(state, opts.fields.damageType);
   const plan = (opts.fields.fireOrSun || currentType(state) !== preview.typeIn)
-    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, fireOrSun: !!opts.fields.fireOrSun }, { HUMAN_TYPES, SHIFTER_TYPES })
+    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, attackKind, fireOrSun: !!opts.fields.fireOrSun }, { HUMAN_TYPES, SHIFTER_TYPES })
     : preview;
 
   const parts = [...plan.parts];
@@ -736,9 +756,8 @@ async function rollSoak(message, { skipDialog = false } = {}) {
     if (!willpower) ui.notifications.warn(t("WCA.Notify.NoWillpower"));
   }
 
-  const { roll, result } = await rollPool({ dice, difficulty: difficulty.final, kind: "standard", willpower });
-  // A botched soak counts as a failure.
-  const soaked = result.outcome === "botch" ? 0 : result.total;
+  const { roll, result } = await rollPool({ dice, difficulty: difficulty.final, kind: "soak", willpower });
+  const soaked = result.total;
 
   const notes = [...plan.notes];
   // V20 p. 274: armor is destroyed when one attack's rolled damage is at least twice its rating.
@@ -866,7 +885,7 @@ export async function rerollStep(message, key) {
   if (state.step === "applied") return ui.notifications.warn(t("WCA.Notify.UndoFirst"));
 
   const old = state[key];
-  const kind = key === "damage" ? "damage" : "standard";
+  const kind = key === "damage" ? "damage" : (key === "soak" ? "soak" : "standard");
   const { roll, result } = await rollPool({
     dice: old.dice, difficulty: old.difficulty.final, kind,
     willpower: !!old.result.willpower, autoSuccesses: old.result.autoSuccesses ?? 0
