@@ -128,6 +128,7 @@ export function describeWeapon(item) {
     },
     difficulty: num(s.difficulty),
     difficultyVaries: num(s.difficulty) < 0,
+    silver: !!item.getFlag?.(MODULE_ID, "silver"),
     piercing: num(s.piercing)
   };
 }
@@ -291,7 +292,7 @@ export function equippedArmor(actor) {
  * @param {number} hit.weaponRating  weapon damage rating, for the armor-to-bashing house rule
  * @param {{HUMAN_TYPES:string[], SHIFTER_TYPES:string[]}} rules
  */
-export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponRating = 0, attackKind = "melee" }, { HUMAN_TYPES, SHIFTER_TYPES }) {
+export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponRating = 0, attackKind = "melee", silver = false }, { HUMAN_TYPES, SHIFTER_TYPES }) {
   const i18n = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
   const notes = [];
   const typeIn = type;
@@ -337,7 +338,13 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
   else {
     let staminaSoaks = actor.system.settings?.soak?.[type]?.isrollable !== false;
     let breedBlocked = false;
-    if (type === "aggravated" && SHIFTER_TYPES.includes(actor.type)) {
+    // W20 p. 256: a werewolf can't soak silver with Stamina in any form (armor still counts).
+    if (silver && actor.type === "Werewolf") {
+      staminaSoaks = false;
+      breedBlocked = true;
+      notes.push(i18n("WCA.Soak.Silver"));
+    }
+    if (!breedBlocked && type === "aggravated" && SHIFTER_TYPES.includes(actor.type)) {
       const { form, isMetis } = breedInfo(actor);
       if (!isMetis && form && activeForm(actor) === form) {
         staminaSoaks = false;

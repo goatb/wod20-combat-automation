@@ -137,3 +137,12 @@ Re-test with **Show pre-roll dialog** turned back on.
 
 ## 0.5.2
 - [ ] Vampire with Celerity 2 fires a gun (Dexterity + Firearms): attack pool shows "Celerity 2". A Strength-based sword attack doesn't.
+
+## 0.6.0
+- [ ] Gun attack dialog shows **Range** and **Target's cover**. Long range + good cover: difficulty +4, card shows "+2 Long range +2 Good cover". Melee attacks don't show them.
+- [ ] Vampire with Celerity 2: sheet initiative is 2 higher; the system's initiative roll uses it. Turning the setting off and reloading removes it.
+- [ ] Vampire token HUD has a droplet button. With 2L: click → 1L, 1 blood spent, whisper. Shift-click heals bashing first. No damage / no blood: notice only.
+- [ ] Weapon sheet has a **Silver** checkbox. Silver knife vs a werewolf in Crinos: card says silver, soak is armor only, damage aggravated. Vs a vampire: nothing changes.
+- [ ] Mortal Stamina 2 takes 3 wounds in one hit: card says stunned, Stunned icon on token. Next round it stays, the round after it comes off. Undo removes it. A vampire taking 5 isn't stunned.
+- [ ] Werewolf in combat: Rage +1 at each new round and when it takes damage (whisper). A PC takes damage: other PC werewolves in the combat gain 1. Never above permanent.
+- [ ] Flame button on the HUD: torch / torch heat, "burn this turn" → fire card at the soak step, 1 automatic aggravated level, soak difficulty 5, no armor. Next round another card. Click flame again: fire out, icon off, no more cards.

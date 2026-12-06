@@ -2,6 +2,7 @@ import { WEAPON_TYPES, MODULE_ID } from "./config.js";
 import { startAttack } from "./card.js";
 import { attackWeapons, naturalWeaponRule, ammoInfo, isBallistic } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
+import { addEffectHudButtons } from "./effects.js";
 
 const t = key => game.i18n.localize(key);
 
@@ -142,25 +143,33 @@ export function onRenderTokenHUD(hud, html) {
     const item = await pickWeapon(actor, { useLast: skipDialog });
     if (item) startAttack({ actor, item, token, skipDialog });
   });
-  html.find(".col.left").append(button);
+  const column = html.find(".col.left")[0];
+  column?.append(button);
+  if (column) addEffectHudButtons(actor, token, column);
 }
 
-/** "Ballistic" checkbox on the system's armor sheet (stored as a module flag on the item). */
+/**
+ * Module checkboxes on the system's item sheets, stored as module flags on the item:
+ * "Ballistic" on armor, "Silver" on melee and ranged weapons.
+ */
 export function onRenderItemSheet(sheet, html) {
   if (!isEnabled()) return;
   const item = sheet.item;
-  if (item?.type !== "Armor") return;
+  let box = null;
+  if (item?.type === "Armor") box = { flag: "ballistic", checked: isBallistic(item), label: "WCA.UI.Ballistic", hint: "WCA.UI.BallisticHint" };
+  else if (WEAPON_TYPES.includes(item?.type)) box = { flag: "silver", checked: !!item.getFlag(MODULE_ID, "silver"), label: "WCA.UI.Silver", hint: "WCA.UI.SilverHint" };
+  if (!box) return;
   const root = html[0] ?? html;
-  if (root.querySelector(".wca-ballistic")) return;
+  if (root.querySelector(`.wca-${box.flag}`)) return;
   const anchor = root.querySelector(".item-body .infobox") ?? root.querySelector(".item-body") ?? root;
 
-  const box = document.createElement("div");
-  box.className = "infobox clearareaBox wca-ballistic";
-  box.innerHTML = `<label title="${t("WCA.UI.BallisticHint")}"><input type="checkbox" ${isBallistic(item) ? "checked" : ""} ${item.isOwner ? "" : "disabled"}/> ${t("WCA.UI.Ballistic")}</label>`;
-  const input = box.querySelector("input");
+  const div = document.createElement("div");
+  div.className = `infobox clearareaBox wca-${box.flag}`;
+  div.innerHTML = `<label title="${t(box.hint)}"><input type="checkbox" ${box.checked ? "checked" : ""} ${item.isOwner ? "" : "disabled"}/> ${t(box.label)}</label>`;
+  const input = div.querySelector("input");
   input.addEventListener("change", event => {
     event.stopPropagation();
-    item.setFlag(MODULE_ID, "ballistic", input.checked);
+    item.setFlag(MODULE_ID, box.flag, input.checked);
   });
-  anchor.after(box);
+  anchor.after(div);
 }

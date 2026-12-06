@@ -40,6 +40,75 @@ export async function spendRageForExtraAttack(actor, counts) {
 }
 
 /* -------------------------------------------- */
+/*  Rage gain (table rule)                      */
+/* -------------------------------------------- */
+
+/** +1 temporary Rage, up to permanent Rage. Returns true if it went up. */
+async function gainRage(actor) {
+  const rage = actor.system.advantages?.rage;
+  if (!rage) return false;
+  const temp = num(rage.temporary);
+  if (temp >= num(rage.permanent)) return false;
+  await actor.update({ "system.advantages.rage.temporary": temp + 1 });
+  return true;
+}
+
+function ownerIds(actor) {
+  return game.users.filter(u => !u.isGM && actor.testUserPermission(u, "OWNER")).map(u => u.id);
+}
+
+/** One whispered chat line listing who gained Rage and why. */
+async function postRageGain(actors, reason) {
+  if (!actors.length) return;
+  const names = actors.map(a => a.name).join(", ");
+  await ChatMessage.create({
+    content: `<div class="wca-card wca-rage"><div class="wca-note">${t("WCA.Rage.Gained", { names, reason: t(reason) })}</div></div>`,
+    whisper: [...new Set([...ChatMessage.getWhisperRecipients("GM").map(u => u.id), ...actors.flatMap(ownerIds)])]
+  });
+}
+
+/** Werewolf actors among a combat's combatants, each once. */
+function combatWerewolves(combat) {
+  const seen = new Map();
+  for (const c of combat?.combatants ?? []) {
+    if (c.defeated || !isWerewolf(c.actor)) continue;
+    seen.set(c.actor.uuid, c.actor);
+  }
+  return [...seen.values()];
+}
+
+/**
+ * GM side, after damage is applied to an actor: a hurt werewolf gains 1 Rage,
+ * and when a player character is hurt, every other player-owned werewolf in the combat (packmates) gains 1.
+ */
+export async function rageOnHurt(actorUuid) {
+  if (!game.settings.get(MODULE_ID, "werewolfRageGain")) return false;
+  const hurt = fromUuidSync(actorUuid);
+  if (!hurt) return false;
+  const gained = [];
+  if (isWerewolf(hurt) && await gainRage(hurt)) gained.push(hurt);
+  await postRageGain(gained, "WCA.Rage.ReasonHurt");
+
+  if (!hurt.hasPlayerOwner || !game.combat) return true;
+  const pack = [];
+  for (const actor of combatWerewolves(game.combat)) {
+    if (actor.uuid === hurt.uuid || !actor.hasPlayerOwner) continue;
+    if (await gainRage(actor)) pack.push(actor);
+  }
+  await postRageGain(pack, "WCA.Rage.ReasonPack");
+  return true;
+}
+
+/** Each new round: every werewolf combatant gains 1 Rage. */
+async function rageEachRound(combat) {
+  const gained = [];
+  for (const actor of combatWerewolves(combat)) {
+    if (await gainRage(actor)) gained.push(actor);
+  }
+  await postRageGain(gained, "WCA.Rage.ReasonRound");
+}
+
+/* -------------------------------------------- */
 /*  Regeneration (W20 p. 256)                   */
 /* -------------------------------------------- */
 
@@ -99,9 +168,9 @@ async function regenerateCombatants(combat) {
 export function registerWerewolfHooks() {
   Hooks.on("updateCombat", (combat, changes) => {
     if (!("round" in changes) || !game.users.activeGM?.isSelf) return;
-    if (!game.settings.get(MODULE_ID, "werewolfRegen")) return;
     if (combat.round < 2) return;
-    regenerateCombatants(combat).catch(err => log.error("regeneration failed", err));
+    if (game.settings.get(MODULE_ID, "werewolfRageGain")) rageEachRound(combat).catch(err => log.error("rage gain failed", err));
+    if (game.settings.get(MODULE_ID, "werewolfRegen")) regenerateCombatants(combat).catch(err => log.error("regeneration failed", err));
   });
   Hooks.on("deleteCombat", combat => {
     if (!game.users.activeGM?.isSelf) return;

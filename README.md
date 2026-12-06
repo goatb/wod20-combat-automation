@@ -25,6 +25,7 @@ The module doesn't change any system files. The system's own weapon dialogs keep
    - Right-click your token to open the **token HUD** and click the crosshairs icon in the left column. It asks which weapon if there's more than one, listing only weapons ticked as **equipped** (the checkbox just before the crosshairs on the sheet). If none are equipped, it lists them all.
    - From a macro: `game.modules.get("wod20-combat-automation").api.attack(actor, "Knife")`. With no actor, it uses your controlled token. With no weapon name, it asks.
 3. The pre-roll dialog shows the filled-in pool, e.g. "Dexterity 3 + Firearms 2 + Accuracy 1 = 6 dice". You can change the dice modifier, difficulty, difficulty modifier, offhand (+1 difficulty) and Willpower (+1 success). **Armor piercing** comes from the weapon's own sheet (the system's "Armor piercing" field); raise it there for AP ammo.
+   - Ranged weapons also get **Range** (point blank −2, short −1, normal, long +2 difficulty) and **Target's cover** (light +1, good +2, superior +3, V20 p. 278) dropdowns. Armor's Dexterity penalty is already part of Dexterity on the system's sheet.
 4. On a hit, the card offers the defender **Dodge**, **Block (Brawl)** and **Block (Melee)** (blocks only against close combat), and **No defense**. Defense successes subtract from the attack's.
    - Block (Brawl) against a melee weapon is allowed at difficulty 8 (table rule, world setting).
    - In combat, each defense after the first in a round loses one more die ("Defense #2 this round −1").
@@ -119,11 +120,23 @@ Found by name on the character's discipline Power items.
 - **Potence** (V20): adds a die per dot to the damage of Strength-based melee and brawl attacks. The damage dialog can spend 1 blood to make them automatic successes instead.
 - **Celerity** (V20): adds a die per dot to Dodge and Block rolls and to Dexterity-based attacks (any weapon whose attack attribute is Dexterity).
 - **Fortitude:** adds to soak against all damage types.
+- **Celerity on initiative** (V20 p. 271, world setting): each dot adds 1 to the initiative rating shown on the sheet and used by the system's initiative roll.
+- **Healing with blood:** vampires and ghouls get a **droplet** button on the token HUD: 1 blood heals 1 lethal level (shift-click: bashing first). The result is whispered to the GM and the owner.
+
+## Silver
+Tick **Silver** on a melee or ranged weapon's sheet (silver blades, silver bullets). Against a Werewolf actor the damage becomes aggravated, and Stamina can't soak it in any form (W20 p. 256); armor still counts. Other targets aren't affected.
+
+## Fire
+The **flame** button on the token HUD sets a character on fire: pick the size (torch 1, bonfire 2, inferno 3 levels per turn) and heat (soak difficulty 3 to 10, V20 p. 297). A fire card is posted for that character right away (optional) and at the start of every combat round, starting at the soak step with the levels as automatic damage: aggravated (lethal on humans), no armor, vampires soak with Fortitude only. Click the flame again to put the fire out.
+
+## Stun (mortals and ghouls)
+Table rule, world setting: a Mortal actor (ghouls included) that takes more wounds than its Stamina from one hit is stunned and loses its next turn. The card says so, the token gets the **Stunned** icon, and the icon comes off when the round after next starts (or when the combat ends). Undo removes it.
 
 ## Werewolves (each can be turned off)
 - **Bites and claws** (melee weapons whose names contain "bite" or "claw"; the list is a world setting): hidden on the sheet and the token HUD in **Homid** form. They do **lethal** instead of aggravated except bites in **Crinos and Hispo** and claws in **Crinos**. The card notes it, and the damage type dropdown can still override it. The forms are in `NATURAL_AGG_FORMS` in `scripts/config.js`.
 - **Rage for extra attacks:** in combat, each attack after the first in a round spends 1 Rage, up to half the werewolf's permanent Rage per round (W20 p. 266). With no Rage or past the limit, the attack still rolls and the card warns.
 - **Regeneration:** at each new combat round, werewolf combatants with bashing or lethal damage roll Stamina at difficulty 8 and heal their worst level on a success (W20 p. 256). Not in breed form, except metis. A botch stops it for the rest of the combat. The result is whispered to the GM and the owner.
+- **Rage gain** (table rule): werewolf combatants gain 1 Rage at each new round and whenever they take damage. Player-owned werewolves in the combat also gain 1 when another player character takes damage (packmates). Never above permanent Rage; whispered to the GM and the owners. Undo doesn't take it back.
 
 ## Token icons
 While a health track is full, the token gets the **Unconscious** icon; it's removed when the track has room again (only if the module put it there). When damage that didn't fit on a full track kills the target, the **skull** overlay is marked (Undo removes it). A vampire's bashing or lethal overflow is torpor instead: noted, no skull.
@@ -139,6 +152,9 @@ While a health track is full, the token gets the **Unconscious** icon; it's remo
 | Werewolves spend Rage for extra attacks | world | on |
 | Werewolf regeneration in combat | world | on |
 | Incapacitated and dead token icons | world | on |
+| Werewolves gain Rage in combat | world | on |
+| Celerity adds to initiative | world | on |
+| Stun mortals and ghouls | world | on |
 | Werewolf bites and claws by form | world | on |
 | Werewolf bite/claw weapon names | world | bite, claw |
 | Dodge difficulty vs melee/brawl | world | 6 |

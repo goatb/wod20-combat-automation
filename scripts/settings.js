@@ -59,6 +59,9 @@ export function registerSettings() {
   toggle("werewolfRageActions", true);
   toggle("werewolfRegen", true);
   toggle("statusIcons", true);
+  toggle("werewolfRageGain", true);
+  toggle("celerityInitiative", true);
+  toggle("stunMortals", true);
 
   game.settings.register(MODULE_ID, "trackAmmo", {
     name: "WCA.Settings.TrackAmmo.Name",

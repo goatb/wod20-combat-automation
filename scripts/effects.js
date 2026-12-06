@@ -1,0 +1,196 @@
+import { MODULE_ID, FIRE_HEAT, FIRE_SIZE } from "./config.js";
+import { celerity } from "./actor-data.js";
+import { readDamage, writeDamage, clearExpiredStuns } from "./health.js";
+import { postBurnCard } from "./card.js";
+import { log } from "./logger.js";
+
+const t = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
+const num = v => Number.isFinite(parseInt(v)) ? parseInt(v) : 0;
+
+function whisperTo(actor) {
+  return [...new Set([
+    ...ChatMessage.getWhisperRecipients("GM").map(u => u.id),
+    ...game.users.filter(u => !u.isGM && actor.testUserPermission(u, "OWNER")).map(u => u.id)
+  ])];
+}
+
+async function postNote(actor, token, cls, text) {
+  return ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor, token }),
+    content: `<div class="wca-card ${cls}"><div class="wca-note">${text}</div></div>`,
+    whisper: whisperTo(actor)
+  });
+}
+
+/* -------------------------------------------- */
+/*  Celerity on initiative (V20 p. 271)         */
+/* -------------------------------------------- */
+
+/**
+ * Celerity dots add to the initiative rating. Added in memory each time the actor's data is prepared,
+ * so the system's initiative roll and the sheet both see it. The system rebuilds the stored total from
+ * Dexterity + Wits whenever it recalculates, so the extra never piles up in the saved data.
+ * Runs during "setup", before the world's actors are prepared.
+ */
+export function registerCelerityInitiative() {
+  const proto = CONFIG.Actor.documentClass?.prototype;
+  if (!proto) return;
+  const original = proto.prepareDerivedData;
+  proto.prepareDerivedData = function (...args) {
+    const out = original.apply(this, args);
+    try {
+      const init = this.system?.initiative;
+      if (init && game.settings.get(MODULE_ID, "celerityInitiative")) {
+        const cel = celerity(this);
+        if (cel) init.total = num(init.total) + cel;
+      }
+    }
+    catch (err) {
+      log.error("celerity initiative failed", err);
+    }
+    return out;
+  };
+}
+
+/* -------------------------------------------- */
+/*  Healing with blood                          */
+/* -------------------------------------------- */
+
+/** Vampires and ghouls: anyone with a blood pool. */
+export function canBloodHeal(actor) {
+  return !!actor?.system?.advantages?.bloodpool && (actor.type === "Vampire" || actor.system.settings?.variant === "ghoul");
+}
+
+/**
+ * V20: 1 blood heals 1 bashing or lethal level. Heals lethal first; shift-click heals bashing first.
+ */
+export async function bloodHeal(actor, token, { bashingFirst = false } = {}) {
+  const damage = readDamage(actor.system);
+  if (damage.bashing + damage.lethal < 1) return ui.notifications.info(t("WCA.Heal.Nothing", { name: actor.name }));
+  const blood = num(actor.system.advantages.bloodpool.temporary);
+  if (blood < 1) return ui.notifications.warn(t("WCA.Heal.NoBlood", { name: actor.name }));
+
+  const order = bashingFirst ? ["bashing", "lethal"] : ["lethal", "bashing"];
+  const healed = order.find(k => damage[k] > 0);
+  await actor.update({ "system.advantages.bloodpool.temporary": blood - 1 });
+  await writeDamage(actor, { ...damage, [healed]: damage[healed] - 1 });
+  const type = game.i18n.localize(CONFIG.worldofdarkness?.damageTypes?.[healed] ?? healed);
+  await postNote(actor, token, "wca-heal", t("WCA.Heal.Done", { name: actor.name, type, left: blood - 1 }));
+}
+
+/* -------------------------------------------- */
+/*  Burning (V20 p. 297)                        */
+/* -------------------------------------------- */
+
+export function burning(actor) {
+  return actor?.getFlag(MODULE_ID, "burning") ?? null;
+}
+
+async function setBurningIcon(actor, active) {
+  if (!CONFIG.statusEffects?.some(e => e.id === "burning") || typeof actor.toggleStatusEffect !== "function") return;
+  if (actor.statuses?.has("burning") === active) return;
+  await actor.toggleStatusEffect("burning", { active });
+}
+
+function burnDialog(actor) {
+  const opts = (obj, prefix, suffix) => Object.entries(obj)
+    .map(([k, v]) => `<option value="${k}">${t(`${prefix}.${k}`)} (${t(suffix, { n: v })})</option>`).join("");
+  const content = `<form class="wca-burn-form">
+    <div class="form-group"><label>${t("WCA.Burn.Size")}</label><select name="size">${opts(FIRE_SIZE, "WCA.Burn.SizeOpt", "WCA.Burn.Levels")}</select></div>
+    <div class="form-group"><label>${t("WCA.Burn.Heat")}</label><select name="heat">${opts(FIRE_HEAT, "WCA.Burn.HeatOpt", "WCA.Burn.SoakDiff")}</select></div>
+    <div class="form-group"><label>${t("WCA.Burn.Now")}</label><input type="checkbox" name="now" checked/></div>
+    <p class="notes">${t("WCA.Burn.Hint")}</p>
+  </form>`;
+  return new Promise(resolve => {
+    let done = false;
+    const finish = v => { if (!done) { done = true; resolve(v); } };
+    new Dialog({
+      title: t("WCA.Burn.Title", { name: actor.name }),
+      content,
+      buttons: {
+        ok: {
+          icon: '<i class="fa-solid fa-fire"></i>',
+          label: t("WCA.Burn.Ignite"),
+          callback: html => {
+            const root = html[0] ?? html;
+            const size = root.querySelector("[name=size]").value;
+            const heat = root.querySelector("[name=heat]").value;
+            finish({ levels: FIRE_SIZE[size], heat: FIRE_HEAT[heat], now: root.querySelector("[name=now]").checked });
+          }
+        },
+        cancel: { label: t("WCA.Dialog.Cancel"), callback: () => finish(null) }
+      },
+      default: "ok",
+      close: () => finish(null)
+    }, { classes: ["dialog", "wca-dialog"] }).render(true);
+  });
+}
+
+/** Set an actor on fire (dialog) or put the fire out. */
+export async function toggleBurning(actor, token) {
+  if (burning(actor)) {
+    await actor.unsetFlag(MODULE_ID, "burning");
+    await setBurningIcon(actor, false);
+    return postNote(actor, token, "wca-burn", t("WCA.Burn.Out", { name: actor.name }));
+  }
+  const choice = await burnDialog(actor);
+  if (!choice) return;
+  const burn = { levels: choice.levels, heat: choice.heat };
+  await actor.setFlag(MODULE_ID, "burning", burn);
+  await setBurningIcon(actor, true);
+  if (choice.now) await postBurnCard(actor, token, burn);
+}
+
+/** New round: a fire card for every burning combatant. */
+async function burnCombatants(combat) {
+  const seen = new Set();
+  for (const c of combat.combatants) {
+    const actor = c.actor;
+    if (!actor || c.defeated || seen.has(actor.uuid)) continue;
+    seen.add(actor.uuid);
+    const burn = burning(actor);
+    if (burn) await postBurnCard(actor, c.token, burn);
+  }
+}
+
+/* -------------------------------------------- */
+/*  Hooks                                       */
+/* -------------------------------------------- */
+
+export function registerEffectHooks() {
+  Hooks.on("updateCombat", (combat, changes) => {
+    if (!("round" in changes) || !game.users.activeGM?.isSelf) return;
+    (async () => {
+      await clearExpiredStuns(combat);
+      if (combat.round >= 2) await burnCombatants(combat);
+    })().catch(err => log.error("round effects failed", err));
+  });
+  Hooks.on("deleteCombat", combat => {
+    if (!game.users.activeGM?.isSelf) return;
+    clearExpiredStuns(combat, { all: true }).catch(err => log.error("stun cleanup failed", err));
+  });
+}
+
+/** Token HUD buttons: blood healing (vampires, ghouls) and burning. */
+export function addEffectHudButtons(actor, token, column) {
+  if (canBloodHeal(actor)) {
+    const heal = document.createElement("div");
+    heal.className = "control-icon wca-hud-heal";
+    heal.title = t("WCA.Heal.Tooltip");
+    heal.innerHTML = '<i class="fa-solid fa-droplet"></i>';
+    heal.addEventListener("click", event => {
+      event.preventDefault();
+      bloodHeal(actor, token.document, { bashingFirst: event.shiftKey }).catch(err => log.error("blood heal failed", err));
+    });
+    column.append(heal);
+  }
+  const fire = document.createElement("div");
+  fire.className = `control-icon wca-hud-burn${burning(actor) ? " active" : ""}`;
+  fire.title = t(burning(actor) ? "WCA.Burn.TooltipOut" : "WCA.Burn.Tooltip");
+  fire.innerHTML = '<i class="fa-solid fa-fire"></i>';
+  fire.addEventListener("click", event => {
+    event.preventDefault();
+    toggleBurning(actor, token.document).then(() => canvas.hud?.token?.render()).catch(err => log.error("burning failed", err));
+  });
+  column.append(fire);
+}

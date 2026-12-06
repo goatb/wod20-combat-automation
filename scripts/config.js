@@ -75,3 +75,13 @@ export const FIRE_MODES = {
   fullauto: { dice: 10, diff: 2, rounds: 10, flag: "hasfullauto" },
   spray:    { dice: 10, diff: 2, rounds: 10, flag: "hasspray" }
 };
+
+/** Range for ranged attacks, picked in the attack dialog (table values: difficulty change). */
+export const RANGE_MODS = { normal: 0, pointBlank: -2, short: -1, long: 2 };
+
+/** Target's cover against ranged attacks (V20 p. 278: difficulty increase). */
+export const COVER_MODS = { none: 0, light: 1, good: 2, superior: 3 };
+
+/** Fire (V20 p. 297): soak difficulty by heat, automatic levels per turn by size. */
+export const FIRE_HEAT = { candle: 3, torch: 5, bunsen: 7, electrical: 8, chemical: 9, molten: 10 };
+export const FIRE_SIZE = { torch: 1, bonfire: 2, inferno: 3 };

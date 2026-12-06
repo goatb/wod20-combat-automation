@@ -7,6 +7,7 @@ import { registerSocket } from "./socket.js";
 import { registerAltClickTargeting } from "./targeting.js";
 import { registerHealthHooks } from "./health.js";
 import { registerWerewolfHooks } from "./werewolf.js";
+import { registerEffectHooks, registerCelerityInitiative } from "./effects.js";
 import { log } from "./logger.js";
 
 /** Resolve the weapon argument of the API: an Item, an item id, or an item name. */
@@ -52,6 +53,7 @@ Hooks.once("init", async () => {
 Hooks.once("setup", () => {
   if (game.system.id !== "worldofdarkness" || !isEnabled()) return;
   registerAltClickTargeting();
+  registerCelerityInitiative();
 });
 
 Hooks.once("ready", () => {
@@ -62,6 +64,7 @@ Hooks.once("ready", () => {
   if (!isEnabled()) return;
   registerHealthHooks();
   registerWerewolfHooks();
+  registerEffectHooks();
   Hooks.on("renderActorSheet", onRenderActorSheet);
   Hooks.on("renderItemSheet", onRenderItemSheet);
   Hooks.on("renderTokenHUD", onRenderTokenHUD);

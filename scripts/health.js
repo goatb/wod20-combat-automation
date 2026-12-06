@@ -150,6 +150,29 @@ export async function markDead(actor, active) {
   return setStatus(actor, "dead", active, true);
 }
 
+/**
+ * Stunned: loses the next turn. Remembered with the combat round it happened in,
+ * so the icon can come off when the round after next starts (see clearExpiredStuns).
+ */
+export async function markStunned(actor, active) {
+  if (active) {
+    const combat = game.combat?.started ? game.combat : null;
+    await actor.setFlag(MODULE_ID, "stun", { combatId: combat?.id ?? null, round: combat?.round ?? null });
+  }
+  else if (actor.getFlag(MODULE_ID, "stun")) await actor.unsetFlag(MODULE_ID, "stun");
+  if (game.settings.get(MODULE_ID, "statusIcons")) await setStatus(actor, "stun", active);
+}
+
+/** New round: stuns from two or more rounds ago (or from another combat) are over. */
+export async function clearExpiredStuns(combat, { all = false } = {}) {
+  for (const c of combat.combatants) {
+    const actor = c.actor;
+    const f = actor?.getFlag(MODULE_ID, "stun");
+    if (!f) continue;
+    if (all || f.combatId !== combat.id || combat.round >= (f.round ?? 0) + 2) await markStunned(actor, false);
+  }
+}
+
 /* -------------------------------------------- */
 /*  Token bar fix                               */
 /* -------------------------------------------- */

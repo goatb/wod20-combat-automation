@@ -1,6 +1,6 @@
 import {
   MODULE_ID, FLAG_KEY, CARD_VERSION, TEMPLATES, HOUSE_RULES, WEAPON_TYPES,
-  DAMAGE_TYPES, HUMAN_TYPES, HALVES_BASHING, SHIFTER_TYPES, FIRE_MODES
+  DAMAGE_TYPES, HUMAN_TYPES, HALVES_BASHING, SHIFTER_TYPES, FIRE_MODES, RANGE_MODS, COVER_MODS
 } from "./config.js";
 import { rollPool, showDice, clampDifficulty } from "./dice.js";
 import { promptRoll, formatPool } from "./roll-dialog.js";
@@ -11,9 +11,9 @@ import {
 } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
-import { readDamage, maxHealth, addWounds, writeDamage, deriveHealth, sameDamage, WOUND_TYPES, markDead } from "./health.js";
+import { readDamage, maxHealth, addWounds, writeDamage, deriveHealth, sameDamage, WOUND_TYPES, markDead, markStunned } from "./health.js";
 import { roundCounts, saveRoundCounts } from "./rounds.js";
-import { spendRageForExtraAttack } from "./werewolf.js";
+import { spendRageForExtraAttack, rageOnHurt } from "./werewolf.js";
 import { log } from "./logger.js";
 
 const busy = new Set();
@@ -111,6 +111,19 @@ function setType(state, value) {
   state.damageType = value === state.weapon.damage.type ? null : value;
 }
 
+/**
+ * Silver against a werewolf: the damage becomes aggravated (W20 p. 256).
+ * Returns true when the rule applies, so the soak can skip Stamina.
+ */
+function applySilver(state, actor) {
+  if (!state.weapon.silver || actor?.type !== "Werewolf") return false;
+  if (currentType(state) !== "aggravated") {
+    setType(state, "aggravated");
+    state.notes = [...(state.notes ?? []), t("WCA.Card.SilverAgg")];
+  }
+  return true;
+}
+
 /* -------------------------------------------- */
 /*  Rendering                                   */
 /* -------------------------------------------- */
@@ -137,6 +150,8 @@ function difficultyText(diff) {
   if (diff.mod) extras.push(`${diff.mod > 0 ? "+" : "−"}${Math.abs(diff.mod)} ${t("WCA.Card.Modifier")}`);
   if (diff.offhand) extras.push(`+1 ${t("WCA.Card.Offhand")}`);
   if (diff.fire) extras.push(`+${diff.fire} ${t(`WCA.Fire.${diff.fireMode}`)}`);
+  if (diff.range) extras.push(`${diff.range > 0 ? "+" : "−"}${Math.abs(diff.range)} ${t(`WCA.Range.${diff.rangeKey}`)}`);
+  if (diff.cover) extras.push(`+${diff.cover} ${t(`WCA.Cover.${diff.coverKey}`)}`);
   const breakdown = extras.length ? ` (${diff.base} ${extras.join(" ")})` : "";
   return `${t("WCA.Card.Difficulty")} ${diff.final}${breakdown}`;
 }
@@ -191,8 +206,9 @@ function buildContext(state) {
     if (d.minApplied) notes.push(t("WCA.Card.MinimumDamage", { n: HOUSE_RULES.minimumDamageOnHit }));
     if (d.poolRaised) notes.push(t("WCA.Card.MinimumPool", { n: HOUSE_RULES.minimumDamagePool }));
     notes.push(...(d.notes ?? []));
-    sections.push(rollSection("damage", t("WCA.Card.Damage"), d, notes,
-      { outcome: "success", text: t("WCA.Card.Levels", { n: d.successes }) }));
+    const levels = { outcome: "success", text: t("WCA.Card.Levels", { n: d.successes }) };
+    if (d.auto) sections.push({ id: "damage", title: t("WCA.Card.Damage"), pool: t("WCA.Burn.Auto", { n: d.successes }), dice: [], result: levels, notes });
+    else sections.push(rollSection("damage", t("WCA.Card.Damage"), d, notes, levels));
   }
 
   if (state.soak) {
@@ -325,6 +341,11 @@ async function gmUpdateCard(messageId, state, rollData) {
 /*  Step 1: attack                              */
 /* -------------------------------------------- */
 
+/** "Long range (+2)" style option label; no number for a zero change. */
+function modLabel(label, value) {
+  return value ? `${label} (${value > 0 ? "+" : "−"}${Math.abs(value)})` : label;
+}
+
 function weaponCode(actor, weapon) {
   const parts = [];
   if (weapon.damage.attribute) parts.push(getAttribute(actor, weapon.damage.attribute).label);
@@ -352,6 +373,7 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   weapon.code = weaponCode(actor, weapon);
 
   const notes = [];
+  if (weapon.silver) notes.push(t("WCA.Card.Silver"));
   const natural = naturalWeaponRule(actor, item);
   if (natural.hidden) return ui.notifications.warn(t("WCA.Notify.NaturalHomid", { weapon: item.name })), null;
   if (natural.lethal) {
@@ -387,6 +409,17 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     });
   }
 
+  if (weapon.kind === "ranged") {
+    fields.push({
+      type: "select", name: "range", label: t("WCA.Dialog.Range"), value: "normal",
+      options: Object.entries(RANGE_MODS).map(([k, v]) => ({ value: k, label: modLabel(t(`WCA.Range.${k}`), v) }))
+    });
+    fields.push({
+      type: "select", name: "cover", label: t("WCA.Dialog.Cover"), value: "none",
+      options: Object.entries(COVER_MODS).map(([k, v]) => ({ value: k, label: modLabel(t(`WCA.Cover.${k}`), v) }))
+    });
+  }
+
   const opts = await promptRoll({
     title: t("WCA.Dialog.AttackTitle", { weapon: weapon.name }),
     parts: pool.parts,
@@ -416,13 +449,19 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   if (opts.diceMod) parts.push({ label: t("WCA.Card.Modifier"), value: opts.diceMod });
   const dice = Math.max(0, sumParts(parts));
 
+  const rangeKey = opts.fields.range in RANGE_MODS ? opts.fields.range : "normal";
+  const coverKey = opts.fields.cover in COVER_MODS ? opts.fields.cover : "none";
   const difficulty = {
     base: opts.difficulty,
     mod: opts.diffMod,
     offhand: opts.offhand,
     fire: fire.diff,
     fireMode,
-    final: clampDifficulty(opts.difficulty + opts.diffMod + (opts.offhand ? 1 : 0) + fire.diff)
+    range: RANGE_MODS[rangeKey],
+    rangeKey,
+    cover: COVER_MODS[coverKey],
+    coverKey,
+    final: clampDifficulty(opts.difficulty + opts.diffMod + (opts.offhand ? 1 : 0) + fire.diff + RANGE_MODS[rangeKey] + COVER_MODS[coverKey])
   };
 
   let willpower = false;
@@ -524,6 +563,37 @@ async function postCard(state, roll, actor, token, targetDoc) {
   }
   log.debug("roll mode", rollMode, { whisper: chatData.whisper, blind: chatData.blind });
   return ChatMessage.create(chatData, { rollMode });
+}
+
+/**
+ * Fire card (V20 p. 297): the size of the fire deals automatic levels of aggravated damage,
+ * soaked at the difficulty set by its heat, without armor. Starts at the soak step.
+ */
+export async function postBurnCard(actor, token, burn) {
+  if (!isEnabled() || !actor) return null;
+  const img = "icons/svg/fire.svg";
+  const state = {
+    version: CARD_VERSION,
+    step: "soak",
+    outcome: "hit",
+    attacker: { actorUuid: null, tokenUuid: null, name: t("WCA.Burn.Fire"), img },
+    target: combatantRef(actor, token),
+    weapon: {
+      name: t("WCA.Burn.Fire"), img, kind: "fire", code: t("WCA.Burn.Code", { n: burn.levels, heat: burn.heat }),
+      silver: false, damage: { attribute: "", bonus: 0, type: "aggravated", isrollable: true }
+    },
+    damageType: null,
+    attack: null,
+    defense: null,
+    damage: { auto: true, parts: [], dice: 0, difficulty: { base: 6, mod: 0, final: 6 }, result: { dice: [], total: burn.levels }, successes: burn.levels, notes: [] },
+    burn: { levels: burn.levels, heat: burn.heat },
+    soak: null,
+    wounds: null,
+    notes: []
+  };
+  const message = await postCard(state, null, actor, token, tokenDocOf(token));
+  if (message) await maybeAutoSoak(message.id, state);
+  return message;
 }
 
 /* -------------------------------------------- */
@@ -718,22 +788,24 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   const actor = resolveDefender(state);
   if (!actor) return;
 
+  const silver = applySilver(state, actor);
   const weaponRating = state.weapon.damage.bonus;
-  const piercing = state.attack.piercing ?? 0;
+  const piercing = state.attack?.piercing ?? 0;
   const attackKind = state.weapon.kind;
-  const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating, attackKind }, { HUMAN_TYPES, SHIFTER_TYPES });
+  const fireDefault = !!state.burn;
+  const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating, attackKind, silver, fireOrSun: fireDefault }, { HUMAN_TYPES, SHIFTER_TYPES });
 
   const opts = await promptRoll({
     title: t("WCA.Dialog.SoakTitle", { name: actor.name, type: damageTypeLabel(preview.type) }),
     parts: preview.parts,
     baseDice: preview.dice,
-    difficulty: clampDifficulty(setting("soakDiff") + preview.diffMod),
+    difficulty: clampDifficulty((state.burn?.heat ?? setting("soakDiff")) + preview.diffMod),
     allowWillpower: true,
     willpowerAvailable: willpowerAvailable(actor),
     notes: [...preview.notes, t("WCA.Dialog.SoakTypeHint")],
     fields: [
       damageTypeField(state),
-      { type: "checkbox", name: "fireOrSun", label: t("WCA.Dialog.FireOrSun"), value: false }
+      { type: "checkbox", name: "fireOrSun", label: t("WCA.Dialog.FireOrSun"), value: fireDefault }
     ],
     skip: skipDialog
   });
@@ -741,8 +813,8 @@ async function rollSoak(message, { skipDialog = false } = {}) {
 
   // Rebuild the pool if the damage type or fire/sunlight was changed in the dialog.
   setType(state, opts.fields.damageType);
-  const plan = (opts.fields.fireOrSun || currentType(state) !== preview.typeIn)
-    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, attackKind, fireOrSun: !!opts.fields.fireOrSun }, { HUMAN_TYPES, SHIFTER_TYPES })
+  const plan = (!!opts.fields.fireOrSun !== fireDefault || currentType(state) !== preview.typeIn)
+    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, attackKind, silver, fireOrSun: !!opts.fields.fireOrSun }, { HUMAN_TYPES, SHIFTER_TYPES })
     : preview;
 
   const parts = [...plan.parts];
@@ -775,6 +847,7 @@ async function skipSoak(message) {
   const state = foundry.utils.deepClone(getCardState(message));
   if (state?.step !== "soak" || !game.user.isGM) return;
   const actor = state.target ? refActor(state.target) : null;
+  applySilver(state, actor);
   const type = currentType(state);
   state.soak = { skipped: true, type, typeIn: type, notes: [] };
   state.wounds = computeWounds(state, actor, 0, type);
@@ -799,8 +872,10 @@ async function applyDamage(message) {
   const derivedBefore = deriveHealth(actor.system, before);
   const derived = await writeDamage(actor, after);
 
-  // W20 p. 292 / V20: wounds taken in one hit at least equal to Stamina stun the character.
+  // Table rule: only mortals and ghouls are stunned, by more wounds than their Stamina in one hit (V20 p. 279 / W20 p. 144).
   const stamina = parseInt(actor.system.attributes?.stamina?.total) || 0;
+  const stunned = setting("stunMortals") && actor.type === "Mortal" && stamina > 0 && state.wounds.levels > stamina;
+  if (stunned) await markStunned(actor, true);
 
   // Damage that didn't fit on a full track kills, except a vampire's bashing/lethal (torpor, GM's call).
   const vampireTorpor = actor.type === "Vampire" && state.wounds.type !== "aggravated";
@@ -814,12 +889,19 @@ async function applyDamage(message) {
     levelBefore: derivedBefore.woundlevel,
     levelAfter: derived.woundlevel,
     penaltyAfter: derived.woundpenalty,
-    stunned: stamina > 0 && state.wounds.levels >= stamina,
+    stunned,
     full: after.bashing + after.lethal + after.aggravated >= max
   };
   state.undone = null;
   state.step = "applied";
-  return updateCard(message, state);
+  const ok = await updateCard(message, state);
+
+  // Werewolf Rage from being hurt, or from a packmate being hurt (GM writes other players' actors).
+  if (setting("werewolfRageGain")) {
+    const run = game.user.isGM ? rageOnHurt(actor.uuid) : (hasRelay() ? asGM("rageOnHurt", actor.uuid) : null);
+    run?.catch(err => log.error("rage gain failed", err));
+  }
+  return ok;
 }
 
 /**
@@ -847,6 +929,7 @@ async function undoDamage(message) {
   }
   await writeDamage(actor, restored);
   if (state.applied.markedDead) await markDead(actor, false);
+  if (state.applied.stunned) await markStunned(actor, false);
 
   state.applied = null;
   state.step = "apply";
@@ -871,6 +954,7 @@ export function rerollableSteps(message) {
   return Object.entries(REROLL_STEPS)
     .filter(([key, def]) => state[key]?.result && state[key].dice !== undefined && canAct(state, def.role))
     .filter(([key]) => !(key === "attack" && state.attack?.spray))
+    .filter(([key]) => !(key === "damage" && state.damage?.auto))
     .map(([key]) => key);
 }
 
@@ -1003,4 +1087,4 @@ export function onRenderChatMessage(message, html) {
   }
 }
 
-setSocketHandlers({ updateCard: gmUpdateCard, autoSoak: gmAutoSoak });
+setSocketHandlers({ updateCard: gmUpdateCard, autoSoak: gmAutoSoak, rageOnHurt });
