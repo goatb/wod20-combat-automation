@@ -117,7 +117,7 @@ The module builds the soak pool itself from Stamina, Fortitude, soak Bonus items
 ## Disciplines
 Found by name on the character's discipline Power items.
 - **Potence** (V20): adds a die per dot to the damage of Strength-based melee and brawl attacks. The damage dialog can spend 1 blood to make them automatic successes instead.
-- **Celerity** (V20): adds a die per dot to Dodge and Block rolls.
+- **Celerity** (V20): adds a die per dot to Dodge and Block rolls and to Dexterity-based attacks (any weapon whose attack attribute is Dexterity).
 - **Fortitude:** adds to soak against all damage types.
 
 ## Werewolves (each can be turned off)

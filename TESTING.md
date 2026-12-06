@@ -134,3 +134,6 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Vampire with Potence 2 hits with a sword: damage pool shows "Potence 2". Ticking the blood box removes those dice, adds 2 automatic successes and spends 1 blood.
 - [ ] Vampire with Celerity 3 dodges: pool shows "Celerity 3".
 - [ ] Armor sheet shows a **Ballistic** checkbox. A ballistic vest against a knife: ignored (note). Against a gun or a punch: counts.
+
+## 0.5.2
+- [ ] Vampire with Celerity 2 fires a gun (Dexterity + Firearms): attack pool shows "Celerity 2". A Strength-based sword attack doesn't.

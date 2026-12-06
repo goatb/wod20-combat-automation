@@ -145,6 +145,9 @@ export function attackPool(actor, weapon) {
   if (attr.key) parts.push({ label: attr.label, value: attr.value });
   if (abil.key) parts.push({ label: abil.label, value: abil.value });
   if (weapon.attack.accuracy) parts.push({ label: game.i18n.localize("WCA.Card.Accuracy"), value: weapon.attack.accuracy });
+  // V20: each dot of Celerity adds a die to every Dexterity roll.
+  const cel = weapon.attack.attribute === "dexterity" ? celerity(actor) : 0;
+  if (cel) parts.push({ label: game.i18n.localize("WCA.Disc.Celerity"), value: cel });
 
   const wp = woundPenalty(actor);
   if (wp) parts.push({ label: woundLevelLabel(actor) || game.i18n.localize("WCA.Card.WoundPenalty"), value: wp });
