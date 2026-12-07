@@ -47,6 +47,8 @@ export function refActor(ref) {
     const token = fromUuidSync(ref.tokenUuid);
     if (token?.actor) return token.actor;
   }
+  // For an unlinked token (generic enemy) actorUuid is the token's own synthetic actor
+  // (Scene.….Token.….Actor.…), so a deleted token resolves to null, never to the shared base actor.
   return ref.actorUuid ? fromUuidSync(ref.actorUuid) : null;
 }
 
@@ -896,7 +898,8 @@ async function applyDamage(message) {
 
   // Werewolf Rage from being hurt, or from a packmate being hurt (GM writes other players' actors).
   if (setting("werewolfRageGain")) {
-    const run = game.user.isGM ? rageOnHurt(actor.uuid) : (hasRelay() ? asGM("rageOnHurt", actor.uuid) : null);
+    const ref = state.target ?? combatantRef(actor, null);
+    const run = game.user.isGM ? rageOnHurt(ref) : (hasRelay() ? asGM("rageOnHurt", ref) : null);
     run?.catch(err => log.error("rage gain failed", err));
   }
   return ok;
@@ -909,7 +912,7 @@ async function applyDamage(message) {
 async function undoDamage(message) {
   const state = foundry.utils.deepClone(getCardState(message));
   if (state?.step !== "applied" || !state.applied || !game.user.isGM) return;
-  const actor = refActor(state.target) ?? fromUuidSync(state.applied.actorUuid);
+  const actor = refActor(state.target);
   if (!actor) return ui.notifications.warn(t("WCA.Notify.TargetMissing"));
 
   const { before, after } = state.applied;

@@ -71,7 +71,7 @@ async function postRageGain(actors, reason) {
 function combatWerewolves(combat) {
   const seen = new Map();
   for (const c of combat?.combatants ?? []) {
-    if (c.defeated || !isWerewolf(c.actor)) continue;
+    if (c.isDefeated || !isWerewolf(c.actor)) continue;
     seen.set(c.actor.uuid, c.actor);
   }
   return [...seen.values()];
@@ -81,9 +81,10 @@ function combatWerewolves(combat) {
  * GM side, after damage is applied to an actor: a hurt werewolf gains 1 Rage,
  * and when a player character is hurt, every other player-owned werewolf in the combat (packmates) gains 1.
  */
-export async function rageOnHurt(actorUuid) {
-  if (!game.settings.get(MODULE_ID, "werewolfRageGain")) return false;
-  const hurt = fromUuidSync(actorUuid);
+export async function rageOnHurt(ref) {
+  if (!game.settings.get(MODULE_ID, "werewolfRageGain") || !ref) return false;
+  // Token first: an unlinked token (generic enemy) has its own synthetic actor.
+  const hurt = (ref.tokenUuid ? fromUuidSync(ref.tokenUuid)?.actor : null) ?? (ref.actorUuid ? fromUuidSync(ref.actorUuid) : null);
   if (!hurt) return false;
   const gained = [];
   if (isWerewolf(hurt) && await gainRage(hurt)) gained.push(hurt);
@@ -129,7 +130,7 @@ async function regenerateCombatants(combat) {
   const seen = new Set();
   for (const combatant of combat.combatants) {
     const actor = combatant.actor;
-    if (!actor || seen.has(actor.uuid) || combatant.defeated) continue;
+    if (!actor || seen.has(actor.uuid) || combatant.isDefeated) continue;
     seen.add(actor.uuid);
     if (!canRegenerate(actor)) continue;
     const damage = readDamage(actor.system);

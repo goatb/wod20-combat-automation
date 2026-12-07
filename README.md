@@ -170,6 +170,13 @@ While a health track is full, the token gets the **Unconscious** icon; it's remo
 | Auto-roll soak for GM-owned NPCs | world | off |
 | Debug logging | per user | off |
 
+## Generic enemies (unlinked tokens)
+Drop many tokens from one actor with **Link Actor Data** off: each token keeps its own health, ammo, Rage, blood, blood buffs, status icons and per-round counts, and damage never touches the shared actor. Things to know:
+- **Initiative:** use the combat tracker's **Roll NPCs / Roll All** (formula `1d10 + initiative`). It uses each token's own data, including Celerity and that token's wound penalty. The system's initiative button on a token's sheet finds the first token of that actor on the scene, so with several copies it can give the result to the wrong one.
+- **Soak:** turn on **Auto-roll soak for GM-owned NPCs** so you don't have to click Roll soak for every enemy.
+- **Blood buffs:** the system never recalculates unlinked tokens, so the module adds and removes the buff on that token's attribute totals itself.
+- **Defeated:** tokens marked defeated (or with the skull) are skipped by regeneration, Rage gain and fire.
+
 ## Known limitations
 - Single target only, except Spray: if several are targeted, only the first is used (the card says so).
 - Specialties have no effect (10s are always doubled on non-damage rolls).

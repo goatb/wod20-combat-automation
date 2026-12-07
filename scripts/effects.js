@@ -31,6 +31,7 @@ async function postNote(actor, token, cls, text) {
  * Celerity dots add to the initiative rating. Added in memory each time the actor's data is prepared,
  * so the system's initiative roll and the sheet both see it. The system rebuilds the stored total from
  * Dexterity + Wits whenever it recalculates, so the extra never piles up in the saved data.
+ * Unlinked tokens also get their own wound penalty here (see below).
  * Runs during "setup", before the world's actors are prepared.
  */
 export function registerCelerityInitiative() {
@@ -44,6 +45,13 @@ export function registerCelerityInitiative() {
       if (init && game.settings.get(MODULE_ID, "celerityInitiative")) {
         const cel = celerity(this);
         if (cel) init.total = num(init.total) + cel;
+      }
+      // Unlinked tokens (generic enemies) keep the base actor's initiative total, which has the base
+      // actor's wound penalty in it; the system never recalculates them. Swap in this token's own penalty.
+      if (init && this.isToken && this.token?.delta?._source?.system?.initiative === undefined && !this.system.conditions?.isignoringpain) {
+        const base = this.token.baseActor;
+        const pen = a => Math.max(-10, num(a?._source?.system?.health?.damage?.woundpenalty ?? a?.system?.health?.damage?.woundpenalty));
+        if (base) init.total = num(init.total) + pen(this) - pen(base);
       }
     }
     catch (err) {
@@ -142,7 +150,7 @@ async function burnCombatants(combat) {
   const seen = new Set();
   for (const c of combat.combatants) {
     const actor = c.actor;
-    if (!actor || c.defeated || seen.has(actor.uuid)) continue;
+    if (!actor || c.isDefeated || seen.has(actor.uuid)) continue;
     seen.add(actor.uuid);
     const burn = burning(actor);
     if (burn) await postBurnCard(actor, c.token, burn);

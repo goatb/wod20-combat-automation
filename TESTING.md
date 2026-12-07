@@ -157,3 +157,13 @@ Re-test with **Show pre-roll dialog** turned back on.
 ## 0.7.1
 - [ ] 12th-gen vampire, natural Strength 5: buff +1 → "Blood buff: Strength +1" (scene), Strength 6. +1 more: warning (cap 6).
 - [ ] Natural Strength 3 in combat: buff +3 → scene item +2 and "(this round)" item +1, Strength 6. Next round: the this-round item is removed (whisper), Strength 5.
+
+## 0.7.2 (generic enemies)
+Place 3 unlinked tokens of one NPC actor and start a combat with them.
+- [ ] Damage one: only that token's bar and health change; the actor in the sidebar and the other two don't.
+- [ ] Roll NPCs in the tracker: each gets its own initiative. Hurt one to Wounded first: its initiative is 2 lower than the others (formula shows the total).
+- [ ] Fire a gun from one token's sheet: only that token's ammo goes down.
+- [ ] Unlinked vampire token: blood buff Strength +2 → that token's Strength total +2, the actor in the sidebar unchanged. End buffs → back.
+- [ ] Kill one (skull): next round it gets no fire card / regeneration / Rage.
+- [ ] Delete a token whose card was applied, then click Undo: warning "target missing", nothing changes on the base actor.
+- [ ] Unlinked werewolf token hurt: it gains Rage (not the base actor).

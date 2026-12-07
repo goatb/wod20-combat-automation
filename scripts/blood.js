@@ -105,10 +105,27 @@ export function planBuff({ base, scene, temp, n, max, override = false }) {
   return { toScene, toTemp: n - toScene, cap };
 }
 
-/** Ask the system to recalculate totals (it only does this for world actors, not unlinked tokens). */
-async function recalcTotals(actor) {
-  if (actor.isToken) return;
-  await actor.update({ "system.settings.isupdated": false });
+/**
+ * Get the new buff into the attribute totals. World actors: ask the system to recalculate.
+ * Unlinked tokens (generic enemies): the system never recalculates them, so the module moves
+ * each attribute's stored total by the change itself (kept in that token's own data).
+ * @param {Record<string, number>} deltas  change per attribute key
+ */
+async function recalcTotals(actor, deltas) {
+  if (!actor.isToken) return actor.update({ "system.settings.isupdated": false });
+  const update = {};
+  for (const [k, d] of Object.entries(deltas)) {
+    const attr = actor.system.attributes?.[k];
+    if (attr && d) update[`system.attributes.${k}.total`] = num(attr.total ?? attr.value) + d;
+  }
+  if (Object.keys(update).length) await actor.update(update);
+}
+
+/** Per-attribute sum of the given buff items' values (negative, for removal). */
+function removalDeltas(items) {
+  const out = {};
+  for (const i of items) out[i.system.settingtype] = (out[i.system.settingtype] ?? 0) - num(i.system.value);
+  return out;
 }
 
 function attrLabel(actor, key) {
@@ -195,14 +212,16 @@ export async function bloodBuffPrompt(actor, token) {
 
   const combat = game.combat?.started ? game.combat : null;
   const parts = [];
+  const deltas = {};
   for (const [k, plan] of Object.entries(plans)) {
+    deltas[k] = plan.toScene + plan.toTemp;
     if (plan.toScene) await addBuff(actor, k, plan.toScene, null);
     if (plan.toTemp) await addBuff(actor, k, plan.toTemp, { combatId: combat?.id ?? null, round: combat?.round ?? null });
     parts.push(plan.toTemp
       ? t("WCA.Blood.PartTemp", { attr: attrLabel(actor, k), n: plan.toScene + plan.toTemp, temp: plan.toTemp })
       : `${attrLabel(actor, k)} +${plan.toScene}`);
   }
-  await recalcTotals(actor);
+  await recalcTotals(actor, deltas);
   await postNote(actor, token, t("WCA.Blood.Buffed", { name: actor.name, parts: parts.join(", "), n: total, left: num(actor.system.advantages.bloodpool.temporary) }));
 }
 
@@ -230,16 +249,18 @@ async function expireTempBuffs(actor, combat, token) {
     return tmp && (tmp.combatId !== combat.id || (tmp.round ?? 0) < combat.round);
   });
   if (!expired.length) return;
+  const deltas = removalDeltas(expired);
   await actor.deleteEmbeddedDocuments("Item", expired.map(i => i.id));
-  await recalcTotals(actor);
+  await recalcTotals(actor, deltas);
   await postNote(actor, token, t("WCA.Blood.TempEnded", { name: actor.name, attrs: expired.map(i => attrLabel(actor, i.system.settingtype)).join(", ") }));
 }
 
 export async function endBloodBuffs(actor, token = null, { quiet = false } = {}) {
   const items = bloodBuffItems(actor);
   if (!items.length) return;
+  const deltas = removalDeltas(items);
   await actor.deleteEmbeddedDocuments("Item", items.map(i => i.id));
-  await recalcTotals(actor);
+  await recalcTotals(actor, deltas);
   if (!quiet) await postNote(actor, token, t("WCA.Blood.Ended", { name: actor.name }));
 }
 
