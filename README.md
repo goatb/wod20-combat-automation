@@ -141,6 +141,18 @@ Table rule, world setting: a Mortal actor (ghouls included) that takes more woun
 - **Regeneration:** at each new combat round, werewolf combatants with bashing or lethal damage roll Stamina at difficulty 8 and heal their worst level on a success (W20 p. 256). Not in breed form, except metis. A botch stops it for the rest of the combat. The result is whispered to the GM and the owner.
 - **Rage gain** (table rule): werewolf combatants gain 1 Rage at each new round and whenever they take damage. Player-owned werewolves in the combat also gain 1 when another player character takes damage (packmates). Never above permanent Rage; whispered to the GM and the owners. Undo doesn't take it back.
 
+## Gifts
+A Gift's item sheet has a **Combat automation effects** box: extra damage dice (on natural weapons, or on weapons whose names you list), extra soak dice, an initiative bonus, **Ignore wound penalties** and **Fire soaks as lethal**. They count while the Gift is toggled active on the sheet, or always with **Always on**. Gifts with these names fill the box in automatically until you change it (**Reset to preset** brings it back). The numbers are from memory, so check them against your book:
+
+| Gift | Preset |
+|---|---|
+| Razor Claws | +1 damage die on weapons named "claw" |
+| Resist Pain | Ignore wound penalties |
+| Spirit of the Fray | +10 initiative |
+| Master of Fire | Fire soaks as lethal, always on |
+
+Ignoring wound penalties covers the module's attack, defense, damage and soak pools and the initiative rating. The system's own sheet rolls don't see it.
+
 ## Token icons
 While a health track is full, the token gets the **Unconscious** icon; it's removed when the track has room again (only if the module put it there). When damage that didn't fit on a full track kills the target, the **skull** overlay is marked (Undo removes it). A vampire's bashing or lethal overflow is torpor instead: noted, no skull.
 

@@ -1,5 +1,6 @@
 import { MODULE_ID, FIRE_HEAT, FIRE_SIZE } from "./config.js";
 import { celerity } from "./actor-data.js";
+import { giftIgnoresPain, giftInitiative } from "./gifts.js";
 import { readDamage, writeDamage, clearExpiredStuns } from "./health.js";
 import { postBurnCard } from "./card.js";
 import { hasBlood, spendBlood, bloodBuffPrompt, bloodBuffItems } from "./blood.js";
@@ -46,12 +47,22 @@ export function registerCelerityInitiative() {
         const cel = celerity(this);
         if (cel) init.total = num(init.total) + cel;
       }
-      // Unlinked tokens (generic enemies) keep the base actor's initiative total, which has the base
-      // actor's wound penalty in it; the system never recalculates them. Swap in this token's own penalty.
-      if (init && this.isToken && this.token?.delta?._source?.system?.initiative === undefined && !this.system.conditions?.isignoringpain) {
-        const base = this.token.baseActor;
-        const pen = a => Math.max(-10, num(a?._source?.system?.health?.damage?.woundpenalty ?? a?.system?.health?.damage?.woundpenalty));
-        if (base) init.total = num(init.total) + pen(this) - pen(base);
+      if (init) {
+        // Gifts such as Spirit of the Fray.
+        const gift = giftInitiative(this);
+        if (gift) init.total = num(init.total) + gift;
+
+        // The wound penalty already inside the system's total. Unlinked tokens (generic enemies) keep the
+        // base actor's total, with the base actor's penalty in it; the system never recalculates them.
+        const pen = a => Math.min(0, Math.max(-10, num(a?._source?.system?.health?.damage?.woundpenalty ?? a?.system?.health?.damage?.woundpenalty)));
+        if (!this.system.conditions?.isignoringpain && this.system.settings?.variant !== "spirit") {
+          const unlinked = this.isToken && this.token?.delta?._source?.system?.initiative === undefined;
+          const base = unlinked ? this.token.baseActor : null;
+          const included = base ? pen(base) : pen(this);
+          // Resist Pain and similar Gifts: take the penalty out; otherwise use this token's own penalty.
+          const wanted = giftIgnoresPain(this) ? 0 : pen(this);
+          if (base || wanted !== included) init.total = num(init.total) + wanted - included;
+        }
       }
     }
     catch (err) {

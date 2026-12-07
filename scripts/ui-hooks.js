@@ -3,6 +3,7 @@ import { startAttack } from "./card.js";
 import { attackWeapons, naturalWeaponRule, ammoInfo, isBallistic } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 import { addEffectHudButtons } from "./effects.js";
+import { isGift, giftEffects, presetFor, GIFT_DEFAULTS } from "./gifts.js";
 
 const t = key => game.i18n.localize(key);
 
@@ -155,6 +156,7 @@ export function onRenderTokenHUD(hud, html) {
 export function onRenderItemSheet(sheet, html) {
   if (!isEnabled()) return;
   const item = sheet.item;
+  if (isGift(item)) return renderGiftFields(item, html);
   let box = null;
   if (item?.type === "Armor") box = { flag: "ballistic", checked: isBallistic(item), label: "WCA.UI.Ballistic", hint: "WCA.UI.BallisticHint" };
   else if (WEAPON_TYPES.includes(item?.type)) box = { flag: "silver", checked: !!item.getFlag(MODULE_ID, "silver"), label: "WCA.UI.Silver", hint: "WCA.UI.SilverHint" };
@@ -170,6 +172,51 @@ export function onRenderItemSheet(sheet, html) {
   input.addEventListener("change", event => {
     event.stopPropagation();
     item.setFlag(MODULE_ID, box.flag, input.checked);
+  });
+  anchor.after(div);
+}
+
+/** Effect fields on a Gift's item sheet (saved in the flag "gift"; see gifts.js). */
+function renderGiftFields(item, html) {
+  const root = html[0] ?? html;
+  if (root.querySelector(".wca-gift")) return;
+  const anchor = root.querySelector(".item-body .infobox") ?? root.querySelector(".item-body") ?? root;
+  const saved = item.getFlag(MODULE_ID, "gift");
+  const preset = presetFor(item);
+  const fx = giftEffects(item) ?? { ...GIFT_DEFAULTS };
+  const dis = item.isOwner ? "" : "disabled";
+  const esc = v => foundry.utils.escapeHTML?.(String(v)) ?? String(v).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  const numField = key => `<label title="${t(`WCA.Gift.${key}Hint`)}">${t(`WCA.Gift.${key}`)} <input type="number" data-key="${key}" value="${fx[key] || 0}" style="width:3.5em" ${dis}/></label>`;
+  const boxField = key => `<label title="${t(`WCA.Gift.${key}Hint`)}"><input type="checkbox" data-key="${key}" ${fx[key] ? "checked" : ""} ${dis}/> ${t(`WCA.Gift.${key}`)}</label>`;
+  const source = saved ? (preset ? `<a class="wca-gift-reset">${t("WCA.Gift.Reset")}</a>` : "") : (preset ? t("WCA.Gift.FromPreset") : "");
+
+  const div = document.createElement("div");
+  div.className = "infobox clearareaBox wca-gift";
+  div.innerHTML = `
+    <div><strong>${t("WCA.Gift.Title")}</strong> <span class="wca-gift-source">${source}</span></div>
+    <div class="wca-gift-row">${numField("damage")}
+      <label title="${t("WCA.Gift.damageMatchHint")}">${t("WCA.Gift.damageMatch")} <input type="text" data-key="damageMatch" value="${esc(fx.damageMatch ?? "")}" placeholder="${t("WCA.Gift.damageMatchPlaceholder")}" style="width:8em" ${dis}/></label></div>
+    <div class="wca-gift-row">${numField("soak")} ${numField("initiative")}</div>
+    <div class="wca-gift-row">${boxField("ignorePain")} ${boxField("fireLethal")} ${boxField("passive")}</div>
+    <div class="wca-gift-hint">${t("WCA.Gift.Hint")}</div>`;
+
+  const read = () => {
+    const out = {};
+    for (const input of div.querySelectorAll("[data-key]")) {
+      const k = input.dataset.key;
+      out[k] = input.type === "checkbox" ? input.checked : input.type === "number" ? (parseInt(input.value) || 0) : input.value.trim();
+    }
+    return out;
+  };
+  for (const input of div.querySelectorAll("[data-key]")) {
+    input.addEventListener("change", event => {
+      event.stopPropagation();
+      item.setFlag(MODULE_ID, "gift", read());
+    });
+  }
+  div.querySelector(".wca-gift-reset")?.addEventListener("click", event => {
+    event.preventDefault();
+    if (item.isOwner) item.unsetFlag(MODULE_ID, "gift");
   });
   anchor.after(div);
 }

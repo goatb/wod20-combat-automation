@@ -167,3 +167,11 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] Kill one (skull): next round it gets no fire card / regeneration / Rage.
 - [ ] Delete a token whose card was applied, then click Undo: warning "target missing", nothing changes on the base actor.
 - [ ] Unlinked werewolf token hurt: it gains Rage (not the base actor).
+
+## 0.8.0 (Gifts)
+- [ ] Open a Gift named Razor Claws: the effects box shows +1 damage on "claw" (preset). Toggle the Gift active: a claw attack's damage pool has a "Razor Claws +1" part; a bite's doesn't.
+- [ ] Change a number in the box: it's saved, "Reset to preset" appears; click it: back to the preset.
+- [ ] Resist Pain active on a Wounded werewolf: no wound penalty part on attack, dodge or damage; initiative rating goes back up by the penalty. Toggle off: penalty back.
+- [ ] Spirit of the Fray active: initiative rating +10 (Roll Initiative formula shows it).
+- [ ] Master of Fire (not active, it's always on): fire card on that werewolf → soak note "fire is soaked as lethal", Stamina in the pool, damage lethal.
+- [ ] A Gift with a custom +2 Soak, active: soak pool has its part.

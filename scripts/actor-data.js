@@ -4,6 +4,7 @@
  */
 
 import { MODULE_ID, NATURAL_AGG_FORMS } from "./config.js";
+import { giftIgnoresPain, giftFireLethal, giftSoakParts, giftDamageParts } from "./gifts.js";
 
 const num = v => {
   const n = parseInt(v);
@@ -68,9 +69,9 @@ export function getAbility(actor, key, secondaryId = "") {
   return { key, label, value, found: true };
 }
 
-/** Same rule as the system's CombatHelper.ignoresPain. */
+/** Same rule as the system's CombatHelper.ignoresPain, plus active Gifts such as Resist Pain. */
 export function ignoresPain(actor) {
-  return !!(actor.system.conditions?.isignoringpain || actor.system.conditions?.isfrenzy);
+  return !!(actor.system.conditions?.isignoringpain || actor.system.conditions?.isfrenzy || giftIgnoresPain(actor));
 }
 
 /** Wound penalty as a (zero or negative) dice modifier. */
@@ -173,6 +174,7 @@ export function damagePool(actor, weapon, netSuccesses) {
   // V20: Potence adds a die per dot to Strength rolls; in melee and brawl its successes count toward damage.
   const pot = weapon.damage.attribute === "strength" && weapon.kind !== "ranged" ? potence(actor) : 0;
   if (pot) parts.push({ label: game.i18n.localize("WCA.Disc.Potence"), value: pot, potence: true });
+  parts.push(...giftDamageParts(actor, weapon));
   const extra = Math.max(0, netSuccesses - 1);
   if (extra) parts.push({ label: game.i18n.localize("WCA.Card.ExtraSuccesses"), value: extra });
   if (CONFIG.worldofdarkness?.usePenaltyDamage) {
@@ -303,6 +305,13 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
     notes.push(i18n("WCA.Soak.AggAsLethal"));
   }
 
+  // Gifts such as Master of Fire: fire is soaked as lethal.
+  const fireGift = fireOrSun && type === "aggravated" ? giftFireLethal(actor) : null;
+  if (fireGift) {
+    type = "lethal";
+    notes.push(i18n("WCA.Gift.FireLethal", { name: fireGift.name }));
+  }
+
   let armor = fireOrSun ? [] : equippedArmor(actor);
   if (fireOrSun) notes.push(i18n("WCA.Soak.FireOrSun"));
   // Ballistic armor doesn't stop blades or claws (lethal or aggravated close-combat hits).
@@ -364,6 +373,7 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
     if (fort) parts.push({ label: i18n("WCA.Soak.Fortitude"), value: fort });
   }
 
+  if (!isSpirit) parts.push(...giftSoakParts(actor));
   const buff = sumBonuses(actor, "soak_buff");
   if (buff) parts.push({ label: i18n("WCA.Soak.Bonus"), value: buff });
 
