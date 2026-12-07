@@ -252,11 +252,11 @@
   "WCA.Blood.LimitInfo": "{left} of {perTurn} left this turn.",
   "WCA.Blood.NoLimitInfo": "Out of combat: no per-turn limit.",
   "WCA.Blood.Override": "Ignore the per-turn and generation limits",
-  "WCA.Blood.BuffHint": "1 blood = +1 to a Physical Attribute for the scene (V20). Buying more adds to what's already there. Each line shows rating (+ current blood buff) / generation maximum.",
+  "WCA.Blood.BuffHint": "1 blood = +1 to a Physical Attribute for the scene (V20 p. 268), up to one dot over the generation maximum. If the natural rating is already at the maximum, that extra dot lasts the scene; otherwise it lasts only this round. Each line shows rating (+ blood buff) / generation maximum.",
   "WCA.Blood.BuffTitle": "Blood buff: {name}",
   "WCA.Blood.Spend": "Spend blood",
   "WCA.Blood.End": "End blood buffs",
-  "WCA.Blood.OverMax": "That would take {names} above the generation maximum ({max}). Tick the override box to allow it.",
+  "WCA.Blood.OverMax": "That would take {names} above {cap} (generation maximum + 1). Tick the override box to allow it.",
   "WCA.Blood.BuffName": "Blood buff: {attr} +{n}",
   "WCA.Blood.Buffed": "{name} spends {n} blood: {parts} for the scene ({left} blood left).",
   "WCA.Blood.Ended": "{name}'s blood buffs end.",
@@ -270,5 +270,9 @@
   "WCA.Settings.bloodBuffEndsWithCombat.Name": "Blood buffs end with the combat",
   "WCA.Settings.bloodBuffEndsWithCombat.Hint": "When a combat is deleted, blood buffs on its combatants are removed. Otherwise end them from the token HUD.",
   "WCA.Settings.disciplineIcons.Name": "Physical discipline token icons",
-  "WCA.Settings.disciplineIcons.Hint": "Show a token icon while Celerity, Potence or Fortitude (the discipline or any of its powers) is switched active on the sheet, and while a blood buff is on."
+  "WCA.Settings.disciplineIcons.Hint": "Show a token icon while Celerity, Potence or Fortitude (the discipline or any of its powers) is switched active on the sheet, and while a blood buff is on.",
+  "WCA.Blood.ThisRound": "(this round)",
+  "WCA.Blood.BuffNameTemp": "Blood buff: {attr} +{n} (this round)",
+  "WCA.Blood.PartTemp": "{attr} +{n} ({temp} over the maximum, this round only)",
+  "WCA.Blood.TempEnded": "{name}'s blood buff above the generation maximum ends ({attrs})."
 }

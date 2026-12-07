@@ -153,3 +153,7 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Buff past the generation max (5 at 8th+): warning; with the override box: allowed and no per-turn question.
 - [ ] End blood buffs (dialog button): item gone, totals back, icon off. Ending the combat does the same.
 - [ ] Switch a Celerity power active on the sheet: Celerity icon on token; off: icon gone. Same for Potence and Fortitude.
+
+## 0.7.1
+- [ ] 12th-gen vampire, natural Strength 5: buff +1 → "Blood buff: Strength +1" (scene), Strength 6. +1 more: warning (cap 6).
+- [ ] Natural Strength 3 in combat: buff +3 → scene item +2 and "(this round)" item +1, Strength 6. Next round: the this-round item is removed (whisper), Strength 5.

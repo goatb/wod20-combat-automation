@@ -7,9 +7,11 @@ import { log } from "./logger.js";
  * - spendBlood: every blood point the module spends goes through here, so the per-turn limit
  *   (the system's bloodpool.perturn, set from generation) is checked in combat. Over the limit
  *   the player is asked and can go ahead anyway; outside combat there is no limit.
- * - Blood buff (V20): 1 blood raises a Physical Attribute by 1 for the scene. Stored as a system
- *   Bonus item (attribute_buff) flagged by the module, so the sheet, the system's rolls and the
- *   module's pools all see it. Buying more adds to the existing bonus.
+ * - Blood buff (V20 p. 268): 1 blood raises a Physical Attribute by 1 for the scene, up to one dot
+ *   over the generation maximum. Table rule: that extra dot lasts the scene only if the natural rating
+ *   is already at the maximum; otherwise it lasts one round. Stored as system Bonus items
+ *   (attribute_buff) flagged by the module, so the sheet, the system's rolls and the module's pools
+ *   all see them. Buying more adds to the existing bonus.
  */
 
 const t = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
@@ -77,12 +79,30 @@ export function bloodBuffItems(actor) {
   return actor.items.filter(i => i.type === "Bonus" && i.getFlag(MODULE_ID, "bloodBuff"));
 }
 
+const isTemp = item => !!item.getFlag(MODULE_ID, "temp");
+
+/** Current blood buffs per attribute, split into scene-long and one-round dots. */
 export function bloodBuffs(actor) {
-  const out = Object.fromEntries(PHYSICAL.map(k => [k, 0]));
+  const out = Object.fromEntries(PHYSICAL.map(k => [k, { scene: 0, temp: 0 }]));
   for (const i of bloodBuffItems(actor)) {
-    if (i.system.settingtype in out) out[i.system.settingtype] += num(i.system.value);
+    const b = out[i.system.settingtype];
+    if (b) b[isTemp(i) ? "temp" : "scene"] += num(i.system.value);
   }
   return out;
+}
+
+/**
+ * Where n new dots go. Cap: generation max + 1 (never above 10).
+ * Natural rating at max: the dots last the scene. Below max: dots up to the max last the scene,
+ * the one above it lasts one round. With override the cap isn't checked.
+ */
+export function planBuff({ base, scene, temp, n, max, override = false }) {
+  const cap = Math.min(10, max + 1);
+  const over = base + scene + temp + n > cap;
+  if (over && !override) return { error: true, cap };
+  if (base >= max) return { toScene: n, toTemp: 0, cap };
+  const toScene = Math.min(n, Math.max(0, max - base - scene));
+  return { toScene, toTemp: n - toScene, cap };
 }
 
 /** Ask the system to recalculate totals (it only does this for world actors, not unlinked tokens). */
@@ -102,7 +122,9 @@ function buffDialog(actor) {
   const max = traitMax(actor);
   const rows = PHYSICAL.map(k => {
     const base = num(actor.system.attributes?.[k]?.value);
-    return `<div class="form-group"><label>${attrLabel(actor, k)} (${base}${buffs[k] ? ` +${buffs[k]}` : ""} / ${max})</label>`
+    const b = buffs[k];
+    const extra = (b.scene ? ` +${b.scene}` : "") + (b.temp ? ` +${b.temp} ${t("WCA.Blood.ThisRound")}` : "");
+    return `<div class="form-group"><label>${attrLabel(actor, k)} (${base}${extra} / ${max})</label>`
       + `<input type="number" name="${k}" value="0" min="0" step="1"/></div>`;
   }).join("");
   const limit = info.inCombat
@@ -156,34 +178,61 @@ export async function bloodBuffPrompt(actor, token) {
   const total = PHYSICAL.reduce((s, k) => s + amounts[k], 0);
   if (!total) return;
 
-  // Generation maximum (overridable).
+  // Generation maximum + 1 (overridable); the dot over the max may last only this round.
   const buffs = bloodBuffs(actor);
   const max = traitMax(actor);
-  const over = PHYSICAL.filter(k => amounts[k] && num(actor.system.attributes?.[k]?.value) + buffs[k] + amounts[k] > max);
-  if (over.length && !override) {
-    return ui.notifications.warn(t("WCA.Blood.OverMax", { names: over.map(k => attrLabel(actor, k)).join(", "), max }));
+  const plans = {};
+  const over = [];
+  for (const k of PHYSICAL) {
+    if (!amounts[k]) continue;
+    plans[k] = planBuff({ base: num(actor.system.attributes?.[k]?.value), ...buffs[k], n: amounts[k], max, override });
+    if (plans[k].error) over.push(k);
+  }
+  if (over.length) {
+    return ui.notifications.warn(t("WCA.Blood.OverMax", { names: over.map(k => attrLabel(actor, k)).join(", "), cap: Math.min(10, max + 1) }));
   }
   if (!await spendBlood(actor, total, { force: override })) return;
 
+  const combat = game.combat?.started ? game.combat : null;
   const parts = [];
-  for (const k of PHYSICAL) {
-    const n = amounts[k];
-    if (!n) continue;
-    const existing = bloodBuffItems(actor).find(i => i.system.settingtype === k);
-    const value = (existing ? num(existing.system.value) : 0) + n;
-    const name = t("WCA.Blood.BuffName", { attr: attrLabel(actor, k), n: value });
-    if (existing) await existing.update({ name, "system.value": value, "system.isactive": true });
-    else {
-      await actor.createEmbeddedDocuments("Item", [{
-        name, type: "Bonus", img: `modules/${MODULE_ID}/icons/blood-buff.svg`,
-        system: { type: "attribute_buff", settingtype: k, value, isactive: true },
-        flags: { [MODULE_ID]: { bloodBuff: true } }
-      }]);
-    }
-    parts.push(`${attrLabel(actor, k)} +${n}`);
+  for (const [k, plan] of Object.entries(plans)) {
+    if (plan.toScene) await addBuff(actor, k, plan.toScene, null);
+    if (plan.toTemp) await addBuff(actor, k, plan.toTemp, { combatId: combat?.id ?? null, round: combat?.round ?? null });
+    parts.push(plan.toTemp
+      ? t("WCA.Blood.PartTemp", { attr: attrLabel(actor, k), n: plan.toScene + plan.toTemp, temp: plan.toTemp })
+      : `${attrLabel(actor, k)} +${plan.toScene}`);
   }
   await recalcTotals(actor);
   await postNote(actor, token, t("WCA.Blood.Buffed", { name: actor.name, parts: parts.join(", "), n: total, left: num(actor.system.advantages.bloodpool.temporary) }));
+}
+
+/** Add dots to the scene buff item (temp null) or the one-round item for an attribute. */
+async function addBuff(actor, key, n, temp) {
+  const existing = bloodBuffItems(actor).find(i => i.system.settingtype === key && isTemp(i) === !!temp);
+  const value = (existing ? num(existing.system.value) : 0) + n;
+  const name = t(temp ? "WCA.Blood.BuffNameTemp" : "WCA.Blood.BuffName", { attr: attrLabel(actor, key), n: value });
+  if (existing) {
+    const update = { name, "system.value": value, "system.isactive": true };
+    if (temp) update[`flags.${MODULE_ID}.temp`] = temp;
+    return existing.update(update);
+  }
+  return actor.createEmbeddedDocuments("Item", [{
+    name, type: "Bonus", img: `modules/${MODULE_ID}/icons/blood-buff.svg`,
+    system: { type: "attribute_buff", settingtype: key, value, isactive: true },
+    flags: { [MODULE_ID]: temp ? { bloodBuff: true, temp } : { bloodBuff: true } }
+  }]);
+}
+
+/** One-round dots end when a later round starts (or in another combat). */
+async function expireTempBuffs(actor, combat, token) {
+  const expired = bloodBuffItems(actor).filter(i => {
+    const tmp = i.getFlag(MODULE_ID, "temp");
+    return tmp && (tmp.combatId !== combat.id || (tmp.round ?? 0) < combat.round);
+  });
+  if (!expired.length) return;
+  await actor.deleteEmbeddedDocuments("Item", expired.map(i => i.id));
+  await recalcTotals(actor);
+  await postNote(actor, token, t("WCA.Blood.TempEnded", { name: actor.name, attrs: expired.map(i => attrLabel(actor, i.system.settingtype)).join(", ") }));
 }
 
 export async function endBloodBuffs(actor, token = null, { quiet = false } = {}) {
@@ -196,16 +245,28 @@ export async function endBloodBuffs(actor, token = null, { quiet = false } = {})
 
 /** Blood buffs last the scene: end them on every combatant when the combat ends (world setting). */
 export function registerBloodHooks() {
-  Hooks.on("deleteCombat", combat => {
-    if (!game.users.activeGM?.isSelf || !game.settings.get(MODULE_ID, "bloodBuffEndsWithCombat")) return;
+  Hooks.on("updateCombat", (combat, changes) => {
+    if (!("round" in changes) || !game.users.activeGM?.isSelf) return;
     const seen = new Set();
     for (const c of combat.combatants) {
       const actor = c.actor;
       if (!actor || seen.has(actor.uuid)) continue;
       seen.add(actor.uuid);
-      if (bloodBuffItems(actor).length) {
-        endBloodBuffs(actor, c.token).catch(err => log.error("ending blood buffs failed", err));
-      }
+      expireTempBuffs(actor, combat, c.token).catch(err => log.error("expiring blood buffs failed", err));
+    }
+  });
+  Hooks.on("deleteCombat", combat => {
+    if (!game.users.activeGM?.isSelf) return;
+    const endAll = game.settings.get(MODULE_ID, "bloodBuffEndsWithCombat");
+    const seen = new Set();
+    for (const c of combat.combatants) {
+      const actor = c.actor;
+      if (!actor || seen.has(actor.uuid)) continue;
+      seen.add(actor.uuid);
+      const run = endAll
+        ? (bloodBuffItems(actor).length ? endBloodBuffs(actor, c.token) : null)
+        : expireTempBuffs(actor, { id: null, round: Infinity }, c.token);
+      run?.catch(err => log.error("ending blood buffs failed", err));
     }
   });
 }
