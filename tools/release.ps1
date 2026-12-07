@@ -28,9 +28,9 @@ try {
   # Stage the package so the zip holds the stamped module.json. tar writes forward-slash paths (Linux hosts need them).
   $stage = Join-Path $out "stage"
   New-Item -ItemType Directory $stage | Out-Null
-  foreach ($p in "scripts", "templates", "styles", "lang", "README.md") { Copy-Item -Recurse $p $stage }
+  foreach ($p in "scripts", "templates", "styles", "lang", "icons", "README.md") { Copy-Item -Recurse $p $stage }
   Copy-Item (Join-Path $out "module.json") $stage
-  tar -a -c -f (Join-Path $out "module.zip") -C $stage module.json scripts templates styles lang README.md
+  tar -a -c -f (Join-Path $out "module.zip") -C $stage module.json scripts templates styles lang icons README.md
   if ($LASTEXITCODE -ne 0) { throw "zip failed" }
 
   git push origin HEAD

@@ -146,3 +146,10 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Mortal Stamina 2 takes 3 wounds in one hit: card says stunned, Stunned icon on token. Next round it stays, the round after it comes off. Undo removes it. A vampire taking 5 isn't stunned.
 - [ ] Werewolf in combat: Rage +1 at each new round and when it takes damage (whisper). A PC takes damage: other PC werewolves in the combat gain 1. Never above permanent.
 - [ ] Flame button on the HUD: torch / torch heat, "burn this turn" → fire card at the soak step, 1 automatic aggravated level, soak difficulty 5, no armor. Next round another card. Click flame again: fire out, icon off, no more cards.
+
+## 0.7.0
+- [ ] 12th-gen vampire in combat (1 blood/turn): heal with blood, then tick Potence blood on a damage roll the same round: asks "over the blood limit". No → nothing spent; Yes → spent. Next round: no question. Out of combat: never asks.
+- [ ] Blood buff button on a vampire's HUD: Strength +2 → 2 blood spent, Bonus item "Blood buff: Strength +2", sheet Strength total +2, blood-buff icon on token. Again +1 → item becomes +3.
+- [ ] Buff past the generation max (5 at 8th+): warning; with the override box: allowed and no per-turn question.
+- [ ] End blood buffs (dialog button): item gone, totals back, icon off. Ending the combat does the same.
+- [ ] Switch a Celerity power active on the sheet: Celerity icon on token; off: icon gone. Same for Potence and Fortitude.

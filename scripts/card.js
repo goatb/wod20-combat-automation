@@ -14,6 +14,7 @@ import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
 import { readDamage, maxHealth, addWounds, writeDamage, deriveHealth, sameDamage, WOUND_TYPES, markDead, markStunned } from "./health.js";
 import { roundCounts, saveRoundCounts } from "./rounds.js";
 import { spendRageForExtraAttack, rageOnHurt } from "./werewolf.js";
+import { spendBlood } from "./blood.js";
 import { log } from "./logger.js";
 
 const busy = new Set();
@@ -705,14 +706,11 @@ async function rollDamage(message, { skipDialog = false } = {}) {
   let autoSuccesses = 0;
   const damageNotes = [];
   if (opts.fields.potenceBlood) {
-    const blood = parseInt(actor.system.advantages.bloodpool.temporary) || 0;
-    if (blood > 0) {
-      await actor.update({ "system.advantages.bloodpool.temporary": blood - 1 });
+    if (await spendBlood(actor, 1)) {
       parts = parts.filter(p => !p.potence);
       autoSuccesses = pool.potence;
       damageNotes.push(t("WCA.Card.PotenceBlood", { n: pool.potence }));
     }
-    else ui.notifications.warn(t("WCA.Notify.NoBlood"));
   }
 
   if (opts.diceMod) parts.push({ label: t("WCA.Card.Modifier"), value: opts.diceMod });

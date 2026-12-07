@@ -121,6 +121,9 @@ Found by name on the character's discipline Power items.
 - **Celerity** (V20): adds a die per dot to Dodge and Block rolls and to Dexterity-based attacks (any weapon whose attack attribute is Dexterity).
 - **Fortitude:** adds to soak against all damage types.
 - **Celerity on initiative** (V20 p. 271, world setting): each dot adds 1 to the initiative rating shown on the sheet and used by the system's initiative roll.
+- **Blood per turn:** every blood point the module spends (Potence, healing, blood buff) counts toward the character's per-turn limit from the sheet (set by generation). In combat, going over asks for confirmation and you can go ahead anyway; out of combat there's no limit. World setting.
+- **Blood buff:** the HUD's blood-drop-plus button spends blood to raise Strength, Dexterity or Stamina by 1 per point for the scene (V20). It's stored as a system Bonus item ("Blood buff: Strength +2"), so the sheet, the system's rolls and the module's pools all use it, and buying more adds to it. Capped at the generation maximum unless you tick the override box (which also skips the per-turn check). The same dialog has **End blood buffs**; they also end when the combat is deleted (world setting). Unlinked tokens: the system doesn't recalculate their totals, so the buff may not show until the sheet is edited.
+- **Discipline icons:** while Celerity, Potence or Fortitude (the discipline or any of its powers) is switched active on the sheet, the token shows that discipline's icon; a blood buff shows the blood-buff icon. World setting.
 - **Healing with blood:** vampires and ghouls get a **droplet** button on the token HUD: 1 blood heals 1 lethal level (shift-click: bashing first). The result is whispered to the GM and the owner.
 
 ## Silver
@@ -155,6 +158,9 @@ While a health track is full, the token gets the **Unconscious** icon; it's remo
 | Werewolves gain Rage in combat | world | on |
 | Celerity adds to initiative | world | on |
 | Stun mortals and ghouls | world | on |
+| Enforce blood per turn | world | on |
+| Blood buffs end with the combat | world | on |
+| Physical discipline token icons | world | on |
 | Werewolf bites and claws by form | world | on |
 | Werewolf bite/claw weapon names | world | bite, claw |
 | Dodge difficulty vs melee/brawl | world | 6 |

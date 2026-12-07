@@ -15,8 +15,8 @@ export function roundCounts(actor) {
   const now = currentRound();
   if (!now || !actor) return null;
   const f = actor.getFlag(MODULE_ID, "round");
-  if (!f || f.id !== now.id || f.round !== now.round) return { ...now, attacks: 0, defenses: 0, rage: 0 };
-  return { attacks: 0, defenses: 0, rage: 0, ...f };
+  if (!f || f.id !== now.id || f.round !== now.round) return { ...now, attacks: 0, defenses: 0, rage: 0, blood: 0 };
+  return { attacks: 0, defenses: 0, rage: 0, blood: 0, ...f };
 }
 
 export async function saveRoundCounts(actor, counts) {

@@ -62,6 +62,9 @@ export function registerSettings() {
   toggle("werewolfRageGain", true);
   toggle("celerityInitiative", true);
   toggle("stunMortals", true);
+  toggle("bloodLimit", true);
+  toggle("bloodBuffEndsWithCombat", true);
+  toggle("disciplineIcons", true);
 
   game.settings.register(MODULE_ID, "trackAmmo", {
     name: "WCA.Settings.TrackAmmo.Name",

@@ -7,7 +7,8 @@ import { registerSocket } from "./socket.js";
 import { registerAltClickTargeting } from "./targeting.js";
 import { registerHealthHooks } from "./health.js";
 import { registerWerewolfHooks } from "./werewolf.js";
-import { registerEffectHooks, registerCelerityInitiative } from "./effects.js";
+import { registerEffectHooks, registerCelerityInitiative, registerStatusEffects } from "./effects.js";
+import { registerBloodHooks } from "./blood.js";
 import { log } from "./logger.js";
 
 /** Resolve the weapon argument of the API: an Item, an item id, or an item name. */
@@ -43,6 +44,7 @@ const api = {
 
 Hooks.once("init", async () => {
   registerSettings();
+  registerStatusEffects();
   await loadTemplates(Object.values(TEMPLATES));
   game.modules.get(MODULE_ID).api = api;
   log.info("initialised");
@@ -65,6 +67,7 @@ Hooks.once("ready", () => {
   registerHealthHooks();
   registerWerewolfHooks();
   registerEffectHooks();
+  registerBloodHooks();
   Hooks.on("renderActorSheet", onRenderActorSheet);
   Hooks.on("renderItemSheet", onRenderItemSheet);
   Hooks.on("renderTokenHUD", onRenderTokenHUD);

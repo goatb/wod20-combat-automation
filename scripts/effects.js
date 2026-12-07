@@ -2,6 +2,7 @@ import { MODULE_ID, FIRE_HEAT, FIRE_SIZE } from "./config.js";
 import { celerity } from "./actor-data.js";
 import { readDamage, writeDamage, clearExpiredStuns } from "./health.js";
 import { postBurnCard } from "./card.js";
+import { hasBlood, spendBlood, bloodBuffPrompt, bloodBuffItems } from "./blood.js";
 import { log } from "./logger.js";
 
 const t = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
@@ -56,10 +57,6 @@ export function registerCelerityInitiative() {
 /*  Healing with blood                          */
 /* -------------------------------------------- */
 
-/** Vampires and ghouls: anyone with a blood pool. */
-export function canBloodHeal(actor) {
-  return !!actor?.system?.advantages?.bloodpool && (actor.type === "Vampire" || actor.system.settings?.variant === "ghoul");
-}
 
 /**
  * V20: 1 blood heals 1 bashing or lethal level. Heals lethal first; shift-click heals bashing first.
@@ -67,12 +64,11 @@ export function canBloodHeal(actor) {
 export async function bloodHeal(actor, token, { bashingFirst = false } = {}) {
   const damage = readDamage(actor.system);
   if (damage.bashing + damage.lethal < 1) return ui.notifications.info(t("WCA.Heal.Nothing", { name: actor.name }));
-  const blood = num(actor.system.advantages.bloodpool.temporary);
-  if (blood < 1) return ui.notifications.warn(t("WCA.Heal.NoBlood", { name: actor.name }));
+  if (!await spendBlood(actor, 1)) return;
+  const blood = num(actor.system.advantages.bloodpool.temporary) + 1;
 
   const order = bashingFirst ? ["bashing", "lethal"] : ["lethal", "bashing"];
   const healed = order.find(k => damage[k] > 0);
-  await actor.update({ "system.advantages.bloodpool.temporary": blood - 1 });
   await writeDamage(actor, { ...damage, [healed]: damage[healed] - 1 });
   const type = game.i18n.localize(CONFIG.worldofdarkness?.damageTypes?.[healed] ?? healed);
   await postNote(actor, token, "wca-heal", t("WCA.Heal.Done", { name: actor.name, type, left: blood - 1 }));
@@ -154,10 +150,64 @@ async function burnCombatants(combat) {
 }
 
 /* -------------------------------------------- */
+/*  Physical discipline icons                   */
+/* -------------------------------------------- */
+
+const PHYSICAL_DISCIPLINES = ["celerity", "potence", "fortitude"];
+const POWER_TYPES = ["wod.types.disciplinepower", "wod.types.disciplinepathpower"];
+
+/** Token status icons the module adds to the core list (init). */
+export function registerStatusEffects() {
+  const add = (id, name, img) => {
+    if (!CONFIG.statusEffects.some(e => e.id === id)) CONFIG.statusEffects.push({ id, name, img });
+  };
+  for (const d of PHYSICAL_DISCIPLINES) add(`wca-${d}`, `WCA.Status.${d}`, `modules/${MODULE_ID}/icons/${d}.svg`);
+  add("wca-bloodbuff", "WCA.Status.bloodbuff", `modules/${MODULE_ID}/icons/blood-buff.svg`);
+}
+
+/**
+ * A physical discipline is "on" when its discipline item, or one of its powers (linked by parentid),
+ * is switched active on the sheet.
+ */
+function activeDisciplines(actor) {
+  const on = new Set();
+  const powers = actor.items.filter(i => i.type === "Power");
+  for (const name of PHYSICAL_DISCIPLINES) {
+    const disc = powers.find(i => i.system?.type === "wod.types.discipline" && i.name.trim().toLowerCase() === name);
+    if (!disc) continue;
+    if (disc.system.isactive || powers.some(i => POWER_TYPES.includes(i.system?.type) && i.system.parentid === disc.id && i.system.isactive)) on.add(name);
+  }
+  return on;
+}
+
+async function setIcon(actor, id, active) {
+  if (!CONFIG.statusEffects.some(e => e.id === id) || typeof actor.toggleStatusEffect !== "function") return;
+  if (!!actor.statuses?.has(id) === active) return;
+  await actor.toggleStatusEffect(id, { active });
+}
+
+export async function syncDisciplineIcons(actor) {
+  if (!actor || !game.settings.get(MODULE_ID, "disciplineIcons")) return;
+  const on = activeDisciplines(actor);
+  for (const d of PHYSICAL_DISCIPLINES) await setIcon(actor, `wca-${d}`, on.has(d));
+  await setIcon(actor, "wca-bloodbuff", bloodBuffItems(actor).length > 0);
+}
+
+/* -------------------------------------------- */
 /*  Hooks                                       */
 /* -------------------------------------------- */
 
 export function registerEffectHooks() {
+  // The user who changed the item syncs the icons (they own the actor).
+  const onItem = (item, userId) => {
+    const actor = item.parent;
+    if (!(actor instanceof Actor) || !["Power", "Bonus"].includes(item.type) || userId !== game.user.id) return;
+    syncDisciplineIcons(actor).catch(err => log.error("discipline icons failed", err));
+  };
+  Hooks.on("createItem", (item, options, userId) => onItem(item, userId));
+  Hooks.on("updateItem", (item, changes, options, userId) => onItem(item, userId));
+  Hooks.on("deleteItem", (item, options, userId) => onItem(item, userId));
+
   Hooks.on("updateCombat", (combat, changes) => {
     if (!("round" in changes) || !game.users.activeGM?.isSelf) return;
     (async () => {
@@ -173,7 +223,7 @@ export function registerEffectHooks() {
 
 /** Token HUD buttons: blood healing (vampires, ghouls) and burning. */
 export function addEffectHudButtons(actor, token, column) {
-  if (canBloodHeal(actor)) {
+  if (hasBlood(actor)) {
     const heal = document.createElement("div");
     heal.className = "control-icon wca-hud-heal";
     heal.title = t("WCA.Heal.Tooltip");
@@ -183,6 +233,16 @@ export function addEffectHudButtons(actor, token, column) {
       bloodHeal(actor, token.document, { bashingFirst: event.shiftKey }).catch(err => log.error("blood heal failed", err));
     });
     column.append(heal);
+
+    const buff = document.createElement("div");
+    buff.className = `control-icon wca-hud-buff${bloodBuffItems(actor).length ? " active" : ""}`;
+    buff.title = t("WCA.Blood.BuffTooltip");
+    buff.innerHTML = `<img src="modules/${MODULE_ID}/icons/blood-buff.svg" width="36" height="36" alt=""/>`;
+    buff.addEventListener("click", event => {
+      event.preventDefault();
+      bloodBuffPrompt(actor, token.document).then(() => canvas.hud?.token?.render()).catch(err => log.error("blood buff failed", err));
+    });
+    column.append(buff);
   }
   const fire = document.createElement("div");
   fire.className = `control-icon wca-hud-burn${burning(actor) ? " active" : ""}`;
