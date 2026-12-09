@@ -78,7 +78,7 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Rolled damage ≥ 2× armor rating: "destroyed" note.
 - [ ] 1s cancel on a soak roll, and a botched soak counts as 0.
 - [ ] **No soak** (GM only) gives the full damage.
-- [ ] "Auto-roll soak for GM-owned NPCs" on: a damage roll against an NPC no player owns is followed by an automatic soak. If it's skipped, the GM gets a notice saying why.
+- [x] "Auto-roll soak for GM-owned NPCs" on: a damage roll against an NPC no player owns is followed by an automatic soak. If it's skipped, the GM gets a notice saying why.
 - [ ] Changing the **Damage type** dropdown before soaking changes the soak (e.g. lethal → bashing for a mortal). The damage and soak dialogs also have the dropdown.
 - [ ] The sheet's **equipped** checkbox (before the crosshairs) saves, and the token HUD lists only equipped weapons (all if none are).
 
