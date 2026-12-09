@@ -2,7 +2,7 @@
   "id": "wod20-combat-automation",
   "title": "WoD20 Combat Automation",
   "description": "One chat card per attack for the World of Darkness 20th anniversary system: attack, defense, damage, soak, approval and applied damage, with every dice pool read from the actor and weapon.",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "compatibility": {
     "minimum": "12",
     "verified": "12.331",

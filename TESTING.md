@@ -178,3 +178,6 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 
 ## 0.8.1
 - [ ] Hurt werewolf regenerating: a botched Stamina roll just says "No healing this turn", and it rolls again next round.
+
+## 0.8.2
+- [ ] Werewolf with permanent Rage 5: three extra attacks in a round spend Rage with no warning; the fourth warns (limit 3).

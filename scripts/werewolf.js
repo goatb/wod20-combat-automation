@@ -17,14 +17,14 @@ export function isWerewolf(actor) {
 
 /**
  * A werewolf's second and later attacks in a round each cost 1 Rage,
- * up to half the character's permanent Rage in extra actions per turn.
+ * up to half the character's permanent Rage (rounded up) in extra actions per turn.
  * @returns {Promise<{spent: boolean, note: string|null, warn: string|null}>}
  */
 export async function spendRageForExtraAttack(actor, counts) {
   const none = { spent: false, note: null, warn: null };
   if (!game.settings.get(MODULE_ID, "werewolfRageActions") || !isWerewolf(actor) || !counts || counts.attacks < 1) return none;
   const rage = actor.system.advantages?.rage ?? {};
-  const cap = Math.floor(num(rage.permanent) / 2);
+  const cap = Math.ceil(num(rage.permanent) / 2);
   const temp = num(rage.temporary);
   if (counts.rage >= cap) {
     const warn = t("WCA.Rage.Cap", { cap });
