@@ -175,3 +175,6 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] Spirit of the Fray active: initiative rating +10 (Roll Initiative formula shows it).
 - [ ] Master of Fire (not active, it's always on): fire card on that werewolf → soak note "fire is soaked as lethal", Stamina in the pool, damage lethal.
 - [ ] A Gift with a custom +2 Soak, active: soak pool has its part.
+
+## 0.8.1
+- [ ] Hurt werewolf regenerating: a botched Stamina roll just says "No healing this turn", and it rolls again next round.

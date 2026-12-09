@@ -138,7 +138,7 @@ Table rule, world setting: a Mortal actor (ghouls included) that takes more woun
 ## Werewolves (each can be turned off)
 - **Bites and claws** (melee weapons whose names contain "bite" or "claw"; the list is a world setting): hidden on the sheet and the token HUD in **Homid** form. They do **lethal** instead of aggravated except bites in **Crinos and Hispo** and claws in **Crinos**. The card notes it, and the damage type dropdown can still override it. The forms are in `NATURAL_AGG_FORMS` in `scripts/config.js`.
 - **Rage for extra attacks:** in combat, each attack after the first in a round spends 1 Rage, up to half the werewolf's permanent Rage per round (W20 p. 266). With no Rage or past the limit, the attack still rolls and the card warns.
-- **Regeneration:** at each new combat round, werewolf combatants with bashing or lethal damage roll Stamina at difficulty 8 and heal their worst level on a success (W20 p. 256). Not in breed form, except metis. A botch stops it for the rest of the combat. The result is whispered to the GM and the owner.
+- **Regeneration:** at each new combat round, werewolf combatants with bashing or lethal damage roll Stamina at difficulty 8 and heal their worst level on a success (W20 p. 256). Not in breed form, except metis. A botch is just a failure (table rule). The result is whispered to the GM and the owner.
 - **Rage gain** (table rule): werewolf combatants gain 1 Rage at each new round and whenever they take damage. Player-owned werewolves in the combat also gain 1 when another player character takes damage (packmates). Never above permanent Rage; whispered to the GM and the owners. Undo doesn't take it back.
 
 ## Gifts

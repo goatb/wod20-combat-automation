@@ -124,7 +124,7 @@ export function canRegenerate(actor) {
 /**
  * Each new combat round: every werewolf combatant that can regenerate and has bashing or lethal damage
  * rolls Stamina (difficulty 8, reflexive). Success heals the worst level (lethal before bashing).
- * A botch stops regeneration for the rest of this combat.
+ * A botch is just a failure (table rule).
  */
 async function regenerateCombatants(combat) {
   const seen = new Set();
@@ -135,16 +135,11 @@ async function regenerateCombatants(combat) {
     if (!canRegenerate(actor)) continue;
     const damage = readDamage(actor.system);
     if (damage.bashing + damage.lethal < 1) continue;
-    if (actor.getFlag(MODULE_ID, "noRegen") === combat.id) continue;
 
     const stamina = getAttribute(actor, "stamina");
     const { roll, result } = await rollPool({ dice: stamina.value, difficulty: 8, kind: "standard" });
     let text;
-    if (result.outcome === "botch") {
-      await actor.setFlag(MODULE_ID, "noRegen", combat.id);
-      text = t("WCA.Regen.Botch");
-    }
-    else if (result.total > 0) {
+    if (result.total > 0) {
       const healed = damage.lethal > 0 ? "lethal" : "bashing";
       await writeDamage(actor, { ...damage, [healed]: damage[healed] - 1 });
       text = t("WCA.Regen.Healed", { type: game.i18n.localize(CONFIG.worldofdarkness?.damageTypes?.[healed] ?? healed) });
@@ -173,6 +168,7 @@ export function registerWerewolfHooks() {
     if (game.settings.get(MODULE_ID, "werewolfRageGain")) rageEachRound(combat).catch(err => log.error("rage gain failed", err));
     if (game.settings.get(MODULE_ID, "werewolfRegen")) regenerateCombatants(combat).catch(err => log.error("regeneration failed", err));
   });
+  // Clears the old "botch stops regeneration" flag left by versions before 0.8.1.
   Hooks.on("deleteCombat", combat => {
     if (!game.users.activeGM?.isSelf) return;
     for (const c of combat.combatants) {
