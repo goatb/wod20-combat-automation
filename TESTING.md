@@ -181,3 +181,14 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 
 ## 0.8.2
 - [ ] Werewolf with permanent Rage 5: three extra attacks in a round spend Rage with no warning; the fourth warns (limit 3).
+
+## 0.9.0 (areas and Obtenebration)
+- [ ] Measurement controls: Smoke button, then drag a circle: grey template. Pistol shot from inside to a target outside: "+2 Smoke" on the difficulty. A punch from inside: nothing.
+- [ ] Select a Lasombra token, Shroud of Night button, drag a circle: black template, darkness light on it; move/resize the template: the light follows; delete: light gone.
+- [ ] Mortal inside the shroud attacks someone outside: "+2 Blind (Shroud of Night)". Someone outside shoots at a target inside: +2. The Lasombra caster attacking inside: no penalty.
+- [ ] Mortal inside dodges: dialog note and difficulty +2. Soak inside: "Shroud of Night −2" part on the Stamina.
+- [ ] Template config sheet: area effect box with the numbers; "Set caster to selected token"; "Remove area effect". A plain template: Smoke / Shroud / Area effect buttons.
+- [ ] Shadow Play toggled active on a vampire: a gun attack at them has "+1 Shadow Play". Strangling shadows status on a mortal: its soak has "Shadow Play −1".
+- [ ] Arms of the Abyss on a vampire's sheet: tentacle button on the HUD. Summon: 1 blood, roll card, tentacle tokens next to the vampire, Tentacle weapon on the sheet. Attack with it: pool shows Tentacle Dexterity. Shoot a tentacle: it soaks lethal with the vampire's Stamina (+ Fortitude), not aggravated; 4 levels fill its track. Dismiss: tokens gone.
+- [ ] Black Metamorphosis active: the vampire's punch → target's soak has "Black Metamorphosis −2".
+- [ ] Tenebrous Form active: a sword hit on the vampire → wounds 0 with the immune note. A fire card → damage applies.

@@ -126,6 +126,24 @@ Found by name on the character's discipline Power items.
 - **Discipline icons:** while Celerity, Potence or Fortitude (the discipline or any of its powers) is switched active on the sheet, the token shows that discipline's icon; a blood buff shows the blood-buff icon. World setting.
 - **Healing with blood:** vampires and ghouls get a **droplet** button on the token HUD: 1 blood heals 1 lethal level (shift-click: bashing first). The result is whispered to the GM and the owner.
 
+## Area effects: smoke and Shroud of Night
+The **Measurement** controls have two extra buttons, **Smoke** and **Shroud of Night**. Click one, then drag out a template (circle, cone or rectangle) as usual; move, resize or delete it like any template. For Shroud of Night, select the caster's token first. Any template can also be made an area effect, or edited, from its config sheet (double-click it), where the numbers are editable.
+
+A token is inside when its center is inside the template. On every attack and defense the module checks both tokens:
+- **Smoke:** +2 difficulty to firearms fired into or out of it.
+- **Shroud of Night** (V20 p. 189): anyone inside is blind, even with Heightened Senses, Eyes of the Beast or Tongue of the Asp: +2 difficulty to attacks (melee and firearms) and to dodge and block, into, out of or within the cloud (Blind Fighting, p. 274). Those inside also lose 2 dice from Stamina pools: soak and werewolf regeneration. The caster sees through it and isn't smothered; so does a vampire in Black Metamorphosis.
+- Blinding circles get a **darkness light** that follows the template, so the cloud really hides what's inside (world setting). Foundry can't let the caster see through that light.
+
+## Obtenebration
+Powers are found by name on the discipline power items (or by level under a discipline named Obtenebration). "Active" is the power's toggle on the sheet.
+- **Shadow Play:** active on the vampire: +1 difficulty to ranged attacks against them. To strangle a target instead, give the target the **Strangling shadows** status (token HUD): −1 die on its Stamina pools.
+- **Shroud of Night:** the area effect above.
+- **Arms of the Abyss:** a tentacle button on the vampire's token HUD. **Summon** spends 1 blood, rolls Manipulation + Occult (difficulty 7) and places one tentacle token per success next to the vampire. It also adds a **Tentacle** weapon to the vampire's sheet: attacks roll tentacle Dexterity (Obtenebration + Celerity) + Brawl and do tentacle Strength (Obtenebration + Potence) + 1 lethal. Tentacle tokens have 4 health levels and soak bashing and lethal with the vampire's Stamina + Fortitude, aggravated not at all; hit them with normal attacks. **Dismiss tentacles** removes them. Blood spent to raise one tentacle's Strength or Dexterity isn't tracked: use the attack dialog's modifier.
+- **Black Metamorphosis:** active: the vampire's brawl hits (tentacles, claws, fists) take 2 dice off the target's soak for that attack, and the vampire sees through Shroud of Night. For the extra tentacle attack, give the sheet a natural brawl weapon.
+- **Tenebrous Form:** active: physical attacks against the vampire do no damage; only fire and sunlight (the soak dialog's Fire or sunlight box, or a fire card) hurt. The vampire's own attacks get a warning. To envelop someone, place a Shroud of Night with the vampire as caster.
+
+The Stamina penalties don't add up: Shadow Play (1), Shroud of Night (2) and Black Metamorphosis (2) take the biggest. A non-vampire smothered to 0 Stamina gets an asphyxiation note on the soak.
+
 ## Silver
 Tick **Silver** on a melee or ranged weapon's sheet (silver blades, silver bullets). Against a Werewolf actor the damage becomes aggravated, and Stamina can't soak it in any form (W20 p. 256); armor still counts. Other targets aren't affected.
 
@@ -173,6 +191,7 @@ While a health track is full, the token gets the **Unconscious** icon; it's remo
 | Enforce blood per turn | world | on |
 | Blood buffs end with the combat | world | on |
 | Physical discipline token icons | world | on |
+| Shroud of Night blocks sight | world | on |
 | Werewolf bites and claws by form | world | on |
 | Werewolf bite/claw weapon names | world | bite, claw |
 | Dodge difficulty vs melee/brawl | world | 6 |

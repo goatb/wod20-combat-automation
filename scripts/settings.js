@@ -65,6 +65,7 @@ export function registerSettings() {
   toggle("bloodLimit", true);
   toggle("bloodBuffEndsWithCombat", true);
   toggle("disciplineIcons", true);
+  toggle("shroudDarkness", true);
 
   game.settings.register(MODULE_ID, "trackAmmo", {
     name: "WCA.Settings.TrackAmmo.Name",

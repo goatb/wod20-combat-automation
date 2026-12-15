@@ -9,6 +9,8 @@ import { registerHealthHooks } from "./health.js";
 import { registerWerewolfHooks } from "./werewolf.js";
 import { registerEffectHooks, registerCelerityInitiative, registerStatusEffects } from "./effects.js";
 import { registerBloodHooks } from "./blood.js";
+import { registerObtenebrationHooks } from "./obtenebration.js";
+import "./tentacles.js";
 import { log } from "./logger.js";
 
 /** Resolve the weapon argument of the API: an Item, an item id, or an item name. */
@@ -45,6 +47,7 @@ const api = {
 Hooks.once("init", async () => {
   registerSettings();
   registerStatusEffects();
+  registerObtenebrationHooks();
   await loadTemplates(Object.values(TEMPLATES));
   game.modules.get(MODULE_ID).api = api;
   log.info("initialised");

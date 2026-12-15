@@ -21,6 +21,8 @@ export function registerSocket() {
   socket.register("updateCard", (...args) => handlers.updateCard?.(...args));
   socket.register("autoSoak", (...args) => handlers.autoSoak?.(...args));
   socket.register("rageOnHurt", (...args) => handlers.rageOnHurt?.(...args));
+  socket.register("summonTentacles", (...args) => handlers.summonTentacles?.(...args));
+  socket.register("dismissTentacles", (...args) => handlers.dismissTentacles?.(...args));
 }
 
 /** Run a registered handler on the active GM's client. Resolves to its return value. */

@@ -182,6 +182,7 @@ export function registerStatusEffects() {
   };
   for (const d of PHYSICAL_DISCIPLINES) add(`wca-${d}`, `WCA.Status.${d}`, `modules/${MODULE_ID}/icons/${d}.svg`);
   add("wca-bloodbuff", "WCA.Status.bloodbuff", `modules/${MODULE_ID}/icons/blood-buff.svg`);
+  add("wca-shadowplay", "WCA.Status.shadowplay", `modules/${MODULE_ID}/icons/shadow-play.svg`);
 }
 
 /**

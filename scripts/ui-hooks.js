@@ -3,6 +3,7 @@ import { startAttack } from "./card.js";
 import { attackWeapons, naturalWeaponRule, ammoInfo, isBallistic } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 import { addEffectHudButtons } from "./effects.js";
+import { addTentacleHudButton } from "./tentacles.js";
 import { isGift, giftEffects, presetFor, GIFT_DEFAULTS } from "./gifts.js";
 
 const t = key => game.i18n.localize(key);
@@ -146,7 +147,10 @@ export function onRenderTokenHUD(hud, html) {
   });
   const column = html.find(".col.left")[0];
   column?.append(button);
-  if (column) addEffectHudButtons(actor, token, column);
+  if (column) {
+    addEffectHudButtons(actor, token, column);
+    addTentacleHudButton(actor, token, column);
+  }
 }
 
 /**

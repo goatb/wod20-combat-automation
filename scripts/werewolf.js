@@ -3,6 +3,7 @@ import { breedInfo, activeForm, getAttribute } from "./actor-data.js";
 import { readDamage, writeDamage } from "./health.js";
 import { rollPool } from "./dice.js";
 import { log } from "./logger.js";
+import { staminaPenalty } from "./obtenebration.js";
 
 const t = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
 const num = v => Number.isFinite(parseInt(v)) ? parseInt(v) : 0;
@@ -137,7 +138,10 @@ async function regenerateCombatants(combat) {
     if (damage.bashing + damage.lethal < 1) continue;
 
     const stamina = getAttribute(actor, "stamina");
-    const { roll, result } = await rollPool({ dice: stamina.value, difficulty: 8, kind: "standard" });
+    // Shroud of Night and other Obtenebration smothering take dice off Stamina pools.
+    const pen = staminaPenalty(actor, combatant.token);
+    const dice = Math.max(0, stamina.value - (pen?.value ?? 0));
+    const { roll, result } = await rollPool({ dice, difficulty: 8, kind: "standard" });
     let text;
     if (result.total > 0) {
       const healed = damage.lethal > 0 ? "lethal" : "bashing";
@@ -150,7 +154,7 @@ async function regenerateCombatants(combat) {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor, token: combatant.token }),
       content: `<div class="wca-card wca-regen"><div class="wca-section"><div class="wca-section-title"><span>${t("WCA.Regen.Title")}</span></div>`
-        + `<div class="wca-pool">${t("WCA.Regen.Pool", { n: stamina.value, faces: faces || "—", successes: result.total })}</div>`
+        + `<div class="wca-pool">${t("WCA.Regen.Pool", { n: dice, faces: faces || "—", successes: result.total })}${pen ? ` (${pen.label} −${pen.value})` : ""}</div>`
         + `<div class="wca-note">${text}</div></div></div>`,
       rolls: roll ? [roll] : [],
       whisper: [...new Set([

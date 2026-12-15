@@ -5,6 +5,7 @@
 
 import { MODULE_ID, NATURAL_AGG_FORMS } from "./config.js";
 import { giftIgnoresPain, giftFireLethal, giftSoakParts, giftDamageParts } from "./gifts.js";
+import { obtenebrationRating } from "./obtenebration.js";
 
 const num = v => {
   const n = parseInt(v);
@@ -130,6 +131,7 @@ export function describeWeapon(item) {
     difficulty: num(s.difficulty),
     difficultyVaries: num(s.difficulty) < 0,
     silver: !!item.getFlag?.(MODULE_ID, "silver"),
+    tentacle: !!item.getFlag?.(MODULE_ID, "tentacle"),
     piercing: num(s.piercing)
   };
 }
@@ -140,15 +142,23 @@ export function damageTypeLabel(type) {
 }
 
 /** Attack pool parts for a weapon: attribute + ability + accuracy + wound penalty. */
+/** Arms of the Abyss tentacle: Strength = Obtenebration + Potence, Dexterity = Obtenebration + Celerity (V20 p. 189). */
+function tentacleAttribute(actor, key) {
+  const extra = key === "strength" ? potence(actor) : key === "dexterity" ? celerity(actor) : null;
+  if (extra === null) return null;
+  return { key, label: game.i18n.localize(`WCA.Tentacle.${key}`), value: obtenebrationRating(actor) + extra };
+}
+
 export function attackPool(actor, weapon) {
-  const attr = getAttribute(actor, weapon.attack.attribute);
+  const attr = (weapon.tentacle && tentacleAttribute(actor, weapon.attack.attribute)) || getAttribute(actor, weapon.attack.attribute);
   const abil = getAbility(actor, weapon.attack.ability, weapon.attack.secondaryabilityid);
   const parts = [];
   if (attr.key) parts.push({ label: attr.label, value: attr.value });
   if (abil.key) parts.push({ label: abil.label, value: abil.value });
   if (weapon.attack.accuracy) parts.push({ label: game.i18n.localize("WCA.Card.Accuracy"), value: weapon.attack.accuracy });
   // V20: each dot of Celerity adds a die to every Dexterity roll.
-  const cel = weapon.attack.attribute === "dexterity" ? celerity(actor) : 0;
+  // (a tentacle's Dexterity already has Celerity in it)
+  const cel = weapon.attack.attribute === "dexterity" && !weapon.tentacle ? celerity(actor) : 0;
   if (cel) parts.push({ label: game.i18n.localize("WCA.Disc.Celerity"), value: cel });
 
   const wp = woundPenalty(actor);
@@ -167,12 +177,12 @@ export function attackPool(actor, weapon) {
 export function damagePool(actor, weapon, netSuccesses) {
   const parts = [];
   if (weapon.damage.attribute) {
-    const attr = getAttribute(actor, weapon.damage.attribute);
+    const attr = (weapon.tentacle && tentacleAttribute(actor, weapon.damage.attribute)) || getAttribute(actor, weapon.damage.attribute);
     parts.push({ label: attr.label, value: attr.value });
   }
   if (weapon.damage.bonus) parts.push({ label: game.i18n.localize("WCA.Card.WeaponDamage"), value: weapon.damage.bonus });
   // V20: Potence adds a die per dot to Strength rolls; in melee and brawl its successes count toward damage.
-  const pot = weapon.damage.attribute === "strength" && weapon.kind !== "ranged" ? potence(actor) : 0;
+  const pot = weapon.damage.attribute === "strength" && weapon.kind !== "ranged" && !weapon.tentacle ? potence(actor) : 0;
   if (pot) parts.push({ label: game.i18n.localize("WCA.Disc.Potence"), value: pot, potence: true });
   parts.push(...giftDamageParts(actor, weapon));
   const extra = Math.max(0, netSuccesses - 1);
@@ -294,7 +304,7 @@ export function equippedArmor(actor) {
  * @param {number} hit.weaponRating  weapon damage rating, for the armor-to-bashing house rule
  * @param {{HUMAN_TYPES:string[], SHIFTER_TYPES:string[]}} rules
  */
-export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponRating = 0, attackKind = "melee", silver = false }, { HUMAN_TYPES, SHIFTER_TYPES }) {
+export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponRating = 0, attackKind = "melee", silver = false, staminaPenalty = null }, { HUMAN_TYPES, SHIFTER_TYPES }) {
   const i18n = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
   const notes = [];
   const typeIn = type;
@@ -364,6 +374,12 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
     if (staminaSoaks) {
       const sta = getAttribute(actor, "stamina");
       parts.push({ label: sta.label, value: sta.value });
+      // Obtenebration smothering: dice off the Stamina part (never below 0 Stamina).
+      if (staminaPenalty?.value > 0 && sta.value > 0) {
+        const cut = Math.min(staminaPenalty.value, sta.value);
+        parts.push({ label: staminaPenalty.label, value: -cut });
+        if (cut >= sta.value && actor.type !== "Vampire") notes.push(i18n("WCA.Obt.Asphyxiate"));
+      }
     }
     else if (!breedBlocked) {
       notes.push(i18n("WCA.Soak.NoStamina", { type: game.i18n.localize(CONFIG.worldofdarkness?.damageTypes?.[type] ?? type) }));

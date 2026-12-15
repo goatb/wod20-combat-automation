@@ -15,6 +15,7 @@ import { readDamage, maxHealth, addWounds, writeDamage, deriveHealth, sameDamage
 import { roundCounts, saveRoundCounts } from "./rounds.js";
 import { spendRageForExtraAttack, rageOnHurt } from "./werewolf.js";
 import { spendBlood } from "./blood.js";
+import { attackAreaMods, defenseAreaMods, staminaPenalty, tenebrousImmune, powerActive, powerName } from "./obtenebration.js";
 import { log } from "./logger.js";
 
 const busy = new Set();
@@ -155,6 +156,7 @@ function difficultyText(diff) {
   if (diff.fire) extras.push(`+${diff.fire} ${t(`WCA.Fire.${diff.fireMode}`)}`);
   if (diff.range) extras.push(`${diff.range > 0 ? "+" : "−"}${Math.abs(diff.range)} ${t(`WCA.Range.${diff.rangeKey}`)}`);
   if (diff.cover) extras.push(`+${diff.cover} ${t(`WCA.Cover.${diff.coverKey}`)}`);
+  for (const m of diff.areaMods ?? []) extras.push(`${m.value > 0 ? "+" : "−"}${Math.abs(m.value)} ${m.label}`);
   const breakdown = extras.length ? ` (${diff.base} ${extras.join(" ")})` : "";
   return `${t("WCA.Card.Difficulty")} ${diff.final}${breakdown}`;
 }
@@ -396,6 +398,14 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   const pool = attackPool(actor, weapon);
   const baseDice = sumParts(pool.parts);
   const dialogNotes = [];
+  // Smoke, Shroud of Night, Shadow Play (against the first target).
+  const area = attackAreaMods(actor, tokenDocOf(token), targetList[0]?.actor ?? null, targetList[0] ?? null, weapon);
+  const areaDiff = area.mods.reduce((s, m) => s + m.value, 0);
+  for (const m of area.mods) dialogNotes.push(t("WCA.Dialog.AreaMod", { label: m.label, value: m.value }));
+  for (const n of area.notes) {
+    notes.push(n);
+    ui.notifications.warn(n);
+  }
   if (weapon.difficultyVaries) dialogNotes.push(t("WCA.Dialog.DifficultyVaries"));
   if (ammo.tracked) dialogNotes.push(t("WCA.Dialog.AmmoLoaded", { value: ammo.value, max: ammo.max }));
 
@@ -464,7 +474,8 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     rangeKey,
     cover: COVER_MODS[coverKey],
     coverKey,
-    final: clampDifficulty(opts.difficulty + opts.diffMod + (opts.offhand ? 1 : 0) + fire.diff + RANGE_MODS[rangeKey] + COVER_MODS[coverKey])
+    areaMods: area.mods,
+    final: clampDifficulty(opts.difficulty + opts.diffMod + (opts.offhand ? 1 : 0) + fire.diff + RANGE_MODS[rangeKey] + COVER_MODS[coverKey] + areaDiff)
   };
 
   let willpower = false;
@@ -496,7 +507,9 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   }
 
   if (weapon.damage.typeMissing) notes.push(t("WCA.Card.DamageTypeMissing"));
-  const attackBase = { parts, dice, difficulty, piercing: Math.max(0, weapon.piercing), ammo: ammoNote, fireMode };
+  // Black Metamorphosis: a body-to-body hit smothers the target's Stamina and soak (2 dice) for that attack.
+  const metamorphosis = weapon.kind === "brawl" && powerActive(actor, "metamorphosis") ? powerName(actor, "metamorphosis") : null;
+  const attackBase = { parts, dice, difficulty, piercing: Math.max(0, weapon.piercing), ammo: ammoNote, fireMode, metamorphosis };
 
   const makeState = (targetDoc, res, extraNotes = [], spray = null) => {
     const outcome = res.outcome === "botch" ? "botch" : (res.total > 0 ? "hit" : "miss");
@@ -631,6 +644,12 @@ async function defend(message, kind, { skipDialog = false } = {}) {
   const counts = roundCounts(actor);
   if (counts?.defenses) pool.parts.push({ label: t("WCA.Card.MultipleDefenses", { n: counts.defenses + 1 }), value: -counts.defenses });
 
+  // Blind fighting in Shroud of Night (and similar areas): +2.
+  const defTok = state.target?.tokenUuid ? fromUuidSync(state.target.tokenUuid) : null;
+  const atkTok = state.attacker?.tokenUuid ? fromUuidSync(state.attacker.tokenUuid) : null;
+  const areaMods = defenseAreaMods(actor, defTok, atkTok);
+  const areaDiff = areaMods.reduce((s, m) => s + m.value, 0);
+
   const opts = await promptRoll({
     title: t("WCA.Dialog.DefenseTitle", { defense: t(`WCA.Defense.${kind}`), name: actor.name }),
     parts: pool.parts,
@@ -638,7 +657,7 @@ async function defend(message, kind, { skipDialog = false } = {}) {
     difficulty: clampDifficulty(baseDifficulty + pool.diffBonus),
     allowWillpower: true,
     willpowerAvailable: willpowerAvailable(actor),
-    notes: [t("WCA.Dialog.MultipleActionsHint")],
+    notes: [t("WCA.Dialog.MultipleActionsHint"), ...areaMods.map(m => t("WCA.Dialog.AreaMod", { label: m.label, value: m.value }))],
     skip: skipDialog
   });
   if (!opts) return;
@@ -646,7 +665,7 @@ async function defend(message, kind, { skipDialog = false } = {}) {
   const parts = [...pool.parts];
   if (opts.diceMod) parts.push({ label: t("WCA.Card.Modifier"), value: opts.diceMod });
   const dice = Math.max(0, sumParts(parts));
-  const difficulty = { base: opts.difficulty, mod: opts.diffMod, offhand: false, final: clampDifficulty(opts.difficulty + opts.diffMod) };
+  const difficulty = { base: opts.difficulty, mod: opts.diffMod, offhand: false, areaMods, final: clampDifficulty(opts.difficulty + opts.diffMod + areaDiff) };
 
   let willpower = false;
   if (opts.willpower) {
@@ -793,7 +812,9 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   const piercing = state.attack?.piercing ?? 0;
   const attackKind = state.weapon.kind;
   const fireDefault = !!state.burn;
-  const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating, attackKind, silver, fireOrSun: fireDefault }, { HUMAN_TYPES, SHIFTER_TYPES });
+  const targetTok = state.target?.tokenUuid ? fromUuidSync(state.target.tokenUuid) : null;
+  const staminaPen = staminaPenalty(actor, targetTok, { touchedBy: state.attack?.metamorphosis ?? null });
+  const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating, attackKind, silver, fireOrSun: fireDefault, staminaPenalty: staminaPen }, { HUMAN_TYPES, SHIFTER_TYPES });
 
   const opts = await promptRoll({
     title: t("WCA.Dialog.SoakTitle", { name: actor.name, type: damageTypeLabel(preview.type) }),
@@ -814,7 +835,7 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   // Rebuild the pool if the damage type or fire/sunlight was changed in the dialog.
   setType(state, opts.fields.damageType);
   const plan = (!!opts.fields.fireOrSun !== fireDefault || currentType(state) !== preview.typeIn)
-    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, attackKind, silver, fireOrSun: !!opts.fields.fireOrSun }, { HUMAN_TYPES, SHIFTER_TYPES })
+    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, attackKind, silver, fireOrSun: !!opts.fields.fireOrSun, staminaPenalty: staminaPen }, { HUMAN_TYPES, SHIFTER_TYPES })
     : preview;
 
   const parts = [...plan.parts];
@@ -839,8 +860,16 @@ async function rollSoak(message, { skipDialog = false } = {}) {
 
   state.soak = { parts, dice, difficulty, result, type: plan.type, typeIn: plan.typeIn, converted: plan.converted, notes };
   state.wounds = computeWounds(state, actor, soaked, plan.type);
+  tenebrousCheck(state, actor, !!opts.fields.fireOrSun);
   state.step = state.wounds.levels > 0 ? "apply" : "done";
   return updateCard(message, state, roll);
+}
+
+/** Tenebrous Form: immune to physical attacks; only fire and sunlight hurt (V20 p. 190). */
+function tenebrousCheck(state, actor, fireOrSun) {
+  if (!actor || !tenebrousImmune(actor, fireOrSun) || !state.wounds?.levels) return;
+  state.wounds.notes.push(t("WCA.Obt.TenebrousImmune", { power: powerName(actor, "tenebrous"), n: state.wounds.levels }));
+  state.wounds.levels = 0;
 }
 
 async function skipSoak(message) {
@@ -851,6 +880,7 @@ async function skipSoak(message) {
   const type = currentType(state);
   state.soak = { skipped: true, type, typeIn: type, notes: [] };
   state.wounds = computeWounds(state, actor, 0, type);
+  tenebrousCheck(state, actor, !!state.burn);
   state.step = state.wounds.levels > 0 ? "apply" : "done";
   return updateCard(message, state);
 }
