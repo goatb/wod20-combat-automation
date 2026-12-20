@@ -66,6 +66,16 @@ export function registerSettings() {
   toggle("bloodBuffEndsWithCombat", true);
   toggle("disciplineIcons", true);
   toggle("shroudDarkness", true);
+  toggle("spiritEssence", true);
+  game.settings.register(MODULE_ID, "unlockSheets", {
+    name: "WCA.Settings.unlockSheets.Name",
+    hint: "WCA.Settings.unlockSheets.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => Object.values(ui.windows).forEach(w => w.actor && w.render(false))
+  });
 
   game.settings.register(MODULE_ID, "trackAmmo", {
     name: "WCA.Settings.TrackAmmo.Name",

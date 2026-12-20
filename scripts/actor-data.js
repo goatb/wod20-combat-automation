@@ -70,6 +70,21 @@ export function getAbility(actor, key, secondaryId = "") {
   return { key, label, value, found: true };
 }
 
+/** Spirit sheets (Creature, variant "spirit") have Willpower, Rage, Gnosis and Essence, no attributes or abilities. */
+export function isSpirit(actor) {
+  return actor?.system?.settings?.variant === "spirit";
+}
+
+/**
+ * The trait a spirit rolls in place of an attribute, as the system maps them for charms and gifts:
+ * Strength → Rage, Dexterity and Stamina → Willpower, the rest → Gnosis. Advantages stay as they are.
+ */
+function spiritTrait(actor, key) {
+  const adv = actor.system.advantages ?? {};
+  if (!adv[key]) key = { strength: "rage", dexterity: "willpower", stamina: "willpower" }[key] ?? "gnosis";
+  return { key, label: game.i18n.localize(adv[key]?.label ?? key), value: num(adv[key]?.permanent), found: true };
+}
+
 /** Same rule as the system's CombatHelper.ignoresPain, plus active Gifts such as Resist Pain. */
 export function ignoresPain(actor) {
   return !!(actor.system.conditions?.isignoringpain || actor.system.conditions?.isfrenzy || giftIgnoresPain(actor));
@@ -77,7 +92,7 @@ export function ignoresPain(actor) {
 
 /** Wound penalty as a (zero or negative) dice modifier. */
 export function woundPenalty(actor) {
-  if (ignoresPain(actor)) return 0;
+  if (isSpirit(actor) || ignoresPain(actor)) return 0;
   return Math.min(0, num(actor.system.health?.damage?.woundpenalty));
 }
 
@@ -105,7 +120,8 @@ export function describeWeapon(item) {
   const isRanged = item.type === "Ranged Weapon";
   const isNatural = !!s.isnatural;
   const kind = isRanged ? "ranged" : ((isNatural || s.attack?.ability === "brawl") ? "brawl" : "melee");
-  const damageType = ["bashing", "lethal", "aggravated"].includes(s.damage?.type) ? s.damage.type : "bashing";
+  const systemType = ["bashing", "lethal", "aggravated"].includes(s.damage?.type) ? s.damage.type : "bashing";
+  const damageType = systemType === "lethal" && firesBullets(item) ? "ballistic" : systemType;
   return {
     id: item.id,
     uuid: item.uuid,
@@ -125,7 +141,7 @@ export function describeWeapon(item) {
       attribute: s.damage?.attribute ?? "",
       bonus: num(s.damage?.bonus),
       type: damageType,
-      typeMissing: damageType !== s.damage?.type,
+      typeMissing: systemType !== s.damage?.type,
       isrollable: s.damage?.isrollable !== false
     },
     difficulty: num(s.difficulty),
@@ -136,12 +152,18 @@ export function describeWeapon(item) {
   };
 }
 
+/** Lethal ranged weapons fired with Firearms are ballistic, unless the weapon sheet's Ballistic box says otherwise. */
+export function firesBullets(item) {
+  if (item?.type !== "Ranged Weapon") return false;
+  return item.getFlag?.(MODULE_ID, "ballistic") ?? item.system?.attack?.ability === "firearms";
+}
+
 export function damageTypeLabel(type) {
+  if (type === "ballistic") return game.i18n.localize("WCA.Type.ballistic");
   const key = CONFIG.worldofdarkness?.damageTypes?.[type];
   return key ? game.i18n.localize(key) : type;
 }
 
-/** Attack pool parts for a weapon: attribute + ability + accuracy + wound penalty. */
 /** Arms of the Abyss tentacle: Strength = Obtenebration + Potence, Dexterity = Obtenebration + Celerity (V20 p. 189). */
 function tentacleAttribute(actor, key) {
   const extra = key === "strength" ? potence(actor) : key === "dexterity" ? celerity(actor) : null;
@@ -149,7 +171,15 @@ function tentacleAttribute(actor, key) {
   return { key, label: game.i18n.localize(`WCA.Tentacle.${key}`), value: obtenebrationRating(actor) + extra };
 }
 
+/** Attack pool parts for a weapon: attribute + ability + accuracy + wound penalty. Spirits roll Willpower, with no ability. */
 export function attackPool(actor, weapon) {
+  if (isSpirit(actor)) {
+    const key = actor.system.advantages?.[weapon.attack.attribute] ? weapon.attack.attribute : "willpower";
+    const trait = spiritTrait(actor, key);
+    const parts = [{ label: trait.label, value: trait.value }];
+    if (weapon.attack.accuracy) parts.push({ label: game.i18n.localize("WCA.Card.Accuracy"), value: weapon.attack.accuracy });
+    return { parts, baseDifficulty: weapon.difficultyVaries ? 6 : weapon.difficulty, diffBonus: 0, autoSuccesses: 0 };
+  }
   const attr = (weapon.tentacle && tentacleAttribute(actor, weapon.attack.attribute)) || getAttribute(actor, weapon.attack.attribute);
   const abil = getAbility(actor, weapon.attack.ability, weapon.attack.secondaryabilityid);
   const parts = [];
@@ -173,11 +203,18 @@ export function attackPool(actor, weapon) {
   return { parts, baseDifficulty: baseDifficulty + diffBonus, diffBonus, autoSuccesses };
 }
 
+/** The trait behind a weapon's damage (Rage for a spirit's Strength). */
+export function damageAttribute(actor, weapon) {
+  const key = weapon.damage.attribute;
+  if (isSpirit(actor)) return spiritTrait(actor, key);
+  return (weapon.tentacle && tentacleAttribute(actor, key)) || getAttribute(actor, key);
+}
+
 /** Damage pool parts: damage attribute + weapon bonus + extra attack successes (+ wound penalty if the system says so). */
 export function damagePool(actor, weapon, netSuccesses) {
   const parts = [];
   if (weapon.damage.attribute) {
-    const attr = (weapon.tentacle && tentacleAttribute(actor, weapon.damage.attribute)) || getAttribute(actor, weapon.damage.attribute);
+    const attr = damageAttribute(actor, weapon);
     parts.push({ label: attr.label, value: attr.value });
   }
   if (weapon.damage.bonus) parts.push({ label: game.i18n.localize("WCA.Card.WeaponDamage"), value: weapon.damage.bonus });
@@ -218,6 +255,10 @@ function woundPart(actor) {
  * @param {"dodge"|"blockBrawl"|"blockMelee"} kind
  */
 export function defensePool(actor, kind) {
+  if (isSpirit(actor)) {
+    const trait = spiritTrait(actor, "willpower");
+    return { parts: [{ label: trait.label, value: trait.value }], diffBonus: 0, autoSuccesses: 0 };
+  }
   const dex = getAttribute(actor, "dexterity");
   let abilityKey = "brawl";
   if (kind === "blockMelee") abilityKey = "melee";
@@ -266,14 +307,10 @@ export function breedInfo(actor) {
   return { breed, form, isMetis: breed === "metis" };
 }
 
-/**
- * Ballistic armor (vests) protects against ranged attacks and bashing hits only, not blades or claws.
- * Set by the checkbox the module adds to the armor sheet; until it's set, armor named "ballistic" or "kevlar" counts.
- */
-export function isBallistic(item) {
-  const flag = item.getFlag?.(MODULE_ID, "ballistic");
-  if (flag !== undefined && flag !== null) return !!flag;
-  return /ballistic|kevlar/i.test(item.name);
+/** Armor's rating against bullets (field the module adds to the armor sheet), or null when it's left empty. */
+export function ballisticRating(item) {
+  const v = parseInt(item?.getFlag?.(MODULE_ID, "ballisticSoak"));
+  return Number.isFinite(v) ? v : null;
 }
 
 /** Equipped armor that counts in the actor's current form (same filter as the system's totals.js). */
@@ -285,9 +322,9 @@ export function equippedArmor(actor) {
     return !!i.system.forms?.[`has${form}`];
   }).map(i => ({
     name: i.name,
-    ballistic: isBallistic(i),
     bashing: num(i.system.soak?.bashing),
     lethal: num(i.system.soak?.lethal),
+    ballistic: ballisticRating(i) ?? num(i.system.soak?.lethal),
     aggravated: num(i.system.soak?.aggravated)
   }));
 }
@@ -304,10 +341,14 @@ export function equippedArmor(actor) {
  * @param {number} hit.weaponRating  weapon damage rating, for the armor-to-bashing house rule
  * @param {{HUMAN_TYPES:string[], SHIFTER_TYPES:string[]}} rules
  */
-export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponRating = 0, attackKind = "melee", silver = false, staminaPenalty = null }, { HUMAN_TYPES, SHIFTER_TYPES }) {
+export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponRating = 0, silver = false, staminaPenalty = null }, { HUMAN_TYPES, SHIFTER_TYPES }) {
   const i18n = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
   const notes = [];
   const typeIn = type;
+
+  // Bullets: lethal damage that armor stops with its ballistic rating.
+  const ballistic = type === "ballistic";
+  if (ballistic) type = "lethal";
 
   // Aggravated damage against humans is recorded as lethal (V20 p. 285).
   if (type === "aggravated" && HUMAN_TYPES.includes(actor.type)) {
@@ -322,23 +363,15 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
     notes.push(i18n("WCA.Gift.FireLethal", { name: fireGift.name }));
   }
 
-  let armor = fireOrSun ? [] : equippedArmor(actor);
+  const armor = fireOrSun ? [] : equippedArmor(actor);
   if (fireOrSun) notes.push(i18n("WCA.Soak.FireOrSun"));
-  // Ballistic armor doesn't stop blades or claws (lethal or aggravated close-combat hits).
-  if (attackKind !== "ranged" && typeIn !== "bashing") {
-    const skipped = armor.filter(a => a.ballistic);
-    if (skipped.length) {
-      armor = armor.filter(a => !a.ballistic);
-      notes.push(i18n("WCA.Soak.Ballistic", { names: skipped.map(a => a.name).join(", ") }));
-    }
-  }
   const armorRating = t => armor.reduce((s, a) => s + a[t], 0);
   const armorAfterAP = t => Math.max(0, armorRating(t) - Math.max(0, piercing));
 
   // House rule: armor whose rating (after piercing) + 1 reaches the weapon's damage turns the hit into bashing. Never aggravated.
   let converted = false;
-  if (typeIn === "lethal" && type === "lethal") {
-    const rating = armorAfterAP("lethal");
+  if ((typeIn === "lethal" || ballistic) && type === "lethal") {
+    const rating = armorAfterAP(typeIn);
     if (rating > 0 && rating + 1 >= weaponRating) {
       type = "bashing";
       converted = true;
@@ -347,9 +380,9 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
   }
 
   const parts = [];
-  const isSpirit = actor.system.settings?.variant === "spirit";
+  const spirit = isSpirit(actor);
 
-  if (isSpirit) {
+  if (spirit) {
     // Spirits soak everything with permanent Willpower (as the system does).
     const wp = num(actor.system.advantages?.willpower?.permanent);
     parts.push({ label: i18n("WCA.Soak.Willpower"), value: wp });
@@ -389,14 +422,15 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
     if (fort) parts.push({ label: i18n("WCA.Soak.Fortitude"), value: fort });
   }
 
-  if (!isSpirit) parts.push(...giftSoakParts(actor));
+  if (!spirit) parts.push(...giftSoakParts(actor));
   const buff = sumBonuses(actor, "soak_buff");
   if (buff) parts.push({ label: i18n("WCA.Soak.Bonus"), value: buff });
 
-  const rawArmor = armorRating(type);
-  const effArmor = armorAfterAP(type);
+  const armorType = ballistic ? "ballistic" : type;
+  const rawArmor = armorRating(armorType);
+  const effArmor = armorAfterAP(armorType);
   if (rawArmor > 0) {
-    const label = armor.filter(a => a[type] > 0).map(a => a.name).join(", ") || i18n("WCA.Soak.Armor");
+    const label = armor.filter(a => a[armorType] > 0).map(a => a.name).join(", ") || i18n("WCA.Soak.Armor");
     parts.push({ label, value: effArmor });
     if (piercing > 0) notes.push(i18n("WCA.Soak.Piercing", { n: Math.min(piercing, rawArmor) }));
   }
@@ -404,7 +438,7 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
   const diffMod = sumBonuses(actor, "soak_diff");
   const dice = parts.reduce((s, p) => s + num(p.value), 0);
 
-  return { typeIn, type, converted, parts, dice, diffMod, notes, armor: armor.filter(a => a[type] > 0).map(a => ({ name: a.name, rating: a[type] })) };
+  return { typeIn, type, converted, parts, dice, diffMod, notes, armor: armor.filter(a => a[armorType] > 0).map(a => ({ name: a.name, rating: a[armorType] })) };
 }
 
 /**

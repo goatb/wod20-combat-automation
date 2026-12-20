@@ -133,7 +133,6 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Soak roll: 1s aren't struck through, a 10 counts once, and it never botches.
 - [ ] Vampire with Potence 2 hits with a sword: damage pool shows "Potence 2". Ticking the blood box removes those dice, adds 2 automatic successes and spends 1 blood.
 - [ ] Vampire with Celerity 3 dodges: pool shows "Celerity 3".
-- [ ] Armor sheet shows a **Ballistic** checkbox. A ballistic vest against a knife: ignored (note). Against a gun or a punch: counts.
 
 ## 0.5.2
 - [ ] Vampire with Celerity 2 fires a gun (Dexterity + Firearms): attack pool shows "Celerity 2". A Strength-based sword attack doesn't.
@@ -192,3 +191,12 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] Arms of the Abyss on a vampire's sheet: tentacle button on the HUD. Summon: 1 blood, roll card, tentacle tokens next to the vampire, Tentacle weapon on the sheet. Attack with it: pool shows Tentacle Dexterity. Shoot a tentacle: it soaks lethal with the vampire's Stamina (+ Fortitude), not aggravated; 4 levels fill its track. Dismiss: tokens gone.
 - [ ] Black Metamorphosis active: the vampire's punch → target's soak has "Black Metamorphosis −2".
 - [ ] Tenebrous Form active: a sword hit on the vampire → wounds 0 with the immune note. A fire card → damage applies.
+
+## 0.10.0
+- [ ] Modern-era gun and knife sheets: **Armor piercing** field. Set 2, close and reopen: still 2. A Dark Ages weapon shows only the system's own field.
+- [ ] Armor sheet: **Ballistic** field by the soak ratings. Vest 2/2/0, ballistic 4: a gun hit (card says Ballistic) soaks with 4 armor dice and wounds as lethal; a knife with 2. Field empty: the lethal rating.
+- [ ] Gun with the Ballistic box off: damage is plain lethal.
+- [ ] Open any character sheet you own: unlocked, no lock button. As a player with observer rights only: still locked. Setting off: lock works as before.
+- [ ] Spirit attacks: pool is Willpower, damage Rage. Dodge and soak: Willpower.
+- [ ] Damage applied to a spirit: Essence goes down, health boxes don't change. To 0: discorporates, skull. Undo: Essence and icon back.
+- [ ] Spirit with no weapons: HUD attack button rolls "Spirit attack".

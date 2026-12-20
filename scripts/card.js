@@ -5,13 +5,13 @@ import {
 import { rollPool, showDice, clampDifficulty } from "./dice.js";
 import { promptRoll, formatPool } from "./roll-dialog.js";
 import {
-  describeWeapon, attackPool, damagePool, sumParts, getAttribute,
+  describeWeapon, attackPool, damagePool, sumParts, damageAttribute,
   willpowerAvailable, spendWillpower, damageTypeLabel,
   defensePool, soakPlan, fortitude, equippedArmor, naturalWeaponRule, ammoInfo, fireModes
 } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
-import { readDamage, maxHealth, addWounds, writeDamage, deriveHealth, sameDamage, WOUND_TYPES, markDead, markStunned } from "./health.js";
+import { readDamage, maxHealth, addWounds, writeDamage, deriveHealth, sameDamage, WOUND_TYPES, markDead, markStunned, usesEssence, readEssence, writeEssence } from "./health.js";
 import { roundCounts, saveRoundCounts } from "./rounds.js";
 import { spendRageForExtraAttack, rageOnHurt } from "./werewolf.js";
 import { spendBlood } from "./blood.js";
@@ -240,7 +240,18 @@ function buildContext(state) {
     });
   }
 
-  if (state.applied) {
+  if (state.applied?.essence) {
+    const { from, to } = state.applied.essence;
+    sections.push({
+      id: "applied",
+      title: t("WCA.Card.Applied", { name: state.target?.name ?? "" }),
+      pool: t("WCA.Card.Essence", { from, to }),
+      dice: [],
+      result: { outcome: "botch", text: t("WCA.Card.EssenceLeft", { n: to }) },
+      notes: to > 0 ? [] : [t(from > 0 ? "WCA.Card.Discorporated" : "WCA.Card.NoEssence")]
+    });
+  }
+  else if (state.applied) {
     const ap = state.applied;
     const short = { bashing: "B", lethal: "L", aggravated: "A" };
     const notes = [];
@@ -353,7 +364,7 @@ function modLabel(label, value) {
 
 function weaponCode(actor, weapon) {
   const parts = [];
-  if (weapon.damage.attribute) parts.push(getAttribute(actor, weapon.damage.attribute).label);
+  if (weapon.damage.attribute) parts.push(damageAttribute(actor, weapon).label);
   if (weapon.damage.bonus || !parts.length) parts.push(String(weapon.damage.bonus));
   return parts.join(" + ");
 }
@@ -791,6 +802,7 @@ async function gmAutoSoak(messageId) {
 
 function computeWounds(state, actor, soakTotal, type) {
   const notes = [];
+  if (type === "ballistic") type = "lethal"; // bullets wound as lethal
   let levels = Math.max(0, state.damage.successes - soakTotal);
   if (type === "bashing" && actor && HALVES_BASHING.includes(actor.type) && levels > 0) {
     const halved = Math.floor(levels / 2);
@@ -810,11 +822,10 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   const silver = applySilver(state, actor);
   const weaponRating = state.weapon.damage.bonus;
   const piercing = state.attack?.piercing ?? 0;
-  const attackKind = state.weapon.kind;
   const fireDefault = !!state.burn;
   const targetTok = state.target?.tokenUuid ? fromUuidSync(state.target.tokenUuid) : null;
   const staminaPen = staminaPenalty(actor, targetTok, { touchedBy: state.attack?.metamorphosis ?? null });
-  const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating, attackKind, silver, fireOrSun: fireDefault, staminaPenalty: staminaPen }, { HUMAN_TYPES, SHIFTER_TYPES });
+  const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating, silver, fireOrSun: fireDefault, staminaPenalty: staminaPen }, { HUMAN_TYPES, SHIFTER_TYPES });
 
   const opts = await promptRoll({
     title: t("WCA.Dialog.SoakTitle", { name: actor.name, type: damageTypeLabel(preview.type) }),
@@ -835,7 +846,7 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   // Rebuild the pool if the damage type or fire/sunlight was changed in the dialog.
   setType(state, opts.fields.damageType);
   const plan = (!!opts.fields.fireOrSun !== fireDefault || currentType(state) !== preview.typeIn)
-    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, attackKind, silver, fireOrSun: !!opts.fields.fireOrSun, staminaPenalty: staminaPen }, { HUMAN_TYPES, SHIFTER_TYPES })
+    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, silver, fireOrSun: !!opts.fields.fireOrSun, staminaPenalty: staminaPen }, { HUMAN_TYPES, SHIFTER_TYPES })
     : preview;
 
   const parts = [...plan.parts];
@@ -858,7 +869,7 @@ async function rollSoak(message, { skipDialog = false } = {}) {
     if (state.damage.result.total >= 2 * a.rating) notes.push(t("WCA.Card.ArmorDestroyed", { name: a.name }));
   }
 
-  state.soak = { parts, dice, difficulty, result, type: plan.type, typeIn: plan.typeIn, converted: plan.converted, notes };
+  state.soak = { parts, dice, difficulty, result, type: plan.type, typeIn: plan.typeIn, converted: plan.converted, fireOrSun: !!opts.fields.fireOrSun, notes };
   state.wounds = computeWounds(state, actor, soaked, plan.type);
   tenebrousCheck(state, actor, !!opts.fields.fireOrSun);
   state.step = state.wounds.levels > 0 ? "apply" : "done";
@@ -895,6 +906,17 @@ async function applyDamage(message) {
 
   const actor = resolveDefender(state);
   if (!actor) return;
+
+  if (usesEssence(actor)) {
+    const from = readEssence(actor);
+    const to = Math.max(0, from - state.wounds.levels);
+    await writeEssence(actor, to);
+    const gone = from > 0 && to === 0;
+    state.applied = { actorUuid: actor.uuid, essence: { from, to }, markedDead: gone ? await markDead(actor, true) : false };
+    state.undone = null;
+    state.step = "applied";
+    return updateCard(message, state);
+  }
 
   const before = readDamage(actor.system);
   const max = maxHealth(actor.system);
@@ -944,6 +966,18 @@ async function undoDamage(message) {
   if (state?.step !== "applied" || !state.applied || !game.user.isGM) return;
   const actor = refActor(state.target);
   if (!actor) return ui.notifications.warn(t("WCA.Notify.TargetMissing"));
+
+  if (state.applied.essence) {
+    const { from, to } = state.applied.essence;
+    const now = readEssence(actor);
+    await writeEssence(actor, now + from - to);
+    state.undone = now === to ? "exact" : "delta";
+    if (now !== to) ui.notifications.warn(t("WCA.Notify.UndoChanged", { name: actor.name }));
+    if (state.applied.markedDead) await markDead(actor, false);
+    state.applied = null;
+    state.step = "apply";
+    return updateCard(message, state);
+  }
 
   const { before, after } = state.applied;
   const current = readDamage(actor.system);
@@ -1031,6 +1065,7 @@ export async function rerollStep(message, key) {
     const actor = refActor(state.target);
     const soaked = result.outcome === "botch" ? 0 : result.total;
     state.wounds = computeWounds(state, actor, soaked, state.soak.type);
+    tenebrousCheck(state, actor, !!state.soak.fireOrSun);
     state.step = state.wounds.levels > 0 ? "apply" : "done";
   }
 

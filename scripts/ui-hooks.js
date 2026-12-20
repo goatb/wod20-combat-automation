@@ -1,6 +1,6 @@
 import { WEAPON_TYPES, MODULE_ID } from "./config.js";
 import { startAttack } from "./card.js";
-import { attackWeapons, naturalWeaponRule, ammoInfo, isBallistic } from "./actor-data.js";
+import { attackWeapons, naturalWeaponRule, ammoInfo, firesBullets, ballisticRating, isSpirit } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 import { addEffectHudButtons } from "./effects.js";
 import { addTentacleHudButton } from "./tentacles.js";
@@ -18,6 +18,8 @@ export function onRenderActorSheet(sheet, html) {
   // Shift-click any weapon name on the sheet: automated attack card with no dialog, instead of the system's roll.
   // One capture-phase listener on the sheet runs before every handler the system binds on the rows.
   const root = html[0] ?? html;
+  // The lock button does nothing while sheets are kept unlocked.
+  if (unlocks(sheet)) root?.querySelectorAll?.(".lock-btn").forEach(b => { b.style.display = "none"; });
   if (root && !root.dataset.wcaShift) {
     root.dataset.wcaShift = "1";
     root.addEventListener("click", event => {
@@ -100,6 +102,7 @@ export async function pickWeapon(actor, { useLast = false } = {}) {
   // Only equipped weapons, unless none are equipped.
   const equipped = all.filter(w => w.system.isequipped);
   const weapons = equipped.length ? equipped : all;
+  if (!weapons.length && isSpirit(actor)) return spiritAttack(actor);
   if (!weapons.length) {
     ui.notifications.warn(t("WCA.Notify.NoWeapons"));
     return null;
@@ -125,6 +128,20 @@ export async function pickWeapon(actor, { useLast = false } = {}) {
       close: () => finish(null)
     }, { classes: ["dialog", "wca-dialog", "wca-weapon-picker"] }).render(true);
   });
+}
+
+/** Plain attack for a spirit with no weapon items: Willpower to hit, Rage for lethal damage. Not saved on the actor. */
+function spiritAttack(actor) {
+  return new CONFIG.Item.documentClass({
+    name: t("WCA.UI.SpiritAttack"),
+    type: "Melee Weapon",
+    system: {
+      isnatural: true,
+      attack: { attribute: "willpower", ability: "", accuracy: 0, isrollable: true },
+      damage: { attribute: "rage", bonus: 0, type: "lethal", isrollable: true },
+      difficulty: 6
+    }
+  }, { parent: actor });
 }
 
 /** Attack button on the token HUD. */
@@ -154,30 +171,89 @@ export function onRenderTokenHUD(hud, html) {
 }
 
 /**
- * Module checkboxes on the system's item sheets, stored as module flags on the item:
- * "Ballistic" on armor, "Silver" on melee and ranged weapons.
+ * Module fields on the system's item sheets: the ballistic rating on armor (flag "ballisticSoak"),
+ * and armor piercing, Ballistic and Silver on weapons. The system only shows its own armor piercing field
+ * (system.piercing) on Dark Ages weapons, so the module adds it to the others.
  */
 export function onRenderItemSheet(sheet, html) {
   if (!isEnabled()) return;
   const item = sheet.item;
   if (isGift(item)) return renderGiftFields(item, html);
-  let box = null;
-  if (item?.type === "Armor") box = { flag: "ballistic", checked: isBallistic(item), label: "WCA.UI.Ballistic", hint: "WCA.UI.BallisticHint" };
-  else if (WEAPON_TYPES.includes(item?.type)) box = { flag: "silver", checked: !!item.getFlag(MODULE_ID, "silver"), label: "WCA.UI.Silver", hint: "WCA.UI.SilverHint" };
-  if (!box) return;
+  const isWeapon = WEAPON_TYPES.includes(item?.type);
+  if (!isWeapon && item?.type !== "Armor") return;
   const root = html[0] ?? html;
-  if (root.querySelector(`.wca-${box.flag}`)) return;
-  const anchor = root.querySelector(".item-body .infobox") ?? root.querySelector(".item-body") ?? root;
+  if (root.querySelector(".wca-item-fields")) return;
 
-  const div = document.createElement("div");
-  div.className = `infobox clearareaBox wca-${box.flag}`;
-  div.innerHTML = `<label title="${t(box.hint)}"><input type="checkbox" ${box.checked ? "checked" : ""} ${item.isOwner ? "" : "disabled"}/> ${t(box.label)}</label>`;
-  const input = div.querySelector("input");
-  input.addEventListener("change", event => {
-    event.stopPropagation();
-    item.setFlag(MODULE_ID, box.flag, input.checked);
-  });
-  anchor.after(div);
+  const fields = document.createElement("div");
+  fields.className = "infobox clearareaBox wca-item-fields";
+  const dis = sheet.isEditable ? "" : "disabled";
+
+  const number = (label, hint, value, placeholder, save) => {
+    const el = document.createElement("label");
+    el.title = t(hint);
+    el.innerHTML = `${t(label)} <input type="number" min="0" value="${value ?? ""}" placeholder="${placeholder}" style="width:4em" ${dis}/>`;
+    el.querySelector("input").addEventListener("change", event => {
+      event.stopPropagation();
+      const n = parseInt(event.currentTarget.value);
+      save(Number.isFinite(n) ? Math.max(0, n) : null);
+    });
+    fields.append(el);
+  };
+  const checkbox = (flag, label, hint, checked) => {
+    const el = document.createElement("label");
+    el.title = t(hint);
+    el.innerHTML = `<input type="checkbox" ${checked ? "checked" : ""} ${dis}/> ${t(label)}`;
+    el.querySelector("input").addEventListener("change", event => {
+      event.stopPropagation();
+      item.setFlag(MODULE_ID, flag, event.currentTarget.checked);
+    });
+    fields.append(el);
+  };
+
+  if (isWeapon) {
+    if (!root.querySelector('[name="system.piercing"]')) {
+      number("WCA.UI.Piercing", "WCA.UI.PiercingHint", parseInt(item.system.piercing) || 0, 0, n => item.update({ "system.piercing": n ?? 0 }));
+    }
+    if (item.type === "Ranged Weapon") checkbox("ballistic", "WCA.UI.BallisticWeapon", "WCA.UI.BallisticWeaponHint", firesBullets(item));
+    checkbox("silver", "WCA.UI.Silver", "WCA.UI.SilverHint", !!item.getFlag(MODULE_ID, "silver"));
+  }
+  else {
+    number("WCA.UI.BallisticSoak", "WCA.UI.BallisticSoakHint", ballisticRating(item), parseInt(item.system.soak?.lethal) || 0,
+      n => n === null ? item.unsetFlag(MODULE_ID, "ballisticSoak") : item.setFlag(MODULE_ID, "ballisticSoak", n));
+  }
+
+  // Armor: right under the system's bashing / lethal / aggravated ratings. Weapons: after the first field.
+  const anchor = root.querySelector('[name="system.soak.aggravated"]')?.closest(".infobox")
+    ?? root.querySelector(".item-body .infobox") ?? root.querySelector(".item-body") ?? root;
+  anchor.after(fields);
+}
+
+/**
+ * Keep the system's character sheets unlocked for anyone who can edit them (world setting).
+ * The system sets `this.locked = true` whenever a sheet is created and reads it everywhere, so the property is
+ * replaced on the sheets' shared base class. Viewers without edit rights keep the normal locked sheet.
+ */
+export function registerUnlockedSheets() {
+  const bases = new Set();
+  for (const byId of Object.values(CONFIG.Actor.sheetClasses)) {
+    for (const [id, { cls }] of Object.entries(byId)) {
+      if (!id.startsWith("WoD.") || !(cls.prototype instanceof ActorSheet)) continue;
+      let base = cls;
+      while (Object.getPrototypeOf(base) !== ActorSheet && Object.getPrototypeOf(base)?.prototype) base = Object.getPrototypeOf(base);
+      bases.add(base);
+    }
+  }
+  for (const base of bases) {
+    Object.defineProperty(base.prototype, "locked", {
+      configurable: true,
+      get() { return unlocks(this) ? false : (this._wcaLocked ?? true); },
+      set(value) { this._wcaLocked = value; }
+    });
+  }
+}
+
+function unlocks(sheet) {
+  return sheet.isEditable && game.settings.get(MODULE_ID, "unlockSheets");
 }
 
 /** Effect fields on a Gift's item sheet (saved in the flag "gift"; see gifts.js). */

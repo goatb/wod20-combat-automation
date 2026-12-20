@@ -44,7 +44,8 @@ export const HOUSE_RULES = {
 
 export const WEAPON_TYPES = ["Melee Weapon", "Ranged Weapon"];
 
-export const DAMAGE_TYPES = ["bashing", "lethal", "aggravated"];
+/** "ballistic" (bullets) is the module's own type: armor uses its ballistic rating, everything else treats it as lethal. */
+export const DAMAGE_TYPES = ["bashing", "lethal", "ballistic", "aggravated"];
 
 /** Actor types the module treats as human: aggravated damage is recorded as lethal (V20 p. 285). */
 export const HUMAN_TYPES = ["Mortal", "Mage", "Hunter"];

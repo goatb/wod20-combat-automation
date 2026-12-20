@@ -1,7 +1,7 @@
 import { MODULE_ID, TEMPLATES, HOUSE_RULES } from "./config.js";
 import { registerSettings, isEnabled } from "./settings.js";
 import { startAttack, onRenderChatMessage, getCardState, rerollableSteps, rerollStep } from "./card.js";
-import { onRenderActorSheet, onRenderTokenHUD, onRenderItemSheet, pickWeapon } from "./ui-hooks.js";
+import { registerUnlockedSheets, onRenderActorSheet, onRenderTokenHUD, onRenderItemSheet, pickWeapon } from "./ui-hooks.js";
 import { evaluateFaces } from "./dice.js";
 import { registerSocket } from "./socket.js";
 import { registerAltClickTargeting } from "./targeting.js";
@@ -59,6 +59,7 @@ Hooks.once("setup", () => {
   if (game.system.id !== "worldofdarkness" || !isEnabled()) return;
   registerAltClickTargeting();
   registerCelerityInitiative();
+  registerUnlockedSheets();
 });
 
 Hooks.once("ready", () => {

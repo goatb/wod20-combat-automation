@@ -103,6 +103,17 @@ export function damageUpdate(damage) {
 const sameDamage = (a, b) => WOUND_TYPES.every(k => a[k] === b[k]);
 export { sameDamage };
 
+/** Spirits have no health levels: damage comes off their Essence (world setting). */
+export function usesEssence(actor) {
+  return actor?.system?.settings?.variant === "spirit" && game.settings.get(MODULE_ID, "spiritEssence");
+}
+
+export const readEssence = actor => num(actor.system.advantages?.essence?.temporary);
+
+export function writeEssence(actor, value) {
+  return actor.update({ "system.advantages.essence.temporary": Math.max(0, value) });
+}
+
 /** Write new damage numbers and the derived values in one update. */
 export async function writeDamage(actor, damage) {
   const derived = deriveHealth(actor.system, damage);

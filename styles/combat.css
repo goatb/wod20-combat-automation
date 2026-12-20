@@ -56,3 +56,11 @@
 .wca-sheet-ammo { white-space: nowrap; margin-right: 2px; }
 .wca-sheet-ammo .wca-ammo-count { font-size: 0.85em; }
 .wca-sheet-ammo .wca-empty { color: #a01616; font-weight: bold; }
+
+/* Module fields on weapon and armor sheets */
+.wca-item-fields label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 12px;
+}

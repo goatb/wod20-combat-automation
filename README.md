@@ -24,7 +24,7 @@ The module doesn't change any system files. The system's own weapon dialogs keep
    - Click the small **crosshairs icon** at the right-hand end of a weapon row (next to the chat, edit and delete icons): opens the pre-roll dialog.
    - Right-click your token to open the **token HUD** and click the crosshairs icon in the left column. It asks which weapon if there's more than one, listing only weapons ticked as **equipped** (the checkbox just before the crosshairs on the sheet). If none are equipped, it lists them all.
    - From a macro: `game.modules.get("wod20-combat-automation").api.attack(actor, "Knife")`. With no actor, it uses your controlled token. With no weapon name, it asks.
-3. The pre-roll dialog shows the filled-in pool, e.g. "Dexterity 3 + Firearms 2 + Accuracy 1 = 6 dice". You can change the dice modifier, difficulty, difficulty modifier, offhand (+1 difficulty) and Willpower (+1 success). **Armor piercing** comes from the weapon's own sheet (the system's "Armor piercing" field); raise it there for AP ammo.
+3. The pre-roll dialog shows the filled-in pool, e.g. "Dexterity 3 + Firearms 2 + Accuracy 1 = 6 dice". You can change the dice modifier, difficulty, difficulty modifier, offhand (+1 difficulty) and Willpower (+1 success). **Armor piercing** comes from the weapon's own sheet; raise it there for AP ammo. (The system only shows that field on Dark Ages weapons, so the module adds it to the rest.)
    - Ranged weapons also get **Range** (point blank −2, short −1, normal, long +2 difficulty) and **Target's cover** (light +1, good +2, superior +3, V20 p. 278) dropdowns. Armor's Dexterity penalty is already part of Dexterity on the system's sheet.
 4. On a hit, the card offers the defender **Dodge**, **Block (Brawl)** and **Block (Melee)** (blocks only against close combat), and **No defense**. Defense successes subtract from the attack's.
    - Block (Brawl) against a melee weapon is allowed at difficulty 8 (table rule, world setting).
@@ -112,7 +112,7 @@ The module builds the soak pool itself from Stamina, Fortitude, soak Bonus items
 - **Aggravated damage against humans** (Mortal, Mage, Hunter actors) is recorded as lethal.
 - **Vampires** halve bashing damage (round down) after soak.
 - Armor whose rating is at most half the rolled damage is noted as **destroyed** on the card. Nothing is changed on the item.
-- **Ballistic armor** (vests): tick **Ballistic** on the armor's sheet. It then protects only against ranged attacks and bashing hits, not blades or claws. Until the box is set, armor named "ballistic" or "kevlar" counts as ballistic.
+- **Ballistic** is its own damage type and armor rating. Armor has a **Ballistic** field next to bashing, lethal and aggravated, so a vest can be 2 / 2 / 4 ballistic; left empty, the lethal rating is used. Lethal ranged weapons that roll Firearms do ballistic damage (the **Ballistic** box on the weapon's sheet overrides that). Armor stops it with the ballistic rating, armor piercing and the armor-to-bashing rule included; Stamina soaks it like lethal, and what gets through is lethal.
 - A botched defense counts as a failure; the GM decides anything worse.
 
 ## Disciplines
@@ -143,6 +143,17 @@ Powers are found by name on the discipline power items (or by level under a disc
 - **Tenebrous Form:** active: physical attacks against the vampire do no damage; only fire and sunlight (the soak dialog's Fire or sunlight box, or a fire card) hurt. The vampire's own attacks get a warning. To envelop someone, place a Shroud of Night with the vampire as caster.
 
 The Stamina penalties don't add up: Shadow Play (1), Shroud of Night (2) and Black Metamorphosis (2) take the biggest. A non-vampire smothered to 0 Stamina gets an asphyxiation note on the soak.
+
+## Spirits
+Spirit sheets (Creature, variant Spirit) have no attributes, abilities or health levels, so the module uses their own traits:
+- **Attack, dodge and block:** Willpower, with no ability. A weapon's accuracy and difficulty still count.
+- **Damage:** Rage where the weapon says Strength, plus the weapon's bonus and extra successes.
+- **Soak:** Willpower against everything, plus any equipped armor.
+- **Damage taken:** each level takes 1 Essence (world setting; off puts it on the health track). At 0 the spirit discorporates and gets the skull. No wound penalties. Undo gives the Essence back.
+- A spirit with no weapons gets a plain **Spirit attack** from the token HUD: Willpower to hit, Rage lethal damage. Change the damage type on the card if it should be something else.
+
+## Unlocked sheets
+Character sheets stay unlocked for anyone who can edit them, and the lock button is hidden (world setting, on by default). Item sheets keep their lock, which only covers the description and the bonus list.
 
 ## Silver
 Tick **Silver** on a melee or ranged weapon's sheet (silver blades, silver bullets). Against a Werewolf actor the damage becomes aggravated, and Stamina can't soak it in any form (W20 p. 256); armor still counts. Other targets aren't affected.
@@ -192,6 +203,8 @@ While a health track is full, the token gets the **Unconscious** icon; it's remo
 | Blood buffs end with the combat | world | on |
 | Physical discipline token icons | world | on |
 | Shroud of Night blocks sight | world | on |
+| Damage to spirits comes off Essence | world | on |
+| Keep character sheets unlocked | world | on |
 | Werewolf bites and claws by form | world | on |
 | Werewolf bite/claw weapon names | world | bite, claw |
 | Dodge difficulty vs melee/brawl | world | 6 |
