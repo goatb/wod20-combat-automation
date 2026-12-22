@@ -18,10 +18,12 @@ const BY_NAME = [
   [/^atomic blast/i, { effect: "blast", essence: 1, multiplier: 2 }],
   [/^blast\b/i, { effect: "blast", essence: 1 }],
   [/^armou?r$/i, { effect: "armor", essence: 2 }],
-  [/^city tree.s trunk/i, { effect: "armor", essence: 2, passiveSoak: 8 }]
+  [/^city tree.s trunk/i, { effect: "armor", essence: 2, passiveSoak: 8 }],
+  [/^freeze/i, { effect: "area", essence: 0, damage: "aggravated", lowerRage: true }],
+  [/^umbraquake/i, { effect: "area", essence: 0, damage: "bashing", halfRage: true, note: "WCA.Area.QuakeNote" }]
 ];
 
-/** What the module automates for a charm: { effect: "armor" | "blast", essence, multiplier, passiveSoak }, or null. */
+/** What the module automates for a charm: { effect: "armor" | "blast" | "area", essence, ... }, or null. */
 export function charmAutomation(item) {
   if (!isCharm(item)) return null;
   const flag = item.getFlag?.(MODULE_ID, "charm");
@@ -66,7 +68,7 @@ export async function toggleCharm(actor, item) {
 }
 
 /** Buttons on the charm rows of a spirit's sheet: power toggle for Armor charms, attack for Blast charms. */
-export function renderCharmButtons(sheet, root, startBlast) {
+export function renderCharmButtons(sheet, root, { startBlast, startArea }) {
   const actor = sheet.actor;
   for (const chat of root.querySelectorAll(".send-chat[data-itemid]")) {
     const item = actor.items.get(chat.dataset.itemid);
@@ -82,6 +84,15 @@ export function renderCharmButtons(sheet, root, startBlast) {
         event.preventDefault();
         event.stopPropagation();
         toggleCharm(actor, item);
+      });
+    }
+    else if (auto.effect === "area") {
+      a.innerHTML = `<i class="icon fa-solid fa-circle-radiation"></i>`;
+      a.title = t("WCA.Charm.AreaHint");
+      a.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        startArea({ actor, item, token: sheet.token?.object ?? null });
       });
     }
     else {
@@ -108,7 +119,7 @@ function charmItemData(c) {
   return {
     name: c.name,
     type: "Power",
-    img: c.automation?.effect === "blast" ? "icons/svg/explosion.svg" : (c.automation?.effect === "armor" ? "icons/svg/shield.svg" : "icons/svg/aura.svg"),
+    img: { blast: "icons/svg/explosion.svg", armor: "icons/svg/shield.svg", area: "icons/svg/frozen.svg" }[c.automation?.effect] ?? "icons/svg/aura.svg",
     system: {
       game: "werewolf",
       type: "wod.types.charm",

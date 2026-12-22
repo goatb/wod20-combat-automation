@@ -20,6 +20,7 @@ export function registerSocket() {
   socket = socketlib.registerModule(MODULE_ID);
   socket.register("updateCard", (...args) => handlers.updateCard?.(...args));
   socket.register("autoSoak", (...args) => handlers.autoSoak?.(...args));
+  socket.register("updateAreaCard", (...args) => handlers.updateAreaCard?.(...args));
   socket.register("rageOnHurt", (...args) => handlers.rageOnHurt?.(...args));
   socket.register("summonTentacles", (...args) => handlers.summonTentacles?.(...args));
   socket.register("dismissTentacles", (...args) => handlers.dismissTentacles?.(...args));

@@ -160,6 +160,8 @@ Automated on the spirit's sheet (charm rows get a button beside the chat icon):
 - **Blast**: spend 1 Essence, then a card that starts at the damage roll: Rage, aggravated, no attack roll and no dodge. **Atomic Blast** counts each success twice.
 - **Armor**: spend 2 Essence to turn it on: soak + Gnosis until you turn it off. **City Tree's Trunk** always adds 8 soak dice, and its button adds Gnosis the same way.
 
+- **Freeze** and **Umbraquake** (area): the button rolls the damage once (Freeze: the spirit's Rage drops by 1 for the scene, and the new Rage is rolled, aggravated; Umbraquake: half Rage, bashing) and posts an area card. Nothing goes on the map. Everyone caught in it selects their token and presses **I'm in the area**: that posts their own card, where they **Dodge** (each success takes one off the damage) or take it, then soak and apply as usual. Each token can enter once. Freeze's card has **Restore Rage** for the end of the scene.
+
 Charms made by hand with those names work too. The others are rolled with the system's own charm roll (click the name) and applied by hand.
 
 ## Unlocked sheets

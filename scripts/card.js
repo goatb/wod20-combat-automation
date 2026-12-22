@@ -278,7 +278,7 @@ function buildContext(state) {
 
   if (state.step === "defense") {
     button("defend-dodge", "defender", t("WCA.Defense.dodge"), "fa-person-running");
-    if (state.weapon.kind !== "ranged") {
+    if (!["ranged", "area"].includes(state.weapon.kind)) {
       button("defend-blockBrawl", "defender", t("WCA.Defense.blockBrawl"), "fa-hand-fist");
       button("defend-blockMelee", "defender", t("WCA.Defense.blockMelee"), "fa-shield-halved");
     }
@@ -647,6 +647,179 @@ async function postCard(state, roll, actor, token, targetDoc) {
   return ChatMessage.create(chatData, { rollMode });
 }
 
+/* -------------------------------------------- */
+/*  Area charms (Freeze, Umbraquake)            */
+/* -------------------------------------------- */
+
+const AREA_FLAG = "areaCharm";
+
+export function getAreaState(message) {
+  return message?.getFlag?.(MODULE_ID, AREA_FLAG) ?? null;
+}
+
+/**
+ * Freeze or Umbraquake: roll the damage once and post an area card. No template on the map: anyone caught in it
+ * presses "I'm in the area" on the card, which posts a card for their token where they dodge (each success takes
+ * one off the damage) or take it, then soak and apply as usual.
+ */
+export async function startAreaCharm({ actor, item, token = null } = {}) {
+  if (!isEnabled() || !actor || !item) return null;
+  if (!actor.isOwner) return ui.notifications.warn(t("WCA.Notify.NotOwner")), null;
+  const auto = charmAutomation(item);
+  if (auto?.effect !== "area") return null;
+  if (!(await spendCharmEssence(actor, item, auto.essence ?? 0))) return null;
+  token = token ?? actor.token ?? actor.getActiveTokens()[0] ?? null;
+
+  const rageKey = "system.advantages.rage.permanent";
+  let rage = parseInt(foundry.utils.getProperty(actor, rageKey)) || 0;
+  let rageLowered = null;
+  // Freeze: the spirit's Rage drops by 1 for the scene, and the new Rage is the damage pool.
+  if (auto.lowerRage) {
+    rageLowered = { from: rage, to: Math.max(0, rage - 1) };
+    rage = rageLowered.to;
+    await actor.update({ [rageKey]: rage });
+  }
+  const dice = auto.halfRage ? Math.floor(rage / 2) : rage;
+  const parts = [{ label: game.i18n.localize(actor.system.advantages?.rage?.label ?? "wod.advantages.rage") + (auto.halfRage ? " ÷ 2" : ""), value: dice }];
+  const difficulty = { base: 6, mod: 0, offhand: false, final: 6 };
+  const { roll, result } = await rollPool({ dice, difficulty: 6, kind: "damage" });
+  const area = {
+    attacker: combatantRef(actor, token),
+    charm: item.name,
+    img: item.img,
+    type: auto.damage ?? "aggravated",
+    note: auto.note ?? null,
+    damage: { parts, dice, difficulty, result, successes: result.total, notes: [] },
+    rageLowered,
+    restored: false,
+    entered: []
+  };
+  const chatData = {
+    content: renderAreaCard(area),
+    speaker: ChatMessage.getSpeaker({ actor, token: tokenDocOf(token) }),
+    rolls: roll ? [roll] : [],
+    flags: { [MODULE_ID]: { [AREA_FLAG]: area } }
+  };
+  if (roll && !game.dice3d) chatData.sound = CONFIG.sounds.dice;
+  // Always public: everyone in the area has to see the card to press its button.
+  return ChatMessage.create(chatData);
+}
+
+function renderAreaCard(area) {
+  const esc = foundry.utils.escapeHTML;
+  const faces = (area.damage.result.dice ?? []).map(d => `<span class="wca-die">${d.value ?? d}</span>`).join(" ");
+  const notes = [t("WCA.Area.Explain")];
+  if (area.note) notes.push(t(area.note));
+  if (area.rageLowered) notes.push(t(area.restored ? "WCA.Area.RageRestored" : "WCA.Area.RageLowered", area.rageLowered));
+  if (area.entered.length) notes.push(t("WCA.Area.Entered", { names: area.entered.map(e => esc(e.name)).join(", ") }));
+  return `<div class="wca-card wca-area">
+    <header class="wca-weapon"><img src="${esc(area.img ?? "")}" alt=""/><span class="wca-weapon-name">${esc(area.charm)}</span>
+      <span class="wca-weapon-code">${esc(damageTypeLabel(area.type))}</span></header>
+    <p>${t("WCA.Area.Damage", { n: area.damage.successes, dice: area.damage.dice })} ${faces}</p>
+    ${notes.map(n => `<p class="wca-note">${n}</p>`).join("")}
+    <div class="wca-buttons">
+      <button type="button" data-wca-area="enter"><i class="fa-solid fa-person-falling-burst"></i> ${t("WCA.Area.Enter")}</button>
+      ${area.rageLowered && !area.restored ? `<button type="button" data-wca-area="restore"><i class="fa-solid fa-rotate-left"></i> ${t("WCA.Area.Restore")}</button>` : ""}
+    </div></div>`;
+}
+
+async function writeAreaCard(message, area) {
+  if (message.canUserModify(game.user, "update")) {
+    await message.update({ content: renderAreaCard(area), [`flags.${MODULE_ID}.${AREA_FLAG}`]: area });
+    return true;
+  }
+  if (hasRelay()) return asGM("updateAreaCard", message.id, area);
+  return false;
+}
+
+async function gmUpdateAreaCard(messageId, area) {
+  const message = game.messages.get(messageId);
+  if (!message || !getAreaState(message)) return false;
+  await message.update({ content: renderAreaCard(area), [`flags.${MODULE_ID}.${AREA_FLAG}`]: area });
+  return true;
+}
+
+/** "I'm in the area": a card for each of this user's selected tokens (or their character's token). */
+async function enterArea(message) {
+  const area = getAreaState(message);
+  if (!area) return;
+  let tokens = (canvas.tokens?.controlled ?? []).filter(tk => tk.actor?.isOwner);
+  if (!tokens.length && game.user.character) tokens = game.user.character.getActiveTokens().slice(0, 1);
+  tokens = tokens.filter(tk => tk.document.uuid !== area.attacker.tokenUuid);
+  if (!tokens.length) return ui.notifications.warn(t("WCA.Area.NoToken"));
+
+  const fresh = tokens.filter(tk => !area.entered.some(e => e.tokenUuid === tk.document.uuid));
+  if (!fresh.length) return ui.notifications.warn(t("WCA.Area.Already"));
+  const attacker = refActor(area.attacker);
+  for (const tk of fresh) {
+    const state = {
+      version: CARD_VERSION,
+      step: "defense",
+      outcome: "hit",
+      attacker: area.attacker,
+      target: combatantRef(tk.actor, tk),
+      weapon: {
+        name: area.charm, img: area.img, kind: "area", code: t("WCA.Area.Code", { n: area.damage.successes }),
+        silver: false, piercing: 0, damage: { attribute: "", bonus: 0, type: area.type, isrollable: true }
+      },
+      damageType: null,
+      attack: null,
+      area: { messageId: message.id, successes: area.damage.successes, damage: { ...area.damage, auto: true } },
+      defense: null,
+      damage: { ...area.damage, auto: true },
+      soak: null,
+      wounds: null,
+      notes: [t("WCA.Area.CardNote")]
+    };
+    await postCard(state, null, attacker, null, tk.document);
+  }
+  area.entered = [...area.entered, ...fresh.map(tk => ({ tokenUuid: tk.document.uuid, name: tk.name }))];
+  await writeAreaCard(message, area);
+}
+
+/** Freeze: give the spirit its point of Rage back at the end of the scene. */
+async function restoreAreaRage(message) {
+  const area = getAreaState(message);
+  if (!area?.rageLowered || area.restored) return;
+  const actor = refActor(area.attacker);
+  if (!actor?.isOwner) return ui.notifications.warn(t("WCA.Notify.NotOwner"));
+  const now = parseInt(actor.system.advantages?.rage?.permanent) || 0;
+  await actor.update({ "system.advantages.rage.permanent": now + (area.rageLowered.from - area.rageLowered.to) });
+  area.restored = true;
+  await writeAreaCard(message, area);
+}
+
+/** Dodge (or no defense) on a target's area card: what's left goes to soak. */
+async function finishAreaDefense(message, state, dodged, roll) {
+  const left = Math.max(0, state.area.successes - dodged);
+  state.defense.net = left;
+  state.damage = { ...state.area.damage, successes: left, notes: dodged ? [t("WCA.Area.Dodged", { n: dodged, from: state.area.successes, to: left })] : [] };
+  state.outcome = left > 0 ? "hit" : "defended";
+  state.step = left > 0 ? "soak" : "done";
+  const ok = await updateCard(message, state, roll);
+  if (ok && left > 0) await maybeAutoSoak(message.id, state);
+  return ok;
+}
+
+function onRenderAreaCard(message, root) {
+  const area = getAreaState(message);
+  for (const el of root.querySelectorAll("[data-wca-area]")) {
+    if (el.dataset.wcaArea === "restore" && !(game.user.isGM || refActor(area.attacker)?.isOwner)) {
+      el.remove();
+      continue;
+    }
+    el.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const current = game.messages.get(message.id);
+      if (!current) return;
+      el.disabled = true;
+      const fn = el.dataset.wcaArea === "enter" ? enterArea : restoreAreaRage;
+      runLocked(current, () => fn(current)).finally(() => { el.disabled = false; });
+    });
+  }
+}
+
 /**
  * Fire card (V20 p. 297): the size of the fire deals automatic levels of aggravated damage,
  * soaked at the difficulty set by its heat, without armor. Starts at the soak step.
@@ -685,15 +858,17 @@ export async function postBurnCard(actor, token, burn) {
 async function defend(message, kind, { skipDialog = false } = {}) {
   const state = foundry.utils.deepClone(getCardState(message));
   if (state?.step !== "defense") return;
-  const attackSuccesses = state.attack.result.total;
+  // Area charm: the damage is already rolled; each dodge success takes one success off it.
+  const attackSuccesses = state.area ? state.area.successes : state.attack.result.total;
 
   if (kind === "none") {
     state.defense = { kind: "none", net: attackSuccesses };
+    if (state.area) return finishAreaDefense(message, state, 0, null);
     state.step = "damage";
     return updateCard(message, state);
   }
 
-  if (kind !== "dodge" && state.weapon.kind === "ranged") return ui.notifications.warn(t("WCA.Notify.CantBlockRanged"));
+  if (kind !== "dodge" && ["ranged", "area"].includes(state.weapon.kind)) return ui.notifications.warn(t("WCA.Notify.CantBlockRanged"));
 
   const actor = resolveDefender(state);
   if (!actor) return;
@@ -702,7 +877,7 @@ async function defend(message, kind, { skipDialog = false } = {}) {
   const armedAttack = state.weapon.kind === "melee";
   const pool = defensePool(actor, kind);
   let baseDifficulty = kind === "dodge"
-    ? setting(state.weapon.kind === "ranged" ? "dodgeDiffRanged" : "dodgeDiffMelee")
+    ? setting(["ranged", "area"].includes(state.weapon.kind) ? "dodgeDiffRanged" : "dodgeDiffMelee")
     : setting("blockDiff");
   if (kind === "blockBrawl" && armedAttack) baseDifficulty = setting("blockArmedDiff");
 
@@ -750,6 +925,7 @@ async function defend(message, kind, { skipDialog = false } = {}) {
   const net = Math.max(0, attackSuccesses - defenseSuccesses);
 
   state.defense = { kind, parts, dice, difficulty, result, net };
+  if (state.area) return finishAreaDefense(message, state, defenseSuccesses, roll);
   if (net > 0) state.step = "damage";
   else {
     state.step = "done";
@@ -1107,9 +1283,18 @@ export async function rerollStep(message, key) {
   }
   else if (key === "defense") {
     const defended = result.outcome === "botch" ? 0 : result.total;
-    state.defense.net = Math.max(0, state.attack.result.total - defended);
-    state.outcome = state.defense.net > 0 ? "hit" : "defended";
-    state.step = state.defense.net > 0 ? "damage" : "done";
+    if (state.area) {
+      // Defense rerolled on an area card: the damage comes back, minus the new dodge.
+      state.defense.net = Math.max(0, state.area.successes - defended);
+      state.damage = { ...state.area.damage, successes: state.defense.net };
+      state.outcome = state.defense.net > 0 ? "hit" : "defended";
+      state.step = state.defense.net > 0 ? "soak" : "done";
+    }
+    else {
+      state.defense.net = Math.max(0, state.attack.result.total - defended);
+      state.outcome = state.defense.net > 0 ? "hit" : "defended";
+      state.step = state.defense.net > 0 ? "damage" : "done";
+    }
   }
   else if (key === "damage") {
     let successes = result.total;
@@ -1174,6 +1359,7 @@ async function runLocked(message, fn) {
 }
 
 export function onRenderChatMessage(message, html) {
+  if (getAreaState(message)) return onRenderAreaCard(message, html[0] ?? html);
   const state = getCardState(message);
   if (!state) return;
   const root = html[0] ?? html;
@@ -1211,4 +1397,4 @@ export function onRenderChatMessage(message, html) {
   }
 }
 
-setSocketHandlers({ updateCard: gmUpdateCard, autoSoak: gmAutoSoak, rageOnHurt });
+setSocketHandlers({ updateCard: gmUpdateCard, updateAreaCard: gmUpdateAreaCard, autoSoak: gmAutoSoak, rageOnHurt });

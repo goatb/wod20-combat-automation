@@ -1,6 +1,6 @@
 import { MODULE_ID, TEMPLATES, HOUSE_RULES } from "./config.js";
 import { registerSettings, isEnabled } from "./settings.js";
-import { startAttack, startCharmBlast, onRenderChatMessage, getCardState, rerollableSteps, rerollStep } from "./card.js";
+import { startAttack, startCharmBlast, startAreaCharm, onRenderChatMessage, getCardState, rerollableSteps, rerollStep } from "./card.js";
 import { registerUnlockedSheets, onRenderActorSheet, onRenderTokenHUD, onRenderItemSheet, pickWeapon } from "./ui-hooks.js";
 import { evaluateFaces } from "./dice.js";
 import { registerSocket } from "./socket.js";
@@ -44,6 +44,8 @@ const api = {
   importCharms,
   /** A spirit's Blast charm: { actor, item, token, targets }. */
   blast: startCharmBlast,
+  /** Freeze / Umbraquake: { actor, item, token }. */
+  areaCharm: startAreaCharm,
   getCardState,
   HOUSE_RULES,
   evaluateFaces

@@ -374,5 +374,19 @@
   "WCA.Charm.ArmorOff": "On (soak + Gnosis). Click to turn off.",
   "WCA.Charm.BlastHint": "Blast your target: spend {n} Essence, roll Rage for aggravated damage. No attack roll, can't be dodged.",
   "WCA.Charm.BlastCard": "Blast charm ({n} Essence): no attack roll, can't be dodged.",
-  "WCA.Charm.Multiplied": "{n} levels per success: {from} → {to}."
+  "WCA.Charm.Multiplied": "{n} levels per success: {from} → {to}.",
+  "WCA.Charm.AreaHint": "Use it: roll the damage once and post an area card. Everyone caught in it presses \"I'm in the area\" on the card to dodge or soak.",
+  "WCA.Area.Explain": "Caught in it? Select your token and press \"I'm in the area\": you get your own card to dodge (each success takes one off the damage) or take it, then soak.",
+  "WCA.Area.Damage": "<strong>{n}</strong> damage successes ({dice} dice):",
+  "WCA.Area.Enter": "I'm in the area",
+  "WCA.Area.Restore": "Restore Rage",
+  "WCA.Area.RageLowered": "The spirit's Rage dropped from {from} to {to} for the scene.",
+  "WCA.Area.RageRestored": "The spirit's Rage is back to {from}.",
+  "WCA.Area.Entered": "Caught: {names}",
+  "WCA.Area.NoToken": "Select your token first (or set your character), then press \"I'm in the area\".",
+  "WCA.Area.Already": "Your token already has a card for this.",
+  "WCA.Area.Code": "{n} successes",
+  "WCA.Area.CardNote": "Area charm: dodge to take successes off the damage, or take it.",
+  "WCA.Area.Dodged": "Dodged {n}: {from} → {to} damage successes.",
+  "WCA.Area.QuakeNote": "Everyone standing in the area is thrown to the ground."
 }

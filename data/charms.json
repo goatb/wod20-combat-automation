@@ -120,7 +120,12 @@
   "difficulty": 0,
   "essence": 0,
   "source": "W20 p. 367",
-  "summary": "Its Rage drops by 1 for the scene, and everyone nearby takes that new Rage in dice of aggravated damage."
+  "summary": "Its Rage drops by 1 for the scene, and everyone nearby takes that new Rage in dice of aggravated damage.",
+  "automation": {
+   "effect": "area",
+   "damage": "aggravated",
+   "lowerRage": true
+  }
  },
  {
   "name": "Healing",
@@ -201,7 +206,13 @@
   "difficulty": 0,
   "essence": 0,
   "source": "W20 p. 367",
-  "summary": "Shakes the Umbra: everyone standing falls, and everyone in the area takes half its Rage in dice of bashing damage."
+  "summary": "Shakes the Umbra: everyone standing falls, and everyone in the area takes half its Rage in dice of bashing damage.",
+  "automation": {
+   "effect": "area",
+   "damage": "bashing",
+   "halfRage": true,
+   "note": "WCA.Area.QuakeNote"
+  }
  },
  {
   "name": "Updraft",

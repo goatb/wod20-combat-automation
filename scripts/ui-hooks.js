@@ -1,5 +1,5 @@
 import { WEAPON_TYPES, MODULE_ID } from "./config.js";
-import { startAttack, startCharmBlast } from "./card.js";
+import { startAttack, startCharmBlast, startAreaCharm } from "./card.js";
 import { renderCharmButtons } from "./charms.js";
 import { attackWeapons, naturalWeaponRule, ammoInfo, firesBullets, ballisticRating, isSpirit } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
@@ -24,7 +24,7 @@ export function onRenderActorSheet(sheet, html) {
   if (unlocks(sheet)) root?.querySelectorAll?.(".lock-btn").forEach(b => { b.style.display = "none"; });
   if (isSpirit(actor)) {
     renderEssenceFields(sheet, root);
-    renderCharmButtons(sheet, root, startCharmBlast);
+    renderCharmButtons(sheet, root, { startBlast: startCharmBlast, startArea: startAreaCharm });
   }
   if (root && !root.dataset.wcaShift) {
     root.dataset.wcaShift = "1";

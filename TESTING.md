@@ -212,3 +212,11 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] Atomic Blast: damage successes doubled (note on the card).
 - [ ] Armor: shield button: Essence -2, icon fills in; the spirit's soak dialog shows Armor + Gnosis. Click again: off, soak back to normal.
 - [ ] City Tree's Trunk: soak always shows +8.
+
+## 0.12.0
+- [ ] Spirit with Freeze: button on the charm row: Rage -1 on the sheet, public area card with the damage successes and "I'm in the area" + "Restore Rage".
+- [ ] As a player, select your token, press "I'm in the area": your own card with Dodge / No defense (no block buttons). Press again: "already has a card".
+- [ ] Dodge with 2 successes against 4: card notes 4 → 2, then soak and apply.
+- [ ] GM with two NPC tokens selected presses it: two cards. With auto-soak on, taking it soaks automatically.
+- [ ] Umbraquake: half Rage rolled, bashing, note about being thrown down.
+- [ ] Restore Rage: Rage back up, button gone.
