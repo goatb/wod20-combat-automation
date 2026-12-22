@@ -19,27 +19,24 @@ export const GAUNTLET_CHART = [
 ];
 export const DEFAULT_GAUNTLET = 7;
 
-/** The Gauntlet set on a scene (Scene config → Gauntlet), or null. */
-export function sceneGauntlet(scene = canvas?.scene) {
-  const g = num(scene?.getFlag?.(MODULE_ID, "gauntlet"));
-  return g >= 2 && g <= 10 ? g : null;
+/** The Gauntlet this user picked last time (stepping sideways or Materialize), else 7. */
+export function lastGauntlet() {
+  const g = num(game.user?.getFlag?.(MODULE_ID, "lastGauntlet"));
+  return g >= 2 && g <= 10 ? g : DEFAULT_GAUNTLET;
 }
 
-/** Gauntlet field on the scene configuration sheet. */
-export function onRenderSceneConfig(app, html) {
-  const root = html[0] ?? html;
-  if (root.querySelector(".wca-gauntlet")) return;
-  const anchor = root.querySelector('[name="navigation"]')?.closest(".form-group")
-    ?? root.querySelector('.tab[data-tab="basic"] .form-group:last-of-type');
-  if (!anchor) return;
-  const g = sceneGauntlet(app.document);
-  const div = document.createElement("div");
-  div.className = "form-group wca-gauntlet";
-  div.innerHTML = `<label>${t("WCA.Umbra.GauntletField")}</label>
-    <div class="form-fields"><input type="number" min="2" max="10" step="1" name="flags.${MODULE_ID}.gauntlet" value="${g ?? ""}" placeholder="${DEFAULT_GAUNTLET}"/></div>
-    <p class="notes">${t("WCA.Umbra.GauntletHint")}</p>`;
-  anchor.after(div);
-  app.setPosition?.({ height: "auto" });
+async function saveGauntlet(g) {
+  if (g !== num(game.user?.getFlag?.(MODULE_ID, "lastGauntlet"))) await game.user?.setFlag?.(MODULE_ID, "lastGauntlet", g);
+}
+
+/** Difficulty select 2–10, with the book's places beside the values, the last one used selected. */
+function gauntletSelect(current = lastGauntlet()) {
+  const opts = [];
+  for (let v = 10; v >= 2; v--) {
+    const places = GAUNTLET_CHART.filter(([, g]) => g === v).map(([k]) => t(`WCA.Umbra.Area.${k}`)).join(", ");
+    opts.push(`<option value="${v}" ${v === current ? "selected" : ""}>${v}${places ? ` — ${places}` : ""}</option>`);
+  }
+  return `<select name="gauntlet">${opts.join("")}</select>`;
 }
 
 /* -------------------------------------------- */
@@ -63,13 +60,9 @@ export function shiftTime(result) {
 }
 
 function stepDialog(actor) {
-  const current = sceneGauntlet() ?? DEFAULT_GAUNTLET;
-  const options = GAUNTLET_CHART.map(([k, v]) => `<option value="${v}" ${v === current ? "selected" : ""}>${t(`WCA.Umbra.Area.${k}`)} (${v})</option>`);
   const shades = mirrorshades(actor);
   const content = `<form class="wca-step-form">
-    <div class="form-group"><label>${t("WCA.Umbra.Gauntlet")}</label>
-      <input type="number" name="gauntlet" min="2" max="10" value="${current}"/></div>
-    <div class="form-group"><label>${t("WCA.Umbra.Chart")}</label><select name="chart"><option value="">—</option>${options.join("")}</select></div>
+    <div class="form-group"><label>${t("WCA.Umbra.Gauntlet")}</label>${gauntletSelect()}</div>
     <div class="form-group"><label>${t("WCA.Umbra.Direction")}</label><select name="dir">
       <option value="in">${t("WCA.Umbra.Into")}</option><option value="out">${t("WCA.Umbra.Out")}</option></select></div>
     ${shades ? `<p class="notes">${t("WCA.Umbra.Shades", { name: esc(shades.name) })}</p>` : ""}
@@ -87,19 +80,13 @@ function stepDialog(actor) {
           label: t("WCA.Umbra.Roll"),
           callback: html => {
             const root = html[0] ?? html;
-            finish({ gauntlet: num(root.querySelector("[name=gauntlet]").value) || current, dir: root.querySelector("[name=dir]").value });
+            finish({ gauntlet: num(root.querySelector("[name=gauntlet]").value) || lastGauntlet(), dir: root.querySelector("[name=dir]").value });
           }
         },
         cancel: { label: t("WCA.Dialog.Cancel"), callback: () => finish(null) }
       },
       default: "roll",
-      close: () => finish(null),
-      render: html => {
-        const root = html[0] ?? html;
-        root.querySelector("[name=chart]")?.addEventListener("change", ev => {
-          if (ev.target.value) root.querySelector("[name=gauntlet]").value = ev.target.value;
-        });
-      }
+      close: () => finish(null)
     }, { classes: ["dialog", "wca-dialog"] });
     dlg.render(true);
   });
@@ -110,6 +97,7 @@ export async function stepSideways(actor, token = null) {
   if (!canStepSideways(actor)) return null;
   const opts = await stepDialog(actor);
   if (!opts) return null;
+  await saveGauntlet(opts.gauntlet);
   const shades = mirrorshades(actor);
   const difficulty = Math.max(2, opts.gauntlet - (shades ? 2 : 0));
   const dice = num(actor.system.advantages?.gnosis?.roll ?? actor.system.advantages?.gnosis?.permanent);
@@ -227,13 +215,33 @@ export function isMaterialized(actor) {
   return !!materializeCharm(actor)?.system?.isactive;
 }
 
+function askGauntlet(actor) {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = v => { if (!done) { done = true; resolve(v); } };
+    new Dialog({
+      title: t("WCA.Materialize.Title", { name: actor.name }),
+      content: `<form><div class="form-group"><label>${t("WCA.Umbra.Gauntlet")}</label>${gauntletSelect()}</div>
+        <p class="notes">${t("WCA.Materialize.Ask")}</p></form>`,
+      buttons: {
+        ok: { icon: '<i class="fa-solid fa-person"></i>', label: t("WCA.Materialize.Go"), callback: html => finish(num((html[0] ?? html).querySelector("[name=gauntlet]").value)) },
+        cancel: { label: t("WCA.Dialog.Cancel"), callback: () => finish(null) }
+      },
+      default: "ok",
+      close: () => finish(null)
+    }, { classes: ["dialog", "wca-dialog"] }).render(true);
+  });
+}
+
 export async function toggleMaterialize(actor, item) {
   if (!actor?.isOwner) return;
   const on = !item.system.isactive;
   if (on) {
-    const gauntlet = sceneGauntlet();
+    const gauntlet = await askGauntlet(actor);
+    if (!gauntlet) return;
+    await saveGauntlet(gauntlet);
     const gnosis = num(actor.system.advantages?.gnosis?.permanent);
-    if (gauntlet && gnosis < gauntlet) return ui.notifications.warn(t("WCA.Materialize.TooLow", { name: actor.name, gnosis, gauntlet }));
+    if (gnosis < gauntlet) return ui.notifications.warn(t("WCA.Materialize.TooLow", { name: actor.name, gnosis, gauntlet }));
   }
   await item.update({ "system.isactive": on });
   ui.notifications.info(t(on ? "WCA.Materialize.On" : "WCA.Materialize.Off", { name: actor.name }));

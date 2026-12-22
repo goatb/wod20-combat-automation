@@ -434,10 +434,7 @@
   "WCA.Lore.RiteType.renown": "Rite of Renown",
   "WCA.Lore.RiteType.seasonal": "Seasonal Rite",
   "WCA.Lore.RiteType.minor": "Minor Rite",
-  "WCA.Umbra.GauntletField": "Gauntlet",
-  "WCA.Umbra.GauntletHint": "WoD20 Combat Automation: the Gauntlet here (2–10) for stepping sideways and Materialize. Empty: 7, an average city street.",
-  "WCA.Umbra.Gauntlet": "Gauntlet",
-  "WCA.Umbra.Chart": "Or pick a place",
+  "WCA.Umbra.Gauntlet": "Gauntlet (difficulty)",
   "WCA.Umbra.Area.lab": "Science lab",
   "WCA.Umbra.Area.innerCity": "Inner city, downtown",
   "WCA.Umbra.Area.street": "Average city street",
@@ -473,7 +470,7 @@
   "WCA.Talen.Rolled": "{name} activates {talen}: {n} successes.",
   "WCA.Talen.Used": "The talen is used up and removed from the sheet.",
   "WCA.Talen.Failed": "It doesn't activate. The talen is still there.",
-  "WCA.Materialize.HintOn": "Materialize: take physical form (Gnosis must be at least the scene's Gauntlet). Damage goes on health levels instead of Essence.",
+  "WCA.Materialize.HintOn": "Materialize: take physical form (Gnosis must be at least the Gauntlet you pick). Damage goes on health levels instead of Essence.",
   "WCA.Materialize.HintOff": "Materialized. Click to return to the Umbra.",
   "WCA.Materialize.On": "{name} materializes: damage now goes on its health levels.",
   "WCA.Materialize.Off": "{name} is back in the Umbra: damage comes off its Essence.",
@@ -488,5 +485,8 @@
   "WCA.Celerity.AllUsed": "{name} has used all {n} Celerity actions this round.",
   "WCA.Celerity.NoRelay": "No GM is connected to add the extra turns; add them to the tracker by hand.",
   "WCA.Celerity.TurnName": "{name} (Celerity {n})",
-  "WCA.Celerity.Done": "{name} spends {n} blood for Celerity: {total} extra actions this round, at the end of the turn order. Celerity dice left for Dexterity: {dex}. Blood left: {left}."
+  "WCA.Celerity.Done": "{name} spends {n} blood for Celerity: {total} extra actions this round, at the end of the turn order. Celerity dice left for Dexterity: {dex}. Blood left: {left}.",
+  "WCA.Materialize.Title": "{name}: Materialize",
+  "WCA.Materialize.Ask": "The spirit's Gnosis must be at least the local Gauntlet.",
+  "WCA.Materialize.Go": "Materialize"
 }

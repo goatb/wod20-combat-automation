@@ -175,7 +175,7 @@ Each is a Creature set to the spirit variant, with Willpower, Rage, Gnosis and E
 
 ### Healing and Materialize
 - **Healing:** a hand-and-heart button on the charm row. Target the tokens to heal, pick lethal (difficulty 6) or aggravated (difficulty 8), and the spirit rolls Gnosis. On a success each target heals as many health levels as the spirit's Gnosis, worst wounds first. In combat, a target already healed by that charm is skipped (once per scene). Spirits can't be healed this way.
-- **Materialize:** a ghost button on the charm row. It refuses if the spirit's Gnosis is below the scene's Gauntlet. While it's on, the spirit takes damage on its health levels instead of its Essence. Click again to go back.
+- **Materialize:** a ghost button on the charm row. It asks for the Gauntlet (starting on the last one used) and refuses if the spirit's Gnosis is below it. While it's on, the spirit takes damage on its health levels instead of its Essence. Click again to go back.
 
 ## Fetishes, talens, rites and fomori
 **Import fetishes, rites, fomori** (settings, GM) builds three world compendiums. Running it again refreshes those entries.
@@ -196,7 +196,7 @@ Werewolves and other characters with Gnosis get a **door** button on the token H
 - **Failure:** wait an hour.
 - **1 success:** 5 minutes. **2:** 30 seconds. **3 or more:** instantly.
 
-The Gauntlet comes from the scene: Scene configuration has a **Gauntlet** field, and an empty field means 7. The dialog also has the book's chart (science lab 9 down to the greatest caerns 2). An active Mirrorshades fetish lowers it by 2.
+Pick the Gauntlet (difficulty 2–10) in the dialog. The book's places are listed beside the values (science lab 9 down to the greatest caerns 2). It starts on the last one you used (7 the first time). An active Mirrorshades fetish lowers it by 2.
 
 
 ## Unlocked sheets

@@ -14,7 +14,7 @@ import "./tentacles.js";
 import { importCharms } from "./charms.js";
 import { importSpirits } from "./spirits.js";
 import { importFetishes, importRites, importFomori, importLore } from "./compendiums.js";
-import { onRenderSceneConfig, stepSideways, useTalen } from "./umbra.js";
+import { stepSideways, useTalen } from "./umbra.js";
 import { registerCelerityHooks, celerityActions } from "./celerity.js";
 import { log } from "./logger.js";
 
@@ -96,7 +96,6 @@ Hooks.once("ready", () => {
   Hooks.on("renderActorSheet", onRenderActorSheet);
   Hooks.on("renderItemSheet", onRenderItemSheet);
   Hooks.on("renderTokenHUD", onRenderTokenHUD);
-  Hooks.on("renderSceneConfig", onRenderSceneConfig);
 });
 
 // socketlib fires this during setup; registering at load time is its documented pattern.

@@ -16,17 +16,19 @@
 - **Blood buffs, blood heal, blood limits.** See `scripts/blood.js` and `scripts/effects.js`.
 - **Obtenebration.** Shroud of Night, Arms of the Abyss tentacles, Black Metamorphosis.
 
-**Please check:** do your compendium's Celerity, Potence and Fortitude items use the names the module looks up? The module reads `Power` items with `system.type === "wod.types.discipline"` and the name `celerity`, `potence` or `fortitude` (lower-cased, trimmed), and takes the rating from `system.value`. If your items use other names, or separate items per level, `disciplineRating()` in `scripts/actor-data.js` needs a matching rule.
+**Your compendium's layout (from the user):** one item per discipline, plus one power item per level, or per power where a level has more than one.
+- The module reads the discipline item: a `Power` with `system.type === "wod.types.discipline"`, the name `celerity`, `potence` or `fortitude` (lower-cased, trimmed), and the rating in `system.value`. Please check your discipline items match.
+- For the powers below, the rating test (e.g. Protean ≥ 2) uses the discipline item. If you'd rather key off the power items (e.g. a "Feral Claws" power exists), add a `hasPower(actor, name)` helper and use it in `disciplineWeapons()` and the HUD toggles. Tell the user which you chose.
 
 ## Proposed: discipline weapons and toggles
 One new file, `scripts/disciplines-combat.js`, with three hooks into existing code (the code is below).
 
 | Power (V20 index page) | Rule | Proposed automation |
 |---|---|---|
-| Protean •• Feral Claws (206) | 1 blood, lasts a scene. Strength + 1 aggravated. Other supernaturals can't soak it with Stamina; Fortitude still works. | Pseudo-weapon in the weapon picker for Protean ≥ 2. 1 blood on its first use each combat. Soak: `feral` flag means no Stamina for non-human, non-vampire targets. |
+| Protean •• Feral Claws (206) | 1 blood, lasts a scene. Strength + 1 aggravated. | Pseudo-weapon in the weapon picker for Protean ≥ 2. 1 blood on its first use each combat. **Decided:** Garou soak it like each other's claws and bites (normal aggravated soak, breed-form rule included), so no special soak rule. |
 | Serpentis •• Tongue of the Asp (216) | Strength aggravated, difficulty 6. On a wound, can drink next turn. | Pseudo-weapon for Serpentis ≥ 2. |
 | Serpentis ••• Skin of the Adder (216) | 1 blood + 1 Willpower. Soak difficulty 5. Stamina soaks aggravated damage from claws and fangs. Bite +1 die. | HUD toggle (actor flag `adder`). `soakPlan`: −1 soak difficulty; Stamina allowed against aggravated damage when the weapon is natural. |
-| Quietus •••• Baal's Caress (210) | The weapon does aggravated damage; 1 blood per hit. | HUD toggle (flag `baal`). Edged melee attacks become aggravated. Card note: "spend 1 blood if it hits" (or spend it at the damage step, if you'd rather). |
+| Quietus •••• Baal's Caress (210) | The weapon does aggravated damage; 1 blood per hit. | HUD toggle (flag `baal`). Edged melee attacks become aggravated. **Decided:** spend the blood automatically on each hit (see the damage-step hook below). |
 | Quietus ••••• Taste of Death (210) | Spit range 10 ft × (Strength + Potence). Stamina + Athletics, difficulty 6. 2 aggravated dice per blood point spewed. | Pseudo-weapon (Stamina + Athletics). Before the attack, ask how much blood, spend it, and set damage to 0 attribute + 2 × blood. |
 | Vicissitude •••• Horrid Form (248) | 2 blood. +3 Strength, Dexterity and Stamina. Social Attributes 0. Brawl damage +1. | HUD toggle that makes three `attribute_buff` Bonus items (as blood buffs do, flag `horridForm`, removed on toggle off), plus +1 brawl damage. |
 | Vicissitude ••••• • Chiropteran Marauder (248) | Horrid Form + flight. Wing claws Strength + 2 aggravated (Strength + Medicine, difficulty 6, to extend them). | Pseudo-weapon while Horrid Form is on and Vicissitude ≥ 6. |
@@ -73,7 +75,6 @@ export function disciplineWeapons(actor) {
 export async function prepareDisciplineAttack(actor, item, weapon, notes) {
   const key = item.getFlag?.(MODULE_ID, "discWeapon");
   if (key === "feralClaws") {
-    weapon.feral = true;
     const paid = actor.getFlag(MODULE_ID, "feralPaid");
     if (paid !== (game.combat?.id ?? "scene")) {
       if (!await spendBlood(actor, 1)) return false;
@@ -89,7 +90,8 @@ export async function prepareDisciplineAttack(actor, item, weapon, notes) {
   }
   if (actor.getFlag(MODULE_ID, "baal") && weapon.kind === "melee" && !weapon.isNatural) {
     weapon.damage.type = "aggravated";
-    notes.push("Baal's Caress: aggravated; spend 1 blood if it hits.");
+    weapon.baal = true;                       // blood is paid when it hits, see below
+    notes.push("Baal's Caress: aggravated; 1 blood per hit.");
   }
   if (actor.getFlag(MODULE_ID, "horridForm") && weapon.kind === "brawl") weapon.damage.bonus += 1;
   return true;
@@ -98,21 +100,22 @@ export async function prepareDisciplineAttack(actor, item, weapon, notes) {
 
 **Hook points in existing code**
 1. `scripts/ui-hooks.js` → `pickWeapon()`: `const all = [...attackWeapons(actor), ...disciplineWeapons(actor)].filter(...)`. Pseudo-weapons are fine: the card stores a `describeWeapon()` snapshot, as it does for the spirit attack.
-2. `scripts/card.js` → `startAttack()`: after `const weapon = describeWeapon(item);` call `if (!await prepareDisciplineAttack(actor, item, weapon, notes)) return null;`. Also carry `weapon.feral` into the card state; the state keeps the whole `weapon` object, so `state.weapon.feral` survives.
+2. `scripts/card.js` → `startAttack()`: after `const weapon = describeWeapon(item);` call `if (!await prepareDisciplineAttack(actor, item, weapon, notes)) return null;`. The card state keeps the whole `weapon` object, so `state.weapon.baal` survives.
+   - **Baal's Caress blood:** in `rollDamage()`, the step that only runs after a hit, add: `if (state.weapon.baal && !state.baalPaid) { await spendBlood(attacker, 1, { force: true }); state.baalPaid = true; state.notes.push("Baal's Caress: 1 blood spent."); }`. If the attacker has no blood left, drop the type back to the weapon's own and note it. Each card is one attack, so this is one blood per hit; multiple targets mean multiple cards.
 3. `scripts/actor-data.js` → `soakPlan(actor, hit, …)`:
-   - Add `feral = false, natural = false` to `hit`.
-   - Feral: `if (feral && !HUMAN_TYPES.includes(actor.type) && actor.type !== "Vampire") { staminaSoaks = false; notes.push(...) }`. Vampires already can't soak aggravated damage with Stamina.
+   - Add `natural = false` to `hit`. (No Feral Claws rule: Garou soak it normally.)
    - Skin of the Adder: `const adder = !!actor.getFlag?.(MODULE_ID, "adder");`. Let Stamina soak aggravated damage when `adder && natural`, and return `diffMod - (adder ? 1 : 0)`.
-   - In `card.js` both `soakPlan(...)` calls (around lines 1061 and 1082) get `feral: !!state.weapon.feral, natural: !!state.weapon.isNatural`.
+   - In `card.js` both `soakPlan(...)` calls (around lines 1061 and 1082) get `natural: !!state.weapon.isNatural`.
 4. HUD toggles go next to `addEffectHudButtons()` in `ui-hooks.js`: Baal's Caress (Quietus ≥ 4), Skin of the Adder (Serpentis ≥ 3: 1 blood + 1 Willpower) and Horrid Form (Vicissitude ≥ 4: 2 blood). Reuse `blood.js` `addBuff`-style `attribute_buff` items for Horrid Form; `recalcTotals` there needs exporting.
 
-## Questions for you and the user
-- Are your compendium's discipline powers one item per discipline (rating in `system.value`), or one per power level? The toggles above test the rating; a per-power layout would test whether the power item exists.
-- Feral Claws against werewolves: V20 says other supernaturals can't soak with Stamina. Should that apply to Garou (as with silver), or only to non-Garou?
-- Baal's Caress blood: spend it automatically at the damage step, or leave it as a note?
+## Decisions from the user
+- Disciplines: one item per discipline, plus one power item per level (or per power where a level has several).
+- Feral Claws: Garou soak them like Garou claws and bites. No special rule.
+- Baal's Caress: spend the blood automatically on each hit.
 
 ## Tests to add (scratchpad mocks, same style as `area-test.mjs`)
-- Feral Claws: listed only at Protean ≥ 2; first attack spends 1 blood, the second doesn't; a werewolf target's soak has no Stamina part.
+- Feral Claws: listed only at Protean ≥ 2; first attack spends 1 blood, the second doesn't; a werewolf target soaks with Stamina as usual.
+- Baal's Caress: a hit spends 1 blood at the damage step; a miss spends none; with 0 blood the hit isn't aggravated.
 - Taste of Death: 3 blood gives 6 aggravated dice with no Strength part.
 - Skin of the Adder: soak difficulty 5; Stamina is in the pool against an aggravated bite.
 - Horrid Form: three +3 Bonus items on, removed off, +1 brawl damage.
