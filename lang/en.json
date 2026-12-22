@@ -91,7 +91,7 @@
   "WCA.Card.MultipleTargets": "{n} targets were selected; only {name} is used.",
   "WCA.Card.PiercingNote": "Armor piercing {n}",
   "WCA.Card.BashingHalved": "Vampires halve bashing damage after soak: {from} → {to}.",
-  "WCA.Card.ArmorDestroyed": "{name} is destroyed (rolled damage is at least twice its rating).",
+  "WCA.Card.ArmorDestroyed": "{name} would be destroyed (rolled damage is at least twice its rating).",
   "WCA.Defense.dodge": "Dodge",
   "WCA.Defense.blockBrawl": "Block (Brawl)",
   "WCA.Defense.blockMelee": "Block (Melee)",
@@ -488,5 +488,12 @@
   "WCA.Celerity.Done": "{name} spends {n} blood for Celerity: {total} extra actions this round, at the end of the turn order. Celerity dice left for Dexterity: {dex}. Blood left: {left}.",
   "WCA.Materialize.Title": "{name}: Materialize",
   "WCA.Materialize.Ask": "The spirit's Gnosis must be at least the local Gauntlet.",
-  "WCA.Materialize.Go": "Materialize"
+  "WCA.Materialize.Go": "Materialize",
+  "WCA.Card.DestroyArmor": "Destroy {name}",
+  "WCA.Card.DestroyArmorHint": "Unequip the armor and mark it destroyed (GM or the wearer).",
+  "WCA.Card.DestroyArmorTitle": "Destroy armor",
+  "WCA.Card.DestroyArmorAsk": "Destroy {name}? It's unequipped and renamed \"(destroyed)\" on {actor}'s sheet. It stays there, so you can fix it by hand.",
+  "WCA.Card.DestroyedSuffix": "(destroyed)",
+  "WCA.Card.ArmorWasDestroyed": "{name} destroyed ({by}).",
+  "WCA.Card.ArmorGone": "{name} isn't on the sheet any more."
 }

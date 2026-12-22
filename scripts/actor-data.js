@@ -331,6 +331,7 @@ export function equippedArmor(actor) {
     if (!form) return true;
     return !!i.system.forms?.[`has${form}`];
   }).map(i => ({
+    id: i.id,
     name: i.name,
     bashing: num(i.system.soak?.bashing),
     lethal: num(i.system.soak?.lethal),
@@ -449,7 +450,7 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
   const diffMod = sumBonuses(actor, "soak_diff");
   const dice = parts.reduce((s, p) => s + num(p.value), 0);
 
-  return { typeIn, type, converted, parts, dice, diffMod, notes, armor: armor.filter(a => a[armorType] > 0).map(a => ({ name: a.name, rating: a[armorType] })) };
+  return { typeIn, type, converted, parts, dice, diffMod, notes, armor: armor.filter(a => a[armorType] > 0).map(a => ({ id: a.id, name: a.name, rating: a[armorType] })) };
 }
 
 /**

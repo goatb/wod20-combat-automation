@@ -111,7 +111,7 @@ The module builds the soak pool itself from Stamina, Fortitude, soak Bonus items
 - **Armor-to-bashing house rule:** if the armor's lethal rating (after piercing) + 1 reaches the weapon's damage rating, a lethal hit becomes bashing. Never applies to aggravated damage.
 - **Aggravated damage against humans** (Mortal, Mage, Hunter actors) is recorded as lethal.
 - **Vampires** halve bashing damage (round down) after soak.
-- Armor whose rating is at most half the rolled damage is noted as **destroyed** on the card. Nothing is changed on the item.
+- Armor whose rating is at most half the rolled damage gets a **Destroy (armor)** button on the card after the soak. The GM or the wearer clicks it and confirms. The armor is then unequipped and renamed "(destroyed)". It stays on the sheet, so you can undo it by hand. Nothing happens unless someone clicks.
 - **Ballistic** is its own damage type and armor rating. Armor has a **Ballistic** field next to bashing, lethal and aggravated, so a vest can be 2 / 2 / 4 ballistic; left empty, the lethal rating is used. Lethal ranged weapons that roll Firearms do ballistic damage (the **Ballistic** box on the weapon's sheet overrides that). Armor stops it with the ballistic rating, armor piercing and the armor-to-bashing rule included; Stamina soaks it like lethal, and what gets through is lethal.
 - A botched defense counts as a failure; the GM decides anything worse.
 

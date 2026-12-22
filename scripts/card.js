@@ -273,8 +273,13 @@ function buildContext(state) {
   }
 
   const buttons = [];
-  const button = (action, role, label, icon, title = t("WCA.Card.ShiftHint")) =>
-    buttons.push({ action, role, label, title, icon: `<i class="fa-solid ${icon}"></i>` });
+  const button = (action, role, label, icon, title = t("WCA.Card.ShiftHint"), arg = "") =>
+    buttons.push({ action, role, label, title, arg, icon: `<i class="fa-solid ${icon}"></i>` });
+
+  for (const a of state.armorBreak ?? []) {
+    if (!a.done && ["apply", "applied", "done"].includes(state.step))
+      button("destroy-armor", "defender", t("WCA.Card.DestroyArmor", { name: a.name }), "fa-shield-virus", t("WCA.Card.DestroyArmorHint"), a.id);
+  }
 
   if (state.step === "defense") {
     button("defend-dodge", "defender", t("WCA.Defense.dodge"), "fa-person-running");
@@ -1098,8 +1103,14 @@ async function rollSoak(message, { skipDialog = false } = {}) {
 
   const notes = [...plan.notes];
   // V20 p. 274: armor is destroyed when one attack's rolled damage is at least twice its rating.
+  // Not done automatically: the card gets a button so the GM or the wearer confirms it.
+  state.armorBreak = [];
+  const rolled = state.damage.result?.total ?? 0;
   for (const a of plan.armor) {
-    if (state.damage.result.total >= 2 * a.rating) notes.push(t("WCA.Card.ArmorDestroyed", { name: a.name }));
+    if (rolled >= 2 * a.rating) {
+      notes.push(t("WCA.Card.ArmorDestroyed", { name: a.name }));
+      if (a.id) state.armorBreak.push({ id: a.id, name: a.name, done: false });
+    }
   }
 
   state.soak = { parts, dice, difficulty, result, type: plan.type, typeIn: plan.typeIn, converted: plan.converted, fireOrSun: !!opts.fields.fireOrSun, notes };
@@ -1114,6 +1125,30 @@ function tenebrousCheck(state, actor, fireOrSun) {
   if (!actor || !tenebrousImmune(actor, fireOrSun) || !state.wounds?.levels) return;
   state.wounds.notes.push(t("WCA.Obt.TenebrousImmune", { power: powerName(actor, "tenebrous"), n: state.wounds.levels }));
   state.wounds.levels = 0;
+}
+
+/** Confirmed by the GM or the wearer: the armor is unequipped and marked destroyed (kept on the sheet, so it can be undone by hand). */
+async function destroyArmor(message, { arg } = {}) {
+  const state = foundry.utils.deepClone(getCardState(message));
+  const entry = state?.armorBreak?.find(a => a.id === arg && !a.done);
+  if (!entry) return;
+  const actor = state.target ? refActor(state.target) : null;
+  const item = actor?.items?.get(entry.id);
+  if (!item) return ui.notifications.warn(t("WCA.Card.ArmorGone", { name: entry.name }));
+  const yes = await Dialog.confirm({
+    title: t("WCA.Card.DestroyArmorTitle"),
+    content: `<p>${t("WCA.Card.DestroyArmorAsk", { name: foundry.utils.escapeHTML(item.name), actor: foundry.utils.escapeHTML(actor.name) })}</p>`,
+    defaultYes: false
+  });
+  if (!yes) return;
+  const suffix = t("WCA.Card.DestroyedSuffix");
+  await item.update({
+    "system.isequipped": false,
+    name: item.name.endsWith(suffix) ? item.name : `${item.name} ${suffix}`
+  });
+  entry.done = true;
+  state.notes = [...(state.notes ?? []), t("WCA.Card.ArmorWasDestroyed", { name: entry.name, by: game.user.name })];
+  return updateCard(message, state);
 }
 
 async function skipSoak(message) {
@@ -1340,7 +1375,8 @@ const ACTIONS = {
   "roll-soak": rollSoak,
   "skip-soak": skipSoak,
   "apply-damage": applyDamage,
-  "undo-damage": undoDamage
+  "undo-damage": undoDamage,
+  "destroy-armor": destroyArmor
 };
 
 async function runLocked(message, fn) {
@@ -1379,7 +1415,7 @@ export function onRenderChatMessage(message, html) {
       const skipDialog = !!event.shiftKey;
       log.debug("card action", el.dataset.wcaAction, { skipDialog });
       el.disabled = true;
-      runLocked(current, () => handler(current, { skipDialog })).finally(() => { el.disabled = false; });
+      runLocked(current, () => handler(current, { skipDialog, arg: el.dataset.wcaArg ?? "" })).finally(() => { el.disabled = false; });
     });
   }
 

@@ -75,7 +75,7 @@ Re-test with **Show pre-roll dialog** turned back on.
 - [ ] Ghoul (Mortal variant) vs lethal: armor + Fortitude only.
 - [ ] Vampire vs bashing: halved after soak (note shows "5 → 2"). Vampire vs aggravated: Fortitude only.
 - [ ] Werewolf in breed form vs aggravated: no Stamina. In another form: Stamina. Metis in Crinos: Stamina.
-- [ ] Rolled damage ≥ 2× armor rating: "destroyed" note.
+- [ ] Rolled damage ≥ 2× armor rating: "would be destroyed" note and a Destroy button. Not changed until clicked; Cancel leaves it; confirm unequips it and adds "(destroyed)" to the name; the button goes away. The wearer's player sees the button too.
 - [ ] 1s cancel on a soak roll, and a botched soak counts as 0.
 - [ ] **No soak** (GM only) gives the full damage.
 - [x] "Auto-roll soak for GM-owned NPCs" on: a damage roll against an NPC no player owns is followed by an automatic soak. If it's skipped, the GM gets a notice saying why.
