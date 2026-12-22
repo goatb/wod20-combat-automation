@@ -15,7 +15,10 @@
   "difficulty": 0,
   "essence": 0,
   "source": "W20 p. 366",
-  "summary": "Takes physical form on Earth if its Gnosis is at least the local Gauntlet. Keeps using its spirit Traits, but has health levels while material; dying there sends it back to Slumber."
+  "summary": "Takes physical form on Earth if its Gnosis is at least the local Gauntlet. Keeps using its spirit Traits, but has health levels while material; dying there sends it back to Slumber.",
+  "automation": {
+   "effect": "materialize"
+  }
  },
  {
   "name": "Realm Sense",
@@ -134,7 +137,10 @@
   "difficulty": 6,
   "essence": 0,
   "source": "W20 p. 367",
-  "summary": "Heals a physical being: roll Gnosis (6 for lethal, 8 for aggravated) and the target heals health levels equal to the spirit's Gnosis. Once per scene per target."
+  "summary": "Heals a physical being: roll Gnosis (6 for lethal, 8 for aggravated) and the target heals health levels equal to the spirit's Gnosis. Once per scene per target.",
+  "automation": {
+   "effect": "heal"
+  }
  },
  {
   "name": "Open Moon Bridge",

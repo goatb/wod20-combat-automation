@@ -119,6 +119,7 @@ The module builds the soak pool itself from Stamina, Fortitude, soak Bonus items
 Found by name on the character's discipline Power items.
 - **Potence** (V20): adds a die per dot to the damage of Strength-based melee and brawl attacks. The damage dialog can spend 1 blood to make them automatic successes instead.
 - **Celerity** (V20): adds a die per dot to Dodge and Block rolls and to Dexterity-based attacks (any weapon whose attack attribute is Dexterity).
+- **Celerity extra actions** (V20 p. 150): in combat, the token HUD's **bolt** button spends 1 blood per extra action, up to the Celerity rating per turn. This can go past the per-turn blood limit and isn't counted against it. Each action becomes its own turn at the end of the tracker, named "(Celerity 1)", "(Celerity 2)" and so on. Everyone's first extra action comes before anyone's second, and higher initiative goes first. The turns are removed when the round ends. Dots used for actions don't add dice to Dexterity rolls that round.
 - **Fortitude:** adds to soak against all damage types.
 - **Celerity on initiative** (V20 p. 271, world setting): each dot adds 1 to the initiative rating shown on the sheet and used by the system's initiative roll.
 - **Blood per turn:** every blood point the module spends (Potence, healing, blood buff) counts toward the character's per-turn limit from the sheet (set by generation). In combat, going over asks for confirmation and you can go ahead anyway; out of combat there's no limit. World setting.
@@ -165,7 +166,38 @@ Automated on the spirit's sheet (charm rows get a button beside the chat icon):
 Charms made by hand with those names work too. The others are rolled with the system's own charm roll (click the name) and applied by hand.
 
 ### Spirit compendium
-**Import spirits** (same settings page, GM) builds a world Actor compendium, **Spirits (W20)**, with the 52 spirit statlines in the W20 core book (pp. 182, 368–371, 441–453): animal spirits, Glade Child, Lune, Stormcrow, the Wendigo, the Wild Hunt, a sample ancestor, the elementals, Chimerling, Engling and Curiosus, Fenris' War-Avatar, the sample Banes and Wyrm elementals, and the Weaver and Wyld spirits. Each is a Creature set to the spirit variant, with Willpower, Rage, Gnosis and Essence filled in and its Charms on the sheet, taken from the charm list above (so Blast, Armor, Freeze and the rest are automated). Charms the book gives only for one spirit (Raging, Warp Reality, Taking the Name…) are added with a one-line summary. Where the book gives an Essence range, the spirit gets the low end and its notes give the range. Tokens are unlinked, so drag in as many as you need. The import takes a few seconds per spirit; running it again replaces those spirits and leaves anything else in the pack alone. Epiphlings have no statline in the book and aren't included.
+**Import spirits** (same settings page, GM) builds a world Actor compendium, **Spirits (W20)**, with 103 spirits:
+- **W20 core** (52; pp. 182, 368–371, 441–453): animal spirits, the Wendigo, the Wild Hunt, elementals, sample Banes, and the Weaver and Wyld spirits.
+- **W20 Umbra: The Velvet Shadow** (41; pp. 122–139): City Tree, Flame War, Gridlock Beetle, Murica and the rest.
+- **Book of the Wyrm** (10; pp. 146–154): Abliphet, Nihilach, Shattered Hart and others.
+
+Each is a Creature set to the spirit variant, with Willpower, Rage, Gnosis and Essence filled in and its Charms on the sheet, taken from the charm list above, so Blast, Armor, Freeze, Healing, Materialize and the rest are automated. Charms the book gives only to one spirit are added with a one-line summary. Where the book gives an Essence range, the spirit gets the low end and its notes give the range. Tokens are unlinked. The import takes a few seconds per spirit. Running it again replaces those spirits and leaves anything else in the pack alone.
+
+### Healing and Materialize
+- **Healing:** a hand-and-heart button on the charm row. Target the tokens to heal, pick lethal (difficulty 6) or aggravated (difficulty 8), and the spirit rolls Gnosis. On a success each target heals as many health levels as the spirit's Gnosis, worst wounds first. In combat, a target already healed by that charm is skipped (once per scene). Spirits can't be healed this way.
+- **Materialize:** a ghost button on the charm row. It refuses if the spirit's Gnosis is below the scene's Gauntlet. While it's on, the spirit takes damage on its health levels instead of its Essence. Click again to go back.
+
+## Fetishes, talens, rites and fomori
+**Import fetishes, rites, fomori** (settings, GM) builds three world compendiums. Running it again refreshes those entries.
+- **Fetishes & Talens (W20)** (pp. 221–229): 31 fetishes and 9 talens, each with its level, Gnosis and a short summary.
+  - The system's fetish roll activates fetishes: Gnosis against the fetish's Gnosis.
+  - Weapon fetishes (Klaive, Grand Klaive, Ironhammer, Jarlhammer, Labrys, Fang Dagger, D'siah, Sun Whip, Dagger of Retribution) come as melee weapons with their damage. Klaives and Jarlhammers have the Silver box ticked.
+  - **Talens** get a wand button on the gear tab. Roll Gnosis against the talen's Gnosis, or spend a Gnosis point to activate it automatically. On success the talen is used up and deleted from the sheet.
+  - **Mirrorshades**, switched active, takes 2 off the Gauntlet when stepping sideways.
+- **Rites (W20)** (pp. 202–220): 53 rites with their category, level, and the roll from the book's rites chart or the rite's own text (e.g. Rite of Binding: Willpower; Rite of the Fetish: Wits + Rituals at 10). Click the rite on the sheet to roll it with the system's own rite roll. Where the difficulty depends on the situation (a spirit's Rage, the caern's level), it's set to 7 and the description says what it should be; adjust it in the roll dialog. Minor rites have no roll.
+- **Fomori (Book of the Wyrm)** (pp. 130–176): 15 entries.
+  - **Fomori**: Enticer, Flesh Pack alpha and beta, Freakfoot, Hollow Man, Normalite, Shadowfiend, Son of Typhon, Toad.
+  - **Wyrm beasts**: Thunderwyrm, Heart Eater, Skull Pig, Bloodbat, War Wolf, Inquisitor.
+  - Each comes with its Attributes, Abilities, Willpower (and Rage or Gnosis where given), its powers as Power items with short summaries, and its natural attacks as weapons (e.g. Claws and Fangs: Strength + 1 aggravated).
+
+## Stepping sideways
+Werewolves and other characters with Gnosis get a **door** button on the token HUD. It rolls Gnosis against the Gauntlet and posts how long the crossing takes (W20 p. 310):
+- **Botch:** caught in the Gauntlet.
+- **Failure:** wait an hour.
+- **1 success:** 5 minutes. **2:** 30 seconds. **3 or more:** instantly.
+
+The Gauntlet comes from the scene: Scene configuration has a **Gauntlet** field, and an empty field means 7. The dialog also has the book's chart (science lab 9 down to the greatest caerns 2). An active Mirrorshades fetish lowers it by 2.
+
 
 ## Unlocked sheets
 Character sheets stay unlocked for anyone who can edit them, and the lock button is hidden (world setting, on by default). Item sheets keep their lock, which only covers the description and the bonus list.

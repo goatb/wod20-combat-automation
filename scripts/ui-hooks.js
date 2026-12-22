@@ -5,6 +5,8 @@ import { attackWeapons, naturalWeaponRule, ammoInfo, firesBullets, ballisticRati
 import { isEnabled } from "./settings.js";
 import { addEffectHudButtons } from "./effects.js";
 import { addTentacleHudButton } from "./tentacles.js";
+import { addStepHudButton, renderTalenButtons } from "./umbra.js";
+import { addCelerityHudButton } from "./celerity.js";
 import { isGift, giftEffects, presetFor, GIFT_DEFAULTS } from "./gifts.js";
 import { readEssence, essenceMax, writeEssence, writeEssenceMax, ESSENCE_LIMIT } from "./health.js";
 
@@ -22,6 +24,7 @@ export function onRenderActorSheet(sheet, html) {
   const root = html[0] ?? html;
   // The lock button does nothing while sheets are kept unlocked.
   if (unlocks(sheet)) root?.querySelectorAll?.(".lock-btn").forEach(b => { b.style.display = "none"; });
+  if (root) renderTalenButtons(sheet, root);
   if (isSpirit(actor)) {
     renderEssenceFields(sheet, root);
     renderCharmButtons(sheet, root, { startBlast: startCharmBlast, startArea: startAreaCharm });
@@ -206,6 +209,8 @@ export function onRenderTokenHUD(hud, html) {
   if (column) {
     addEffectHudButtons(actor, token, column);
     addTentacleHudButton(actor, token, column);
+    addStepHudButton(actor, token, column);
+    addCelerityHudButton(actor, token, column);
   }
 }
 

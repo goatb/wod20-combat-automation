@@ -105,7 +105,10 @@ export { sameDamage };
 
 /** Spirits have no health levels: damage comes off their Essence (world setting). */
 export function usesEssence(actor) {
-  return actor?.system?.settings?.variant === "spirit" && game.settings.get(MODULE_ID, "spiritEssence");
+  if (actor?.system?.settings?.variant !== "spirit" || !game.settings.get(MODULE_ID, "spiritEssence")) return false;
+  // Materialized (the Materialize charm switched on): physical, so damage goes on its health levels.
+  const materialize = actor.items?.find(i => i.type === "Power" && i.system?.type === "wod.types.charm" && /^materiali[sz]e/i.test(i.name.trim()));
+  return !materialize?.system?.isactive;
 }
 
 export const readEssence = actor => num(actor.system.advantages?.essence?.temporary);

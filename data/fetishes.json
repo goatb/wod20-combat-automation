@@ -1,0 +1,394 @@
+[
+ {
+  "name": "Apeskin",
+  "kind": "fetish",
+  "level": 1,
+  "gnosis": 6,
+  "summary": "While active (a day), the wearer takes no special silver damage in Homid form, but can't regenerate in that form, as if homid-born.",
+  "source": "W20 p. 221"
+ },
+ {
+  "name": "Harmony Flute",
+  "kind": "fetish",
+  "level": 1,
+  "gnosis": 5,
+  "summary": "Played (Performance roll) while active: aggressive creatures hearing it must make a Rage roll or stop fighting. Those without Rage can't resist. Listeners can still defend themselves.",
+  "source": "W20 p. 221"
+ },
+ {
+  "name": "Magpie's Swag",
+  "kind": "fetish",
+  "level": 1,
+  "gnosis": 5,
+  "summary": "A bag that holds three times its size and counts as one dedicated item. Can't hold working complex Weaver objects such as guns or laptops.",
+  "source": "W20 p. 221"
+ },
+ {
+  "name": "Mirrorshades",
+  "kind": "fetish",
+  "level": 1,
+  "gnosis": 7,
+  "summary": "While active, the Gauntlet counts as 2 lower for the wearer stepping sideways.",
+  "source": "W20 p. 222"
+ },
+ {
+  "name": "Nyx's Bangle",
+  "kind": "fetish",
+  "level": 1,
+  "gnosis": 6,
+  "summary": "At night, while active: +4 dice to Stealth; only the wearer's shining eyes give her away.",
+  "source": "W20 p. 222"
+ },
+ {
+  "name": "Truth Earring",
+  "kind": "fetish",
+  "level": 1,
+  "gnosis": 6,
+  "summary": "While active, it vibrates when the wearer hears a lie: spoken or sound-based deception is at +3 difficulty.",
+  "source": "W20 p. 222"
+ },
+ {
+  "name": "Cup of the Alicorn",
+  "kind": "fetish",
+  "level": 2,
+  "gnosis": 6,
+  "summary": "Neutralizes poison poured into it. A Gnosis roll against the poisoner's Intelligence + Science identifies the poison.",
+  "source": "W20 p. 222"
+ },
+ {
+  "name": "Chameleon Skin",
+  "kind": "fetish",
+  "level": 2,
+  "gnosis": 7,
+  "summary": "While active, works as the Gift: Camouflage in the environment the fetish is attuned to.",
+  "source": "W20 p. 223"
+ },
+ {
+  "name": "Dagger of Retribution",
+  "kind": "weapon",
+  "level": 2,
+  "gnosis": 5,
+  "summary": "Points toward a stolen item, or the thief if the owner knows their face or name. In combat it's a knife; lethal or aggravated at the wielder's choice (set the type on the weapon).",
+  "weapon": {
+   "difficulty": 4,
+   "bonus": 0,
+   "type": "lethal",
+   "silver": false,
+   "twohanded": false,
+   "ability": "melee"
+  },
+  "source": "W20 p. 223"
+ },
+ {
+  "name": "Dream Stealer",
+  "kind": "fetish",
+  "level": 2,
+  "gnosis": 5,
+  "summary": "Placed near a sleeper and activated, shows their dreams in the stone.",
+  "source": "W20 p. 223"
+ },
+ {
+  "name": "Spirit Tracer",
+  "kind": "fetish",
+  "level": 2,
+  "gnosis": 5,
+  "summary": "While active, pulls toward one chosen spirit.",
+  "source": "W20 p. 223"
+ },
+ {
+  "name": "Baneskin",
+  "kind": "fetish",
+  "level": 3,
+  "gnosis": 7,
+  "summary": "While active, Banes treat the wearer as one of their own until she acts against them. Doesn't fool Incarnae or greater spirits.",
+  "source": "W20 p. 223"
+ },
+ {
+  "name": "Beast Mask",
+  "kind": "fetish",
+  "level": 3,
+  "gnosis": 8,
+  "summary": "Worn and activated, the wearer becomes the masked animal, gaining its traits, but can't regenerate or change form until she takes it off.",
+  "source": "W20 p. 223"
+ },
+ {
+  "name": "D'siah",
+  "kind": "weapon",
+  "level": 3,
+  "gnosis": 6,
+  "summary": "Silent Strider crescent knife. Aggravated only against Wyrm-tainted creatures and spirits (lethal otherwise); Strength + 3 aggravated against Egypt's vampires and their minions. After a hit, activate (Gnosis roll) to drain a point of Gnosis, or Essence from a spirit.",
+  "weapon": {
+   "difficulty": 7,
+   "bonus": 0,
+   "type": "lethal",
+   "silver": false,
+   "twohanded": false,
+   "ability": "melee"
+  },
+  "source": "W20 p. 223"
+ },
+ {
+  "name": "Fang Dagger",
+  "kind": "weapon",
+  "level": 3,
+  "gnosis": 6,
+  "summary": "After a hit, activate it to double the damage successes before soak. Aggravated.",
+  "weapon": {
+   "difficulty": 4,
+   "bonus": 1,
+   "type": "aggravated",
+   "silver": false,
+   "twohanded": false,
+   "ability": "melee"
+  },
+  "source": "W20 p. 224"
+ },
+ {
+  "name": "Partridge Wing",
+  "kind": "fetish",
+  "level": 3,
+  "gnosis": 7,
+  "summary": "Swept in a circle around someone while they think of a memory, removes it. Often used to calm Delirious humans.",
+  "source": "W20 p. 224"
+ },
+ {
+  "name": "Phoebe's Veil",
+  "kind": "fetish",
+  "level": 3,
+  "gnosis": 7,
+  "summary": "At night, while active, the wearer vanishes for one minute per success: nothing can sense her but touch.",
+  "source": "W20 p. 224"
+ },
+ {
+  "name": "Sanctuary Chimes",
+  "kind": "fetish",
+  "level": 3,
+  "gnosis": 6,
+  "summary": "For a day after activation, no spirit can materialize within 100 feet unless invited.",
+  "source": "W20 p. 224"
+ },
+ {
+  "name": "Sun Whip",
+  "kind": "weapon",
+  "level": 3,
+  "gnosis": 7,
+  "summary": "Activated, it bursts into sunlight or flame against vampires: Strength + 4 aggravated against them. Strength + 1 lethal against anything else.",
+  "weapon": {
+   "difficulty": 7,
+   "bonus": 1,
+   "type": "lethal",
+   "silver": false,
+   "twohanded": false,
+   "ability": "melee"
+  },
+  "source": "W20 p. 224"
+ },
+ {
+  "name": "Wind Whistle",
+  "kind": "fetish",
+  "level": 3,
+  "gnosis": 5,
+  "summary": "For an hour, a freezing wind covers the user's (and pack's) tracks; pursuers lose a die from every roll while they keep chasing.",
+  "source": "W20 p. 224"
+ },
+ {
+  "name": "Feathered Cloak",
+  "kind": "fetish",
+  "level": 4,
+  "gnosis": 8,
+  "summary": "While active, the wearer flies at running speed horizontally, walking speed vertically, not both at once. Every ten minutes: Stamina + Athletics (difficulty 5) or land and rest.",
+  "source": "W20 p. 224"
+ },
+ {
+  "name": "Ironhammer",
+  "kind": "weapon",
+  "level": 4,
+  "gnosis": 5,
+  "summary": "Get of Fenris war hammer of silver-laced iron: aggravated, but Garou can soak it. Thrown up to 10 yards per Strength; it returns.",
+  "weapon": {
+   "difficulty": 6,
+   "bonus": 2,
+   "type": "aggravated",
+   "silver": false,
+   "twohanded": false,
+   "ability": "melee"
+  },
+  "source": "W20 p. 225"
+ },
+ {
+  "name": "Klaive",
+  "kind": "weapon",
+  "level": 4,
+  "gnosis": 6,
+  "summary": "Silver fetish dagger: aggravated, and werewolves can't soak it except in breed form. Carrying it costs 1 effective Gnosis.",
+  "weapon": {
+   "difficulty": 6,
+   "bonus": 2,
+   "type": "aggravated",
+   "silver": true,
+   "twohanded": false,
+   "ability": "melee"
+  },
+  "source": "W20 p. 223"
+ },
+ {
+  "name": "Labrys of Isthmene",
+  "kind": "weapon",
+  "level": 4,
+  "gnosis": 7,
+  "summary": "Black Fury double axe, two-handed (one-handed with Strength 6+). Activate for the Gift: Spirit of the Fray for the scene. Won't work for male Garou.",
+  "weapon": {
+   "difficulty": 7,
+   "bonus": 4,
+   "type": "aggravated",
+   "silver": false,
+   "twohanded": true,
+   "ability": "melee"
+  },
+  "source": "W20 p. 225"
+ },
+ {
+  "name": "Monkey Puzzle",
+  "kind": "fetish",
+  "level": 4,
+  "gnosis": 6,
+  "summary": "For a day, humans see the wearer as an ordinary human in any form (her actions aren't hidden).",
+  "source": "W20 p. 225"
+ },
+ {
+  "name": "Spirit Whistle",
+  "kind": "fetish",
+  "level": 4,
+  "gnosis": 8,
+  "summary": "Blown while active: spirits in front of the user must beat its activation roll with Gnosis or flee.",
+  "source": "W20 p. 225"
+ },
+ {
+  "name": "Personal Umbral Digital Application",
+  "kind": "fetish",
+  "level": 4,
+  "gnosis": 8,
+  "summary": "Glass Walker device that stores a performed rite (1 temporary Gnosis each) and runs it later at a tap. A failed execution loses the rite and the Gnosis.",
+  "source": "W20 p. 226"
+ },
+ {
+  "name": "Unbroken Cord",
+  "kind": "fetish",
+  "level": 4,
+  "gnosis": 6,
+  "summary": "The pack leader spends 1 Gnosis to share one Gift, skill, Rage or Gnosis with a packmate for a scene (up to her current Gnosis in packmates).",
+  "source": "W20 p. 226"
+ },
+ {
+  "name": "Grand Klaive",
+  "kind": "weapon",
+  "level": 5,
+  "gnosis": 7,
+  "summary": "Legendary silver sword: werewolves can't soak it except in breed form; aggravated to non-Garou. Carrying it costs 2 effective Gnosis. Often has a second spirit with its own power.",
+  "weapon": {
+   "difficulty": 7,
+   "bonus": 3,
+   "type": "aggravated",
+   "silver": true,
+   "twohanded": false,
+   "ability": "melee"
+  },
+  "source": "W20 p. 226"
+ },
+ {
+  "name": "Jarlhammer",
+  "kind": "weapon",
+  "level": 5,
+  "gnosis": 6,
+  "summary": "Two-handed Get hammer: silver damage, unsoakable to Garou. Thrown 5 yards per Strength (werewolves only). Each of the seven has its own power (Forge-Crusher, Grinding-Tooth, Spear-Chaser, Troll-Eater, Bright-Arm, Hag-Talon, Pain-Eagle).",
+  "weapon": {
+   "difficulty": 6,
+   "bonus": 3,
+   "type": "aggravated",
+   "silver": true,
+   "twohanded": true,
+   "ability": "melee"
+  },
+  "source": "W20 p. 225"
+ },
+ {
+  "name": "Runestones",
+  "kind": "fetish",
+  "level": 5,
+  "gnosis": 7,
+  "summary": "Divination tools: the vision's truth depends on successes; the Storyteller sets the difficulty by how complex the reading is.",
+  "source": "W20 p. 227"
+ },
+ {
+  "name": "Bane Arrows",
+  "kind": "talen",
+  "level": 1,
+  "gnosis": 4,
+  "summary": "Hit Banes automatically for three dice of aggravated damage.",
+  "source": "W20 p. 228"
+ },
+ {
+  "name": "Chiropteran Spies",
+  "kind": "talen",
+  "level": 1,
+  "gnosis": 6,
+  "summary": "Carved bats come alive to scout or spy for up to 12 hours, then crumble.",
+  "source": "W20 p. 228"
+ },
+ {
+  "name": "Death Dust",
+  "kind": "talen",
+  "level": 1,
+  "gnosis": 6,
+  "summary": "Sprinkled on a body dead less than a day, lets the user speak with its spirit.",
+  "source": "W20 p. 228"
+ },
+ {
+  "name": "Gaia's Breath",
+  "kind": "talen",
+  "level": 1,
+  "gnosis": 5,
+  "summary": "Sprinkled on a wound, heals up to four health levels, even aggravated.",
+  "source": "W20 p. 229"
+ },
+ {
+  "name": "Moon Glow",
+  "kind": "talen",
+  "level": 1,
+  "gnosis": 8,
+  "summary": "Carried on an Umbral journey, keeps incidental danger away until the destination. No protection from enemies hunting the user.",
+  "source": "W20 p. 229"
+ },
+ {
+  "name": "Moon Sign",
+  "kind": "talen",
+  "level": 1,
+  "gnosis": 5,
+  "summary": "Thrown before a werewolf or other Fera: Willpower (difficulty 7) or shift to animal form at once.",
+  "source": "W20 p. 229"
+ },
+ {
+  "name": "Nightshade",
+  "kind": "talen",
+  "level": 1,
+  "gnosis": 5,
+  "summary": "Drunk, turns the user to shadow for an hour: nearly invisible in darkness, spotted only by someone actively searching.",
+  "source": "W20 p. 222"
+ },
+ {
+  "name": "Wind Snorkel",
+  "kind": "talen",
+  "level": 1,
+  "gnosis": 3,
+  "summary": "Lets the user breathe anywhere (underwater, underground) while it's in her mouth.",
+  "source": "W20 p. 229"
+ },
+ {
+  "name": "Wyrm Scale",
+  "kind": "talen",
+  "level": 1,
+  "gnosis": 8,
+  "summary": "Activated near servants of the Wyrm, forces them into their true forms, then burns up.",
+  "source": "W20 p. 229"
+ }
+]

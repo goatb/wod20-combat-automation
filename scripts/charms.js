@@ -1,5 +1,8 @@
 import { MODULE_ID } from "./config.js";
-import { readEssence, writeEssence } from "./health.js";
+import { readEssence, writeEssence, readDamage, writeDamage } from "./health.js";
+import { rollPool } from "./dice.js";
+import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
+import { toggleMaterialize } from "./umbra.js";
 
 const t = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
 const num = v => {
@@ -20,6 +23,8 @@ const BY_NAME = [
   [/^armou?r$/i, { effect: "armor", essence: 2 }],
   [/^city tree.s trunk/i, { effect: "armor", essence: 2, passiveSoak: 8 }],
   [/^freeze/i, { effect: "area", essence: 0, damage: "aggravated", lowerRage: true }],
+  [/^healing$/i, { effect: "heal", essence: 0 }],
+  [/^materiali[sz]e/i, { effect: "materialize", essence: 0 }],
   [/^umbraquake/i, { effect: "area", essence: 0, damage: "bashing", halfRage: true, note: "WCA.Area.QuakeNote" }]
 ];
 
@@ -86,6 +91,25 @@ export function renderCharmButtons(sheet, root, { startBlast, startArea }) {
         toggleCharm(actor, item);
       });
     }
+    else if (auto.effect === "materialize") {
+      a.innerHTML = `<i class="icon fa-solid fa-${item.system.isactive ? "person" : "ghost"}"></i>`;
+      a.title = t(item.system.isactive ? "WCA.Materialize.HintOff" : "WCA.Materialize.HintOn");
+      if (item.system.isactive) a.classList.add("active");
+      a.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleMaterialize(actor, item);
+      });
+    }
+    else if (auto.effect === "heal") {
+      a.innerHTML = `<i class="icon fa-solid fa-hand-holding-heart"></i>`;
+      a.title = t("WCA.Heal.CharmHint");
+      a.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        healCharm({ actor, item, token: sheet.token?.object ?? null });
+      });
+    }
     else if (auto.effect === "area") {
       a.innerHTML = `<i class="icon fa-solid fa-circle-radiation"></i>`;
       a.title = t("WCA.Charm.AreaHint");
@@ -107,6 +131,92 @@ export function renderCharmButtons(sheet, root, { startBlast, startArea }) {
     chat.before(a);
   }
 }
+
+/* -------------------------------------------- */
+/*  Healing (W20 p. 367)                        */
+/* -------------------------------------------- */
+
+const HEAL_ORDER = { lethal: ["lethal", "bashing"], aggravated: ["aggravated", "lethal", "bashing"] };
+
+/** Heal up to `levels` health levels, worst first. Lethal mode can't touch aggravated wounds. */
+export function healedDamage(damage, levels, mode) {
+  const after = { ...damage };
+  let left = levels;
+  for (const k of HEAL_ORDER[mode] ?? HEAL_ORDER.lethal) {
+    const n = Math.min(left, after[k]);
+    after[k] -= n;
+    left -= n;
+  }
+  return { after, healed: levels - left };
+}
+
+async function writeHealing(actorUuid, damage) {
+  const actor = fromUuidSync(actorUuid);
+  if (actor) await writeDamage(actor, damage);
+}
+
+function healModeDialog(actor) {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = v => { if (!done) { done = true; resolve(v); } };
+    new Dialog({
+      title: t("WCA.Heal.CharmTitle", { name: actor.name }),
+      content: `<p>${t("WCA.Heal.CharmAsk")}</p>`,
+      buttons: {
+        lethal: { icon: '<i class="fa-solid fa-droplet"></i>', label: t("WCA.Heal.ModeLethal"), callback: () => finish("lethal") },
+        aggravated: { icon: '<i class="fa-solid fa-fire"></i>', label: t("WCA.Heal.ModeAggravated"), callback: () => finish("aggravated") }
+      },
+      default: "lethal",
+      close: () => finish(null)
+    }, { classes: ["dialog", "wca-dialog"] }).render(true);
+  });
+}
+
+/**
+ * Healing charm: roll Gnosis (6 for lethal, 8 for aggravated); on a success each targeted token
+ * heals health levels equal to the spirit's Gnosis. Once per scene per target: in combat, a target
+ * this charm already healed is skipped.
+ */
+export async function healCharm({ actor, item, token = null }) {
+  if (!actor?.isOwner || !item) return null;
+  const targets = [...game.user.targets].map(tk => tk.actor ? { tk, actor: tk.actor } : null).filter(Boolean);
+  if (!targets.length) return ui.notifications.warn(t("WCA.Heal.NoTarget")), null;
+  const mode = await healModeDialog(actor);
+  if (!mode) return null;
+  const gnosis = num(actor.system.advantages?.gnosis?.permanent);
+  const difficulty = mode === "aggravated" ? 8 : 6;
+
+  const sceneKey = game.combat?.id ?? null;
+  const used = sceneKey ? (item.getFlag(MODULE_ID, "healed")?.[sceneKey] ?? []) : [];
+  const { roll, result } = await rollPool({ dice: gnosis, difficulty });
+  const lines = [t("WCA.Heal.CharmRoll", { name: actor.name, charm: item.name, dice: gnosis, diff: difficulty, n: result.total })];
+  const healedNow = [];
+  for (const { tk, actor: target } of targets) {
+    if (target.system?.settings?.variant === "spirit") { lines.push(t("WCA.Heal.NotSpirit", { name: tk.name })); continue; }
+    if (used.includes(target.uuid)) { lines.push(t("WCA.Heal.Already", { name: tk.name })); continue; }
+    if (result.total < 1) continue;
+    const before = readDamage(target.system);
+    const { after, healed } = healedDamage(before, gnosis, mode);
+    healedNow.push(target.uuid);
+    if (!healed) { lines.push(t("WCA.Heal.CharmNothing", { name: tk.name })); continue; }
+    if (target.isOwner) await writeDamage(target, after);
+    else if (hasRelay()) await asGM("healCharm", target.uuid, after);
+    else { lines.push(t("WCA.Heal.NoRelay", { name: tk.name })); continue; }
+    lines.push(t("WCA.Heal.CharmHealed", { name: tk.name, n: healed }));
+  }
+  if (result.total < 1) lines.push(t("WCA.Heal.CharmFailed"));
+  if (sceneKey && healedNow.length) await item.setFlag(MODULE_ID, "healed", { [sceneKey]: [...used, ...healedNow] });
+  const faces = (result.dice ?? []).map(d => `<span class="wca-die">${d.value ?? d}</span>`).join(" ");
+  const chatData = {
+    content: `<div class="wca-card wca-heal"><p>${lines.join("</p><p>")}</p><p>${faces}</p></div>`,
+    speaker: ChatMessage.getSpeaker({ actor, token: token?.document ?? null }),
+    rolls: roll ? [roll] : []
+  };
+  if (roll && !game.dice3d) chatData.sound = CONFIG.sounds.dice;
+  return ChatMessage.create(chatData);
+}
+
+setSocketHandlers({ healCharm: writeHealing });
 
 /* -------------------------------------------- */
 /*  Compendium import                           */

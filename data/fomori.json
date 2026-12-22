@@ -1,0 +1,782 @@
+[
+ {
+  "name": "Enticer",
+  "actorType": "Mortal",
+  "source": "Book of the Wyrm p. 130",
+  "attributes": {
+   "strength": 1,
+   "dexterity": 2,
+   "stamina": 2,
+   "charisma": 6,
+   "manipulation": 6,
+   "appearance": 6,
+   "perception": 3,
+   "intelligence": 3,
+   "wits": 3
+  },
+  "abilities": {
+   "alertness": 2,
+   "athletics": 2,
+   "brawl": 1,
+   "drive": 1,
+   "empathy": 3,
+   "etiquette": 3,
+   "expression": 2,
+   "firearms": 2,
+   "performance": 3,
+   "subterfuge": 3
+  },
+  "willpower": 5,
+  "rage": 0,
+  "gnosis": 0,
+  "powers": [
+   {
+    "name": "Claws and Fangs",
+    "summary": "Claw and bite for Strength + 1 aggravated (added as natural weapons)."
+   },
+   {
+    "name": "Addictive Presence",
+    "summary": "After a scene together: 1 Willpower, Manipulation + Subterfuge vs the target's Wits + Primal-Urge (difficulty 6): the target becomes addicted to the Enticer."
+   },
+   {
+    "name": "Siren's Veil",
+    "summary": "+2 to Social Attributes; Appearance + Empathy vs the target's Willpower to look like their ideal partner."
+   }
+  ],
+  "weapons": [
+   {
+    "name": "Claws",
+    "bonus": 1,
+    "type": "aggravated"
+   },
+   {
+    "name": "Fangs",
+    "bonus": 1,
+    "type": "aggravated"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "name": "Flesh Pack (alpha)",
+  "actorType": "Mortal",
+  "source": "Book of the Wyrm p. 132",
+  "attributes": {
+   "strength": 3,
+   "dexterity": 2,
+   "stamina": 3,
+   "charisma": 1,
+   "manipulation": 1,
+   "appearance": 1,
+   "perception": 3,
+   "intelligence": 1,
+   "wits": 3
+  },
+  "abilities": {
+   "alertness": 3,
+   "athletics": 2,
+   "brawl": 3,
+   "intimidation": 3,
+   "melee": 2,
+   "stealth": 3
+  },
+  "willpower": 4,
+  "rage": 0,
+  "gnosis": 0,
+  "powers": [
+   {
+    "name": "Claws and Fangs",
+    "summary": "Claw and bite for Strength + 1 aggravated (added as natural weapons)."
+   },
+   {
+    "name": "Extra Speed",
+    "summary": "One extra action per turn without splitting the pool; moves 1.5 times as fast."
+   },
+   {
+    "name": "Immunity to the Delirium",
+    "summary": "Sees werewolves in Crinos without the Delirium."
+   },
+   {
+    "name": "Regeneration",
+    "summary": "Heals like a Garou."
+   }
+  ],
+  "weapons": [
+   {
+    "name": "Claws",
+    "bonus": 1,
+    "type": "aggravated"
+   },
+   {
+    "name": "Fangs",
+    "bonus": 1,
+    "type": "aggravated"
+   }
+  ],
+  "note": "The alpha is the only one that spreads the infection."
+ },
+ {
+  "name": "Flesh Pack (beta)",
+  "actorType": "Mortal",
+  "source": "Book of the Wyrm p. 132",
+  "attributes": {
+   "strength": 3,
+   "dexterity": 2,
+   "stamina": 3,
+   "charisma": 1,
+   "manipulation": 1,
+   "appearance": 1,
+   "perception": 3,
+   "intelligence": 1,
+   "wits": 3
+  },
+  "abilities": {
+   "alertness": 3,
+   "athletics": 2,
+   "brawl": 3,
+   "intimidation": 3,
+   "melee": 2,
+   "stealth": 3
+  },
+  "willpower": 4,
+  "rage": 0,
+  "gnosis": 0,
+  "powers": [
+   {
+    "name": "Extra Speed",
+    "summary": "One extra action per turn without splitting the pool; moves 1.5 times as fast."
+   },
+   {
+    "name": "Immunity to the Delirium",
+    "summary": "Sees werewolves in Crinos without the Delirium."
+   },
+   {
+    "name": "Regeneration",
+    "summary": "Heals like a Garou."
+   }
+  ],
+  "weapons": [],
+  "note": "Betas die to protect their alpha."
+ },
+ {
+  "name": "Freakfoot",
+  "actorType": "Mortal",
+  "source": "Book of the Wyrm p. 133",
+  "attributes": {
+   "strength": 3,
+   "dexterity": 5,
+   "stamina": 3,
+   "charisma": 1,
+   "manipulation": 1,
+   "appearance": 1,
+   "perception": 2,
+   "intelligence": 1,
+   "wits": 3
+  },
+  "abilities": {
+   "athletics": 4,
+   "brawl": 3,
+   "primalurge": 1,
+   "stealth": 4
+  },
+  "willpower": 2,
+  "rage": 0,
+  "gnosis": 0,
+  "powers": [
+   {
+    "name": "Immunity to the Delirium",
+    "summary": "Sees werewolves in Crinos without the Delirium."
+   },
+   {
+    "name": "Malleate",
+    "summary": "After a piercing natural attack and 1 Willpower, warps the victim's flesh."
+   },
+   {
+    "name": "Fangs",
+    "summary": "Bite for Strength + 1 aggravated."
+   },
+   {
+    "name": "Rat Head",
+    "summary": "Can squeeze through any gap its head fits through."
+   },
+   {
+    "name": "Slobbersnot",
+    "summary": "Coated in slime that makes it hard to grab."
+   }
+  ],
+  "weapons": [
+   {
+    "name": "Fangs",
+    "bonus": 1,
+    "type": "aggravated"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "name": "Hollow Man",
+  "actorType": "Mortal",
+  "source": "Book of the Wyrm p. 135",
+  "attributes": {
+   "strength": 3,
+   "dexterity": 3,
+   "stamina": 2,
+   "charisma": 2,
+   "manipulation": 3,
+   "appearance": 1,
+   "perception": 3,
+   "intelligence": 4,
+   "wits": 3
+  },
+  "abilities": {
+   "alertness": 3,
+   "athletics": 3,
+   "brawl": 3,
+   "expression": 2,
+   "firearms": 2,
+   "intimidation": 4,
+   "occult": 3,
+   "primalurge": 4,
+   "stealth": 2,
+   "subterfuge": 3,
+   "survival": 3
+  },
+  "willpower": 8,
+  "rage": 0,
+  "gnosis": 0,
+  "powers": [
+   {
+    "name": "Immunity to the Delirium",
+    "summary": "Sees werewolves in Crinos without the Delirium."
+   },
+   {
+    "name": "Regeneration",
+    "summary": "Heals like a Garou."
+   },
+   {
+    "name": "Colony Powers",
+    "summary": "A body hollowed out and filled with vermin; see the sidebar in the book."
+   },
+   {
+    "name": "Dispersion",
+    "summary": "Breaks apart into its swarm."
+   },
+   {
+    "name": "Prolonged Life",
+    "summary": "Doesn't age."
+   }
+  ],
+  "weapons": [],
+  "note": "Regeneration needs animals nearby to replace lost parts."
+ },
+ {
+  "name": "Normalite",
+  "actorType": "Mortal",
+  "source": "Book of the Wyrm p. 135",
+  "attributes": {
+   "strength": 3,
+   "dexterity": 4,
+   "stamina": 3,
+   "charisma": 1,
+   "manipulation": 1,
+   "appearance": 1,
+   "perception": 3,
+   "intelligence": 2,
+   "wits": 3
+  },
+  "abilities": {
+   "alertness": 3,
+   "brawl": 3,
+   "intimidation": 4,
+   "primalurge": 2,
+   "stealth": 2
+  },
+  "willpower": 3,
+  "rage": 0,
+  "gnosis": 0,
+  "powers": [
+   {
+    "name": "Homogeneity",
+    "summary": "Willpower and Manipulation + Intimidation (difficulty 7) vs the target's Willpower (7): suppresses a supernatural creature's nature."
+   },
+   {
+    "name": "Immunity to the Delirium",
+    "summary": "Sees werewolves in Crinos without the Delirium."
+   },
+   {
+    "name": "Venomous Bite",
+    "summary": "Its bite carries poison."
+   },
+   {
+    "name": "Sense the Unnatural",
+    "summary": "Senses supernatural beings nearby."
+   }
+  ],
+  "weapons": [],
+  "note": ""
+ },
+ {
+  "name": "Shadowfiend",
+  "actorType": "Mortal",
+  "source": "Book of the Wyrm p. 136",
+  "attributes": {
+   "strength": 3,
+   "dexterity": 6,
+   "stamina": 3,
+   "charisma": 2,
+   "manipulation": 2,
+   "appearance": 1,
+   "perception": 4,
+   "intelligence": 2,
+   "wits": 4
+  },
+  "abilities": {
+   "alertness": 3,
+   "athletics": 4,
+   "brawl": 1,
+   "firearms": 2,
+   "investigation": 3,
+   "melee": 4,
+   "stealth": 5,
+   "subterfuge": 3
+  },
+  "willpower": 6,
+  "rage": 0,
+  "gnosis": 0,
+  "powers": [
+   {
+    "name": "Chameleon Coloration",
+    "summary": "Changes color to blend in (a turn to activate)."
+   },
+   {
+    "name": "Darksight",
+    "summary": "Sees in total darkness; blinded by sudden bright light for a turn per Perception."
+   },
+   {
+    "name": "Immunity to the Delirium",
+    "summary": "Sees werewolves in Crinos without the Delirium."
+   },
+   {
+    "name": "Shadowplay",
+    "summary": "Works with shadows to hide and strike."
+   },
+   {
+    "name": "Silent Aura",
+    "summary": "Wits + Stealth (difficulty 6): silences everything within 15 feet."
+   }
+  ],
+  "weapons": [],
+  "note": ""
+ },
+ {
+  "name": "Son of Typhon",
+  "actorType": "Mortal",
+  "source": "Book of the Wyrm p. 137",
+  "attributes": {
+   "strength": 3,
+   "dexterity": 3,
+   "stamina": 4,
+   "charisma": 4,
+   "manipulation": 5,
+   "appearance": 4,
+   "perception": 2,
+   "intelligence": 4,
+   "wits": 3
+  },
+  "abilities": {
+   "academics": 2,
+   "athletics": 3,
+   "brawl": 2,
+   "computer": 2,
+   "drive": 2,
+   "empathy": 2,
+   "etiquette": 3,
+   "firearms": 2,
+   "intimidation": 3,
+   "leadership": 3,
+   "melee": 1,
+   "subterfuge": 3
+  },
+  "willpower": 5,
+  "rage": 0,
+  "gnosis": 0,
+  "powers": [
+   {
+    "name": "Armored Skin",
+    "summary": "Soaks and heals lethal damage as if it were bashing."
+   },
+   {
+    "name": "Immunity to the Delirium",
+    "summary": "Sees werewolves in Crinos without the Delirium."
+   },
+   {
+    "name": "Disguise",
+    "summary": "Looks exactly as it did before possession; can drop the disguise."
+   },
+   {
+    "name": "Tongue of Typhon",
+    "summary": "As the Homid Gift: Persuasion."
+   }
+  ],
+  "weapons": [],
+  "note": ""
+ },
+ {
+  "name": "Toad",
+  "actorType": "Mortal",
+  "source": "Book of the Wyrm p. 138",
+  "attributes": {
+   "strength": 3,
+   "dexterity": 2,
+   "stamina": 4,
+   "charisma": 2,
+   "manipulation": 4,
+   "appearance": 1,
+   "perception": 3,
+   "intelligence": 3,
+   "wits": 3
+  },
+  "abilities": {
+   "alertness": 3,
+   "brawl": 2,
+   "intimidation": 3,
+   "larceny": 2,
+   "stealth": 2,
+   "subterfuge": 4
+  },
+  "willpower": 5,
+  "rage": 0,
+  "gnosis": 0,
+  "powers": [
+   {
+    "name": "Immunity to the Delirium",
+    "summary": "Sees werewolves in Crinos without the Delirium."
+   },
+   {
+    "name": "Barbed Tongue",
+    "summary": "Like Frog Tongue and Lashing Tail together: grabs targets two yards away or cuts them with its tip."
+   }
+  ],
+  "weapons": [],
+  "note": ""
+ },
+ {
+  "name": "Thunderwyrm (30-foot)",
+  "actorType": "Creature",
+  "source": "Book of the Wyrm p. 153",
+  "attributes": {
+   "strength": 8,
+   "dexterity": 4,
+   "stamina": 8,
+   "charisma": 0,
+   "manipulation": 0,
+   "appearance": 0,
+   "perception": 3,
+   "intelligence": 1,
+   "wits": 2
+  },
+  "abilities": {
+   "athletics": 5,
+   "brawl": 5
+  },
+  "willpower": 5,
+  "rage": 0,
+  "gnosis": 0,
+  "powers": [],
+  "weapons": [
+   {
+    "name": "Bite",
+    "bonus": 3,
+    "type": "aggravated"
+   }
+  ],
+  "note": "Grows bigger and stronger with no known limit. Can't dodge."
+ },
+ {
+  "name": "Heart Eater",
+  "actorType": "Creature",
+  "source": "Book of the Wyrm p. 153",
+  "attributes": {
+   "strength": 3,
+   "dexterity": 3,
+   "stamina": 2,
+   "charisma": 5,
+   "manipulation": 5,
+   "appearance": 0,
+   "perception": 4,
+   "intelligence": 3,
+   "wits": 4
+  },
+  "abilities": {
+   "alertness": 3,
+   "athletics": 2,
+   "brawl": 2,
+   "empathy": 5,
+   "expression": 4,
+   "performance": 5,
+   "subterfuge": 5
+  },
+  "willpower": 7,
+  "rage": 5,
+  "gnosis": 8,
+  "powers": [
+   {
+    "name": "Body Barbs",
+    "summary": "Barbed punches and kicks: +2 damage dice."
+   },
+   {
+    "name": "Extra Limbs",
+    "summary": "+3 dice to grapple."
+   },
+   {
+    "name": "Clean Scent",
+    "summary": "1 Gnosis a scene hides its Wyrm-taint."
+   },
+   {
+    "name": "Empathy",
+    "summary": "Wits + Empathy (difficulty 5) reveals whom someone loves."
+   },
+   {
+    "name": "Sting",
+    "summary": "Strength + 1 lethal sting."
+   }
+  ],
+  "weapons": [
+   {
+    "name": "Bite",
+    "bonus": 3,
+    "type": "lethal"
+   },
+   {
+    "name": "Tentacle",
+    "bonus": 0,
+    "type": "bashing"
+   },
+   {
+    "name": "Sting",
+    "bonus": 1,
+    "type": "lethal"
+   }
+  ],
+  "note": "Wears its victims' skins; uses the skin's Appearance."
+ },
+ {
+  "name": "Skull Pig",
+  "actorType": "Creature",
+  "source": "Book of the Wyrm p. 154",
+  "attributes": {
+   "strength": 7,
+   "dexterity": 4,
+   "stamina": 8,
+   "charisma": 0,
+   "manipulation": 0,
+   "appearance": 0,
+   "perception": 2,
+   "intelligence": 1,
+   "wits": 3
+  },
+  "abilities": {
+   "alertness": 2,
+   "athletics": 5,
+   "brawl": 5,
+   "intimidation": 4,
+   "primalurge": 3,
+   "stealth": 2,
+   "survival": 4
+  },
+  "willpower": 3,
+  "rage": 5,
+  "gnosis": 0,
+  "powers": [
+   {
+    "name": "Regeneration",
+    "summary": "Heals like a Garou."
+   }
+  ],
+  "weapons": [
+   {
+    "name": "Tusks",
+    "bonus": 3,
+    "type": "lethal"
+   }
+  ],
+  "note": "Health: OK, OK, -1, -1, -1, -2, -2, -2, -5, Incapacitated. Eating Wyrm-tainted bones raises its Intelligence."
+ },
+ {
+  "name": "Bloodbat",
+  "actorType": "Creature",
+  "source": "Book of the Wyrm p. 167",
+  "attributes": {
+   "strength": 3,
+   "dexterity": 7,
+   "stamina": 4,
+   "charisma": 0,
+   "manipulation": 2,
+   "appearance": 0,
+   "perception": 4,
+   "intelligence": 1,
+   "wits": 4
+  },
+  "abilities": {
+   "alertness": 4,
+   "athletics": 2,
+   "brawl": 3,
+   "intimidation": 3,
+   "primalurge": 2,
+   "stealth": 5,
+   "subterfuge": 3
+  },
+  "willpower": 4,
+  "rage": 5,
+  "gnosis": 0,
+  "powers": [
+   {
+    "name": "Regeneration",
+    "summary": "Heals like a Garou."
+   },
+   {
+    "name": "Burning Blood",
+    "summary": "Anyone who bites it takes three dice of aggravated damage."
+   },
+   {
+    "name": "Terrifying Shriek",
+    "summary": "A shriek that terrifies those who hear it."
+   }
+  ],
+  "weapons": [
+   {
+    "name": "Bite",
+    "bonus": 1,
+    "type": "aggravated"
+   },
+   {
+    "name": "Wing Swipe",
+    "bonus": 1,
+    "type": "lethal"
+   }
+  ],
+  "note": "Health: OK, OK, -1, -1, -2, -2, -5, Incapacitated."
+ },
+ {
+  "name": "War Wolf",
+  "actorType": "Creature",
+  "source": "Book of the Wyrm p. 167",
+  "attributes": {
+   "strength": 4,
+   "dexterity": 4,
+   "stamina": 4,
+   "charisma": 1,
+   "manipulation": 1,
+   "appearance": 1,
+   "perception": 3,
+   "intelligence": 1,
+   "wits": 2
+  },
+  "abilities": {
+   "alertness": 3,
+   "athletics": 4,
+   "brawl": 2,
+   "primalurge": 3,
+   "stealth": 3,
+   "survival": 4
+  },
+  "willpower": 6,
+  "rage": 8,
+  "gnosis": 0,
+  "powers": [
+   {
+    "name": "Immunity to the Delirium",
+    "summary": "Sees werewolves in Crinos without the Delirium."
+   },
+   {
+    "name": "Regeneration",
+    "summary": "Heals like a Garou."
+   },
+   {
+    "name": "Shapeshifting",
+    "summary": "Lupus to Crinos and back, instantly: Crinos is Strength 7, Dexterity 3, Stamina 5."
+   }
+  ],
+  "weapons": [
+   {
+    "name": "Claws",
+    "bonus": 1,
+    "type": "aggravated"
+   },
+   {
+    "name": "Fangs",
+    "bonus": 1,
+    "type": "aggravated"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "name": "Inquisitor",
+  "actorType": "Creature",
+  "source": "Book of the Wyrm p. 176",
+  "attributes": {
+   "strength": 6,
+   "dexterity": 6,
+   "stamina": 6,
+   "charisma": 3,
+   "manipulation": 3,
+   "appearance": 2,
+   "perception": 6,
+   "intelligence": 6,
+   "wits": 6
+  },
+  "abilities": {
+   "alertness": 4,
+   "athletics": 4,
+   "awareness": 4,
+   "brawl": 4,
+   "dodge": 4,
+   "empathy": 4,
+   "expression": 4,
+   "intimidation": 4,
+   "leadership": 4,
+   "streetwise": 4,
+   "subterfuge": 4,
+   "animalken": 4,
+   "drive": 4,
+   "etiquette": 4,
+   "firearms": 4,
+   "melee": 4,
+   "performance": 4,
+   "stealth": 4,
+   "survival": 4,
+   "technology": 4,
+   "computer": 4,
+   "enigmas": 4,
+   "investigation": 4,
+   "law": 4,
+   "medicine": 4,
+   "occult": 4,
+   "science": 4
+  },
+  "willpower": 10,
+  "rage": 5,
+  "gnosis": 5,
+  "powers": [
+   {
+    "name": "Armor",
+    "summary": "As the spirit Charm; costs 1 Gnosis."
+   },
+   {
+    "name": "Control Electrical Systems",
+    "summary": "As the spirit Charm; costs 1 Gnosis."
+   },
+   {
+    "name": "Cyber-Senses",
+    "summary": "As the Glass Walker Gift."
+   },
+   {
+    "name": "Mind Probe",
+    "summary": "Metal filaments pierce a victim's skull to read the mind."
+   }
+  ],
+  "weapons": [],
+  "note": "All Abilities but Primal-Urge and Rituals at 4."
+ }
+]

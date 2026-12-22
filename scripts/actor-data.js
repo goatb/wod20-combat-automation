@@ -189,7 +189,7 @@ export function attackPool(actor, weapon) {
   if (weapon.attack.accuracy) parts.push({ label: game.i18n.localize("WCA.Card.Accuracy"), value: weapon.attack.accuracy });
   // V20: each dot of Celerity adds a die to every Dexterity roll.
   // (a tentacle's Dexterity already has Celerity in it)
-  const cel = weapon.attack.attribute === "dexterity" && !weapon.tentacle ? celerity(actor) : 0;
+  const cel = weapon.attack.attribute === "dexterity" && !weapon.tentacle ? celerityDice(actor) : 0;
   if (cel) parts.push({ label: game.i18n.localize("WCA.Disc.Celerity"), value: cel });
 
   const wp = woundPenalty(actor);
@@ -267,7 +267,7 @@ export function defensePool(actor, kind) {
   const abil = getAbility(actor, abilityKey);
   const parts = [{ label: dex.label, value: dex.value }, { label: abil.label, value: abil.value }];
   // V20: each dot of Celerity adds a die to every Dexterity roll.
-  const cel = celerity(actor);
+  const cel = celerityDice(actor);
   if (cel) parts.push({ label: game.i18n.localize("WCA.Disc.Celerity"), value: cel });
   parts.push(...woundPart(actor));
   const diffBonus = sumBonuses(actor, "attribute_diff", ["dexterity"]) + sumBonuses(actor, "ability_diff", abilityKeys(abilityKey));
@@ -290,6 +290,15 @@ export function disciplineRating(actor, name) {
 export const fortitude = actor => disciplineRating(actor, "fortitude");
 export const potence = actor => disciplineRating(actor, "potence");
 export const celerity = actor => disciplineRating(actor, "celerity");
+
+/** Celerity dice for Dexterity rolls: dots spent on extra actions this round don't count (V20 p. 150). */
+export function celerityDice(actor) {
+  const cel = celerity(actor);
+  const f = actor?.getFlag?.(MODULE_ID, "celerity");
+  const combat = game.combat;
+  const used = combat?.started && f && f.combatId === combat.id && f.round === combat.round ? (parseInt(f.n) || 0) : 0;
+  return Math.max(0, cel - used);
+}
 
 /** Active shapeshifter form key (homid, glabro, crinos, hispo, lupus), or null for actors without forms. */
 export function activeForm(actor) {

@@ -87,3 +87,8 @@
 .wca-charm.active i {
   color: var(--color-text-hyperlink, #ff6400);
 }
+
+/* Talen use button on the gear tab */
+.wca-talen-use { flex: 0 0 auto; margin: 0 4px; cursor: pointer; opacity: 0.8; }
+.wca-talen-use:hover { opacity: 1; text-shadow: 0 0 6px var(--color-shadow-primary, #ff6400); }
+.control-icon.wca-hud-celerity.active { border-color: #c9a227; }

@@ -227,3 +227,17 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] Drag it onto a scene twice: two unlinked tokens. Blast and Freeze buttons work from the token sheet.
 - [ ] Fenris' War-Avatar: Rage 20 and Willpower 15 kept (not cut to 10).
 - [ ] Run the import again: same 52, "52 old copies replaced", a hand-made actor in the pack is untouched.
+
+## 0.14.0
+- [ ] Import spirits: 103 in the pack (Umbra and Book of the Wyrm spirits too).
+- [ ] Water Elemental, Healing: target a wounded PC, pick Aggravated: Gnosis rolled at 8, PC heals 10 levels worst-first. Again in the same combat: "already healed".
+- [ ] Spirit with Materialize, scene Gauntlet 9: refused. Gauntlet 4: ghost icon turns to person; an attack now marks its health track, not Essence. Click again: Essence again.
+- [ ] Scene config shows a Gauntlet field; set 6.
+- [ ] Werewolf token HUD: door button. Roll: card says the difficulty, successes and the crossing time. With Mirrorshades active: difficulty 4.
+- [ ] Import fetishes, rites, fomori: three compendiums (40, 53, 15).
+- [ ] Drag Gaia's Breath to a werewolf: wand button on the gear tab. Spend Gnosis: Gnosis -1, talen gone, chat note.
+- [ ] Drag Klaive: attack card Str+2 aggravated; against a werewolf: no Stamina soak (silver).
+- [ ] Rite of Binding on a sheet: click rolls Willpower at 7.
+- [ ] Enticer from the pack: sheet has its Attributes and Abilities, Claws attack works.
+- [ ] Vampire with Celerity 3 in combat: bolt button, take 2: blood -2, two "(Celerity n)" turns at the end of the tracker, Dexterity attacks get only +1 Celerity die this round. Next round: those turns gone.
+- [ ] Two vampires with extra actions: the higher initiative's extra turn comes first; all first extra actions before any second ones.

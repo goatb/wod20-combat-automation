@@ -13,6 +13,9 @@ import { registerObtenebrationHooks } from "./obtenebration.js";
 import "./tentacles.js";
 import { importCharms } from "./charms.js";
 import { importSpirits } from "./spirits.js";
+import { importFetishes, importRites, importFomori, importLore } from "./compendiums.js";
+import { onRenderSceneConfig, stepSideways, useTalen } from "./umbra.js";
+import { registerCelerityHooks, celerityActions } from "./celerity.js";
 import { log } from "./logger.js";
 
 /** Resolve the weapon argument of the API: an Item, an item id, or an item name. */
@@ -45,6 +48,13 @@ const api = {
   importCharms,
   /** Build or refresh the world compendium of W20 spirit statlines (GM). */
   importSpirits,
+  /** Fetishes and talens, rites, fomori compendiums (GM). */
+  importFetishes, importRites, importFomori, importLore,
+  /** Gnosis vs the Gauntlet, with the crossing time. */
+  stepSideways,
+  useTalen,
+  /** Spend blood for Celerity extra actions this turn. */
+  celerityActions,
   /** A spirit's Blast charm: { actor, item, token, targets }. */
   blast: startCharmBlast,
   /** Freeze / Umbraquake: { actor, item, token }. */
@@ -69,6 +79,7 @@ Hooks.once("setup", () => {
   if (game.system.id !== "worldofdarkness" || !isEnabled()) return;
   registerAltClickTargeting();
   registerCelerityInitiative();
+  registerCelerityHooks();
   registerUnlockedSheets();
 });
 
@@ -85,6 +96,7 @@ Hooks.once("ready", () => {
   Hooks.on("renderActorSheet", onRenderActorSheet);
   Hooks.on("renderItemSheet", onRenderItemSheet);
   Hooks.on("renderTokenHUD", onRenderTokenHUD);
+  Hooks.on("renderSceneConfig", onRenderSceneConfig);
 });
 
 // socketlib fires this during setup; registering at load time is its documented pattern.

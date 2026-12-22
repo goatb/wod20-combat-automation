@@ -1,0 +1,784 @@
+[
+ {
+  "name": "Bioweapon",
+  "group": "Umbra: Banes",
+  "willpower": 4,
+  "rage": 6,
+  "gnosis": 6,
+  "essence": 16,
+  "source": "W20 Umbra p. 121",
+  "charms": [
+   "Corruption",
+   "Possession"
+  ]
+ },
+ {
+  "name": "Blood Currency",
+  "group": "Umbra: Banes",
+  "willpower": 7,
+  "rage": 4,
+  "gnosis": 9,
+  "essence": 20,
+  "source": "W20 Umbra p. 122",
+  "charms": [
+   "Blighted Touch",
+   "Control Electrical Systems",
+   "Corruption",
+   "Possession"
+  ]
+ },
+ {
+  "name": "Consciousness",
+  "group": "Umbra: Banes",
+  "willpower": 6,
+  "rage": 2,
+  "gnosis": 8,
+  "essence": 16,
+  "source": "W20 Umbra p. 123",
+  "charms": [
+   "Incite Frenzy"
+  ]
+ },
+ {
+  "name": "Flame War",
+  "group": "Umbra: Banes",
+  "willpower": 4,
+  "rage": 7,
+  "gnosis": 6,
+  "essence": 17,
+  "source": "W20 Umbra p. 123",
+  "charms": [
+   "Blast",
+   "Brother Against Brother"
+  ]
+ },
+ {
+  "name": "Reroute",
+  "group": "Umbra: Weaver",
+  "willpower": 8,
+  "rage": 4,
+  "gnosis": 4,
+  "essence": 16,
+  "source": "W20 Umbra p. 123",
+  "charms": [
+   "Blighted Touch",
+   "Obscure",
+   "Open Moon Bridge"
+  ]
+ },
+ {
+  "name": "Obscenity",
+  "group": "Umbra: Banes",
+  "willpower": 3,
+  "rage": 7,
+  "gnosis": 3,
+  "essence": 13,
+  "source": "W20 Umbra p. 124",
+  "charms": [
+   "Corruption",
+   "Incite Frenzy",
+   "Possession"
+  ]
+ },
+ {
+  "name": "Trendy Hat",
+  "group": "Umbra: Banes",
+  "willpower": 6,
+  "rage": 6,
+  "gnosis": 8,
+  "essence": 20,
+  "source": "W20 Umbra p. 124",
+  "charms": [
+   "Blighted Touch",
+   "Corruption",
+   "Incite Frenzy",
+   "Possession"
+  ]
+ },
+ {
+  "name": "Witch Hunt",
+  "group": "Umbra: Banes",
+  "willpower": 6,
+  "rage": 6,
+  "gnosis": 8,
+  "essence": 20,
+  "source": "W20 Umbra p. 125",
+  "charms": [
+   "Corruption",
+   "Peek",
+   "Possession"
+  ],
+  "note": "Corruption on its mob costs only 1 Essence for as many members as its Gnosis."
+ },
+ {
+  "name": "City Mascot",
+  "group": "Umbra: Gaian",
+  "willpower": 8,
+  "rage": 8,
+  "gnosis": 5,
+  "essence": 21,
+  "source": "W20 Umbra p. 125",
+  "charms": [
+   "Armor",
+   "Cleanse the Blight",
+   "Disorient",
+   "Healing",
+   "Illuminate",
+   "Open Moon Bridge",
+   "Shapeshift",
+   "Tracking"
+  ]
+ },
+ {
+  "name": "City Tree",
+  "group": "Umbra: Gaian",
+  "willpower": 8,
+  "rage": 4,
+  "gnosis": 8,
+  "essence": 20,
+  "source": "W20 Umbra p. 125",
+  "charms": [
+   "City Tree's Trunk",
+   "Cleanse the Blight",
+   "Create Wind",
+   "Healing"
+  ]
+ },
+ {
+  "name": "Crowdfunding",
+  "group": "Umbra: Gaian",
+  "willpower": 10,
+  "rage": 2,
+  "gnosis": 4,
+  "essence": 16,
+  "source": "W20 Umbra p. 126",
+  "charms": [
+   "Armor",
+   "Healing",
+   "Peek"
+  ],
+  "note": "Gains one more Charm by its leaning: Break Reality (Wyld), Cleanse the Blight (Gaia), Corruption (Wyrm) or Solidify Reality (Weaver). Regains 1 Essence per attacker each round."
+ },
+ {
+  "name": "Gridlock Beetle",
+  "group": "Umbra: Weaver",
+  "willpower": 5,
+  "rage": 5,
+  "gnosis": 5,
+  "essence": 15,
+  "source": "W20 Umbra p. 126",
+  "charms": [
+   "Calcify",
+   "Charmed Journey",
+   "Road Rage"
+  ]
+ },
+ {
+  "name": "Meme",
+  "group": "Umbra: Weaver",
+  "willpower": 7,
+  "rage": 4,
+  "gnosis": 8,
+  "essence": 19,
+  "source": "W20 Umbra p. 127",
+  "charms": [
+   "Control Electrical Systems",
+   "Short Out"
+  ]
+ },
+ {
+  "name": "Murica",
+  "group": "Umbra: Incarna",
+  "willpower": 8,
+  "rage": 10,
+  "gnosis": 7,
+  "essence": 40,
+  "source": "W20 Umbra p. 127",
+  "charms": [
+   "Cleanse the Blight",
+   "Create Wind",
+   "Flood",
+   "Freeze",
+   "Peek",
+   "Shapeshift"
+  ]
+ },
+ {
+  "name": "Nuntius",
+  "group": "Umbra: Gaian",
+  "willpower": 5,
+  "rage": 4,
+  "gnosis": 5,
+  "essence": 14,
+  "source": "W20 Umbra p. 128",
+  "charms": [
+   "Open Moon Bridge",
+   "Peek",
+   "Swift Flight",
+   "Tracking"
+  ]
+ },
+ {
+  "name": "Srador, King of Pets",
+  "group": "Umbra: Gaian",
+  "willpower": 9,
+  "rage": 4,
+  "gnosis": 9,
+  "essence": 22,
+  "source": "W20 Umbra p. 128",
+  "charms": [
+   "Demand Audience",
+   "Open Moon Bridge",
+   "Peek",
+   "Royal Decree"
+  ],
+  "extraCharms": [
+   {
+    "name": "Tongues",
+    "summary": "Speaks with any creature."
+   }
+  ]
+ },
+ {
+  "name": "The Road Warrior",
+  "group": "Umbra: Gaian",
+  "willpower": 6,
+  "rage": 6,
+  "gnosis": 8,
+  "essence": 20,
+  "source": "W20 Umbra p. 129",
+  "charms": [
+   "Open Moon Bridge",
+   "Tracking"
+  ]
+ },
+ {
+  "name": "Bot-Net",
+  "group": "Umbra: Weaver",
+  "willpower": 5,
+  "rage": 4,
+  "gnosis": 4,
+  "essence": 13,
+  "source": "W20 Umbra p. 130",
+  "charms": [
+   "Control Electrical Systems",
+   "Peek",
+   "Short Out"
+  ]
+ },
+ {
+  "name": "Brand Loyalty",
+  "group": "Umbra: Weaver",
+  "willpower": 10,
+  "rage": 4,
+  "gnosis": 6,
+  "essence": 20,
+  "source": "W20 Umbra p. 130",
+  "charms": [
+   "Calcify",
+   "Solidify Reality",
+   "Spirit Static"
+  ]
+ },
+ {
+  "name": "Consumer Entertainment",
+  "group": "Umbra: Weaver",
+  "willpower": 6,
+  "rage": 6,
+  "gnosis": 8,
+  "essence": 20,
+  "source": "W20 Umbra p. 131",
+  "charms": [
+   "Blast",
+   "Calcify",
+   "Shapeshift"
+  ]
+ },
+ {
+  "name": "Cultural Appropriation",
+  "group": "Umbra: Weaver",
+  "willpower": 4,
+  "rage": 4,
+  "gnosis": 4,
+  "essence": 12,
+  "source": "W20 Umbra p. 131",
+  "charms": [
+   "Cleanse the Blight",
+   "Illuminate",
+   "Peek",
+   "Spirit Static"
+  ]
+ },
+ {
+  "name": "Digital Game",
+  "group": "Umbra: Weaver",
+  "willpower": 2,
+  "rage": 8,
+  "gnosis": 6,
+  "essence": 16,
+  "source": "W20 Umbra p. 131",
+  "charms": [
+   "Control Electrical Systems",
+   "Corruption",
+   "Solidify Reality"
+  ]
+ },
+ {
+  "name": "Downtown Train",
+  "group": "Umbra: Weaver",
+  "willpower": 10,
+  "rage": 4,
+  "gnosis": 10,
+  "essence": 45,
+  "source": "W20 Umbra p. 132",
+  "charms": [
+   "Open Moon Bridge",
+   "Spirit Static",
+   "Swift Flight",
+   "Tracking"
+  ]
+ },
+ {
+  "name": "Lenocinor",
+  "group": "Umbra: Weaver",
+  "willpower": 6,
+  "rage": 6,
+  "gnosis": 8,
+  "essence": 20,
+  "source": "W20 Umbra p. 132",
+  "charms": [
+   "Peek"
+  ]
+ },
+ {
+  "name": "Old Is New Again",
+  "group": "Umbra: Wyld",
+  "willpower": 6,
+  "rage": 6,
+  "gnosis": 8,
+  "essence": 20,
+  "source": "W20 Umbra p. 132",
+  "charms": [
+   "Blast",
+   "Illuminate",
+   "Shapeshift",
+   "Solidify Reality"
+  ]
+ },
+ {
+  "name": "Pervium",
+  "group": "Umbra: Weaver",
+  "willpower": 7,
+  "rage": 6,
+  "gnosis": 8,
+  "essence": 21,
+  "source": "W20 Umbra p. 133",
+  "charms": [
+   "Calcify",
+   "Control Electrical Systems",
+   "Short Out",
+   "Solidify Reality"
+  ]
+ },
+ {
+  "name": "Polyteron",
+  "group": "Umbra: Wyld",
+  "willpower": 8,
+  "rage": 9,
+  "gnosis": 8,
+  "essence": 40,
+  "source": "W20 Umbra p. 133",
+  "charms": [
+   "Blast",
+   "Shapeshift",
+   "Time Rend"
+  ]
+ },
+ {
+  "name": "Truck Guardian",
+  "group": "Umbra: Gaian",
+  "willpower": 5,
+  "rage": 9,
+  "gnosis": 3,
+  "essence": 25,
+  "source": "W20 Umbra p. 134",
+  "charms": [
+   "Armor",
+   "Gremlin"
+  ]
+ },
+ {
+  "name": "Anonymous",
+  "group": "Umbra: Wyld",
+  "willpower": 5,
+  "rage": 8,
+  "gnosis": 7,
+  "essence": 20,
+  "source": "W20 Umbra p. 135",
+  "charms": [
+   "Blast",
+   "Short Out"
+  ]
+ },
+ {
+  "name": "Beleben",
+  "group": "Umbra: Wyld",
+  "willpower": 4,
+  "rage": 6,
+  "gnosis": 8,
+  "essence": 18,
+  "source": "W20 Umbra p. 136",
+  "charms": [
+   "Healing",
+   "Open Moon Bridge",
+   "Inspire (Spark)"
+  ]
+ },
+ {
+  "name": "Chirurgeon",
+  "group": "Umbra: Gaian",
+  "willpower": 6,
+  "rage": 6,
+  "gnosis": 8,
+  "essence": 20,
+  "source": "W20 Umbra p. 136",
+  "charms": [
+   "Cleanse the Blight",
+   "Healing",
+   "Tracking"
+  ]
+ },
+ {
+  "name": "Made-Me-Do-It Devil",
+  "group": "Umbra: Wyld",
+  "willpower": 5,
+  "rage": 3,
+  "gnosis": 7,
+  "essence": 15,
+  "source": "W20 Umbra p. 138",
+  "charms": [
+   "Corruption",
+   "Healing",
+   "Peek",
+   "Secure Permission",
+   "Shapeshift",
+   "Shatter Glass",
+   "Short Out"
+  ]
+ },
+ {
+  "name": "Stood Ground",
+  "group": "Umbra: Gaian",
+  "willpower": 6,
+  "rage": 14,
+  "gnosis": 8,
+  "essence": 28,
+  "source": "W20 Umbra p. 138",
+  "charms": [
+   "Armor",
+   "Blast",
+   "Disorient",
+   "Shatter Glass"
+  ]
+ },
+ {
+  "name": "Superhero",
+  "group": "Umbra: Wyld",
+  "willpower": 6,
+  "rage": 8,
+  "gnosis": 4,
+  "essence": 18,
+  "source": "W20 Umbra p. 139",
+  "charms": [
+   "Peek"
+  ],
+  "note": "Add two or three Charms that copy its hero's powers, such as Armor or Blast."
+ },
+ {
+  "name": "Urban Art",
+  "group": "Umbra: Wyld",
+  "willpower": 8,
+  "rage": 8,
+  "gnosis": 4,
+  "essence": 20,
+  "source": "W20 Umbra p. 139",
+  "charms": [
+   "Break Reality",
+   "Cleanse the Blight",
+   "Disorient",
+   "Peek"
+  ]
+ },
+ {
+  "name": "You-Only-Live-Once",
+  "group": "Umbra: Wyld",
+  "willpower": 4,
+  "rage": 6,
+  "gnosis": 5,
+  "essence": 15,
+  "source": "W20 Umbra p. 139",
+  "charms": [
+   "Coercion",
+   "Create Fires",
+   "Peek"
+  ]
+ },
+ {
+  "name": "Abliphet",
+  "group": "Wyrm: Book of the Wyrm",
+  "willpower": 6,
+  "rage": 9,
+  "gnosis": 9,
+  "essence": 25,
+  "source": "Book of the Wyrm p. 145",
+  "charms": [
+   "Airt Sense",
+   "Blighted Touch",
+   "Control Electrical Systems",
+   "Everybody's Secret",
+   "Illuminate",
+   "Shatter Glass",
+   "Short Out"
+  ],
+  "extraCharms": [
+   {
+    "name": "Domain Sense",
+    "summary": "Senses what happens in its domain."
+   }
+  ],
+  "essenceRange": "25–35"
+ },
+ {
+  "name": "Crimson Pestilent",
+  "group": "Wyrm: Book of the Wyrm",
+  "willpower": 8,
+  "rage": 6,
+  "gnosis": 3,
+  "essence": 17,
+  "source": "Book of the Wyrm p. 146",
+  "charms": [
+   "Airt Sense",
+   "Awaken the Blight",
+   "Blighted Touch",
+   "Materialize",
+   "Swift Flight"
+  ]
+ },
+ {
+  "name": "Halassh",
+  "group": "Wyrm: Book of the Wyrm",
+  "willpower": 8,
+  "rage": 8,
+  "gnosis": 2,
+  "essence": 18,
+  "source": "Book of the Wyrm p. 146",
+  "charms": [
+   "Airt Sense",
+   "Armor",
+   "Dissolution",
+   "Materialize"
+  ]
+ },
+ {
+  "name": "Harpy",
+  "group": "Wyrm: Book of the Wyrm",
+  "willpower": 10,
+  "rage": 5,
+  "gnosis": 7,
+  "essence": 22,
+  "source": "Book of the Wyrm p. 147",
+  "charms": [
+   "Incite Frenzy",
+   "Innocuous",
+   "Materialize",
+   "Peek"
+  ]
+ },
+ {
+  "name": "Nihilach",
+  "group": "Wyrm: Book of the Wyrm",
+  "willpower": 9,
+  "rage": 10,
+  "gnosis": 4,
+  "essence": 30,
+  "source": "Book of the Wyrm p. 148",
+  "charms": [
+   "Airt Sense",
+   "Armor",
+   "Blast",
+   "Blighted Touch",
+   "Materialize",
+   "Re-form",
+   "Yawning Void"
+  ],
+  "essenceRange": "30–50"
+ },
+ {
+  "name": "Nocturna",
+  "group": "Wyrm: Book of the Wyrm",
+  "willpower": 5,
+  "rage": 6,
+  "gnosis": 7,
+  "essence": 18,
+  "source": "Book of the Wyrm p. 148",
+  "charms": [
+   "Airt Sense",
+   "Dream Warp",
+   "Materialize",
+   "Peek"
+  ]
+ },
+ {
+  "name": "Raptor",
+  "group": "Wyrm: Book of the Wyrm",
+  "willpower": 6,
+  "rage": 5,
+  "gnosis": 8,
+  "essence": 19,
+  "source": "Book of the Wyrm p. 149",
+  "charms": [
+   "Airt Sense",
+   "Corruption",
+   "Materialize",
+   "Sleaze Aura"
+  ],
+  "essenceRange": "19–29 (more after feeding)"
+ },
+ {
+  "name": "Rot Walker",
+  "group": "Wyrm: Book of the Wyrm",
+  "willpower": 7,
+  "rage": 5,
+  "gnosis": 4,
+  "essence": 16,
+  "source": "Book of the Wyrm p. 149",
+  "charms": [
+   "Airt Sense",
+   "Armor",
+   "Blighted Touch",
+   "Carrion Walk",
+   "Lightning in the Meat",
+   "Tracking"
+  ]
+ },
+ {
+  "name": "Shattered Hart",
+  "group": "Wyrm: Book of the Wyrm",
+  "willpower": 6,
+  "rage": 10,
+  "gnosis": 8,
+  "essence": 24,
+  "source": "Book of the Wyrm p. 151",
+  "charms": [
+   "Armor",
+   "Materialize",
+   "Smoke",
+   "Tracking"
+  ]
+ },
+ {
+  "name": "Thinbone",
+  "group": "Wyrm: Book of the Wyrm",
+  "willpower": 5,
+  "rage": 7,
+  "gnosis": 7,
+  "essence": 19,
+  "source": "Book of the Wyrm p. 152",
+  "charms": [
+   "Airt Sense",
+   "Corruption",
+   "Materialize",
+   "Possession",
+   "Tracking"
+  ],
+  "note": "Its Possession can't make fomori or control the host."
+ },
+ {
+  "name": "Silver Screen",
+  "group": "Umbra: Weaver",
+  "willpower": 7,
+  "rage": 6,
+  "gnosis": 8,
+  "essence": 21,
+  "source": "W20 Umbra p. 133",
+  "charms": [
+   "Calcify",
+   "Coercion",
+   "Control Electrical Systems"
+  ]
+ },
+ {
+  "name": "Skepticism",
+  "group": "Umbra: Weaver",
+  "willpower": 8,
+  "rage": 4,
+  "gnosis": 10,
+  "essence": 22,
+  "source": "W20 Umbra p. 134",
+  "charms": [
+   "Armor",
+   "Healing",
+   "Illuminate",
+   "Peek",
+   "Solidify Reality"
+  ],
+  "extraCharms": [
+   {
+    "name": "Aura of Confidence",
+    "summary": "As the Gift (W20 p. 188)."
+   },
+   {
+    "name": "Seizing the Edge",
+    "summary": "As the Gift (W20 p. 188)."
+   }
+  ]
+ },
+ {
+  "name": "Creepypasta",
+  "group": "Umbra: Wyld",
+  "willpower": 1,
+  "rage": 7,
+  "gnosis": 4,
+  "essence": 12,
+  "source": "W20 Umbra p. 137",
+  "charms": [
+   "Disorient"
+  ],
+  "extraCharms": [
+   {
+    "name": "True Fear",
+    "summary": "As the Ahroun Gift (W20 p. 171), activated with Rage."
+   }
+  ]
+ },
+ {
+  "name": "Farm-to-Table",
+  "group": "Umbra: Wyld",
+  "willpower": 6,
+  "rage": 6,
+  "gnosis": 8,
+  "essence": 20,
+  "source": "W20 Umbra p. 137",
+  "charms": [
+   "Armor",
+   "Break Reality",
+   "Cleanse the Blight"
+  ]
+ },
+ {
+  "name": "GMO",
+  "group": "Umbra: Wyld",
+  "willpower": 6,
+  "rage": 5,
+  "gnosis": 7,
+  "essence": 18,
+  "source": "W20 Umbra p. 137",
+  "charms": [
+   "Armor",
+   "Cleanse the Blight",
+   "Create Wind",
+   "Healing",
+   "Open Moon Bridge"
+  ]
+ }
+]

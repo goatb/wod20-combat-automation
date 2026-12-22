@@ -85,32 +85,45 @@ export function spiritCharmItems(s, charmsByName) {
  */
 export async function importSpirits() {
   if (!game.user.isGM) return ui.notifications.warn(t("WCA.Charm.GMOnly"));
-  const [spirits, charms] = await Promise.all(["spirits", "charms"].map(f =>
+  const [core, more, charms] = await Promise.all(["spirits", "spirits-more", "charms"].map(f =>
     fetch(`modules/${MODULE_ID}/data/${f}.json`).then(r => r.json())));
   const charmsByName = new Map(charms.map(c => [c.name, c]));
+  return buildActorPack({
+    name: SPIRIT_PACK,
+    label: t("WCA.Spirit.PackLabel"),
+    entries: [...core, ...more],
+    type: "Creature",
+    update: spiritUpdateData,
+    items: s => spiritCharmItems(s, charmsByName)
+  });
+}
 
-  let pack = game.packs.get(`world.${SPIRIT_PACK}`);
-  if (!pack) {
-    pack = await CompendiumCollection.createCompendium({ type: "Actor", label: t("WCA.Spirit.PackLabel"), name: SPIRIT_PACK, package: "world" });
-  }
+/**
+ * Build (or refresh) a world Actor compendium. Each entry is made as a world actor first so the
+ * system runs its own setup on it, then updated, given its items, copied into the pack and deleted.
+ * Entries already in the pack (same name) are replaced; anything else in it is left alone.
+ */
+export async function buildActorPack({ name, label, entries, type, update, items }) {
+  let pack = game.packs.get(`world.${name}`);
+  if (!pack) pack = await CompendiumCollection.createCompendium({ type: "Actor", label, name, package: "world" });
   if (pack.locked) await pack.configure({ locked: false });
   const index = await pack.getIndex();
-  const old = index.filter(e => spirits.some(s => s.name === e.name)).map(e => e._id);
+  const old = index.filter(e => entries.some(s => s.name === e.name)).map(e => e._id);
 
-  ui.notifications.info(t("WCA.Spirit.Working", { n: spirits.length }));
+  ui.notifications.info(t("WCA.Spirit.Working", { n: entries.length, pack: label }));
   const made = [];
-  for (const s of spirits) {
+  for (const s of entries) {
     let actor;
     try {
-      actor = await Actor.create({ name: s.name, type: "Creature", prototypeToken: { name: s.name, actorLink: false } });
+      actor = await Actor.create({ name: s.name, type: typeof type === "function" ? type(s) : type, prototypeToken: { name: s.name, actorLink: false } });
       await waitFor(() => actor.system.settings?.iscreated);
-      await actor.update(spiritUpdateData(s));
+      await actor.update(update(s));
       await waitFor(() => actor.system.settings?.isupdated !== false, 3000);
-      const items = spiritCharmItems(s, charmsByName);
-      if (items.length) await actor.createEmbeddedDocuments("Item", items);
+      const list = items(s);
+      if (list.length) await actor.createEmbeddedDocuments("Item", list);
       made.push(actor.toCompendium(pack));
     } catch (err) {
-      console.error(`${MODULE_ID} | spirit import failed for ${s.name}`, err);
+      console.error(`${MODULE_ID} | import failed for ${s.name}`, err);
     } finally {
       await actor?.delete();
     }
