@@ -112,7 +112,7 @@ export function renderCharmButtons(sheet, root, { startBlast, startArea }) {
 /*  Compendium import                           */
 /* -------------------------------------------- */
 
-function charmItemData(c) {
+export function charmItemData(c) {
   const auto = c.automation ? { ...c.automation, essence: c.essence } : null;
   const cost = c.essence ? `<strong>${t("WCA.Charm.Cost", { n: c.essence })}</strong> ` : "";
   const roll = c.dice && c.difficulty < 0 ? ` <em>${t("WCA.Charm.VariesNote")}</em>` : "";

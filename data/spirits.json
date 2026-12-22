@@ -1,0 +1,898 @@
+[
+ {
+  "name": "Deer Spirit",
+  "group": "Gaian: Naturae",
+  "willpower": 4,
+  "rage": 4,
+  "gnosis": 6,
+  "essence": 14,
+  "source": "W20 p. 368",
+  "charms": [
+   "Airt Sense",
+   "Re-form"
+  ]
+ },
+ {
+  "name": "Falcon Spirit",
+  "group": "Gaian: Naturae",
+  "willpower": 8,
+  "rage": 6,
+  "gnosis": 5,
+  "essence": 19,
+  "source": "W20 p. 368",
+  "charms": [
+   "Airt Sense",
+   "Re-form",
+   "Swift Flight"
+  ]
+ },
+ {
+  "name": "Snake Spirit",
+  "group": "Gaian: Naturae",
+  "willpower": 5,
+  "rage": 6,
+  "gnosis": 8,
+  "essence": 19,
+  "source": "W20 p. 368",
+  "charms": [
+   "Airt Sense",
+   "Re-form"
+  ],
+  "extraCharms": [
+   {
+    "name": "Paralyzing Stare",
+    "summary": "Freezes a target in place with a stare; works like the Shadow Lord Gift of the same name."
+   }
+  ]
+ },
+ {
+  "name": "Wolf Spirit",
+  "group": "Gaian: Naturae",
+  "willpower": 6,
+  "rage": 7,
+  "gnosis": 5,
+  "essence": 18,
+  "source": "W20 p. 368",
+  "charms": [
+   "Airt Sense",
+   "Re-form",
+   "Tracking"
+  ]
+ },
+ {
+  "name": "Glade Child",
+  "group": "Gaian: Naturae",
+  "willpower": 7,
+  "rage": 3,
+  "gnosis": 8,
+  "essence": 20,
+  "source": "W20 p. 369",
+  "charms": [
+   "Airt Sense",
+   "Re-form",
+   "Cleanse the Blight",
+   "Realm Sense"
+  ],
+  "essenceRange": "20–50+",
+  "note": "Tree spirit. Essence depends on the tree: 20 for a sapling, 35 for a mature oak, 50 or more for an ancient redwood."
+ },
+ {
+  "name": "Lune",
+  "group": "Gaian: Naturae",
+  "willpower": 8,
+  "rage": 4,
+  "gnosis": 7,
+  "essence": 19,
+  "source": "W20 p. 369",
+  "charms": [
+   "Airt Sense",
+   "Re-form",
+   "Open Moon Bridge"
+  ],
+  "essenceRange": "19–23",
+  "note": "Luna's Jaggling. Rage rises to 8 during the full moon."
+ },
+ {
+  "name": "Stormcrow",
+  "group": "Gaian: Naturae",
+  "willpower": 9,
+  "rage": 7,
+  "gnosis": 6,
+  "essence": 22,
+  "source": "W20 p. 369",
+  "charms": [
+   "Airt Sense",
+   "Re-form",
+   "Create Wind",
+   "Tracking"
+  ],
+  "note": "Grandfather Thunder's servant."
+ },
+ {
+  "name": "The Wendigo",
+  "group": "Gaian: Naturae",
+  "willpower": 7,
+  "rage": 10,
+  "gnosis": 5,
+  "essence": 32,
+  "source": "W20 p. 369",
+  "charms": [
+   "Airt Sense",
+   "Re-form",
+   {
+    "name": "Blast",
+    "label": "Blast (Ice)"
+   },
+   "Create Wind",
+   "Freeze",
+   "Materialize",
+   "Tracking"
+  ],
+  "note": "Called by the Wendigo Gift: Call the Cannibal Spirit."
+ },
+ {
+  "name": "The Huntsman",
+  "group": "Gaian: Wild Hunt",
+  "willpower": 10,
+  "rage": 10,
+  "gnosis": 5,
+  "essence": 40,
+  "source": "W20 p. 369",
+  "charms": [
+   "Airt Sense",
+   "Re-form",
+   "Armor",
+   "Materialize",
+   "Tracking"
+  ],
+  "note": "Leader of the Wild Hunt."
+ },
+ {
+  "name": "Hound of the Wild Hunt",
+  "group": "Gaian: Wild Hunt",
+  "willpower": 6,
+  "rage": 7,
+  "gnosis": 2,
+  "essence": 18,
+  "source": "W20 p. 370",
+  "charms": [
+   "Airt Sense",
+   "Re-form",
+   "Materialize",
+   "Tracking"
+  ],
+  "note": "Gaffling; usually runs in packs of nine (up to 27)."
+ },
+ {
+  "name": "Ancestor-Spirit (sample)",
+  "group": "Gaian: Ancestors",
+  "willpower": 6,
+  "rage": 8,
+  "gnosis": 7,
+  "essence": 21,
+  "source": "W20 p. 370",
+  "charms": [],
+  "note": "A sample Garou ancestor. Give it Charms that match its tribe, auspice or breed (an Ahroun might have Armor, a lupus Tracking)."
+ },
+ {
+  "name": "Earth Elemental",
+  "group": "Gaian: Elementals",
+  "willpower": 9,
+  "rage": 4,
+  "gnosis": 5,
+  "essence": 20,
+  "source": "W20 p. 370",
+  "charms": [
+   "Armor",
+   "Materialize",
+   "Umbraquake"
+  ],
+  "note": "Minor elemental."
+ },
+ {
+  "name": "Air Elemental",
+  "group": "Gaian: Elementals",
+  "willpower": 3,
+  "rage": 8,
+  "gnosis": 7,
+  "essence": 18,
+  "source": "W20 p. 370",
+  "charms": [
+   "Create Wind",
+   "Updraft"
+  ],
+  "note": "Minor elemental."
+ },
+ {
+  "name": "Fire Elemental",
+  "group": "Gaian: Elementals",
+  "willpower": 5,
+  "rage": 10,
+  "gnosis": 5,
+  "essence": 20,
+  "source": "W20 p. 370",
+  "charms": [
+   {
+    "name": "Blast",
+    "label": "Blast (Flame)"
+   },
+   "Create Fires"
+  ],
+  "note": "Minor elemental."
+ },
+ {
+  "name": "Water Elemental",
+  "group": "Gaian: Elementals",
+  "willpower": 6,
+  "rage": 4,
+  "gnosis": 10,
+  "essence": 20,
+  "source": "W20 p. 370",
+  "charms": [
+   "Cleanse the Blight",
+   "Flood",
+   "Healing"
+  ],
+  "note": "Minor elemental."
+ },
+ {
+  "name": "Glass Elemental",
+  "group": "Gaian: Elementals",
+  "willpower": 4,
+  "rage": 7,
+  "gnosis": 7,
+  "essence": 18,
+  "source": "W20 p. 370",
+  "charms": [
+   {
+    "name": "Blast",
+    "label": "Blast (Glass shards)"
+   },
+   "Materialize",
+   "Shatter Glass"
+  ],
+  "note": "Minor elemental."
+ },
+ {
+  "name": "Electricity Elemental",
+  "group": "Gaian: Elementals",
+  "willpower": 6,
+  "rage": 7,
+  "gnosis": 5,
+  "essence": 18,
+  "source": "W20 p. 370",
+  "charms": [
+   {
+    "name": "Blast",
+    "label": "Blast (Lightning)"
+   },
+   "Control Electrical Systems",
+   "Short Out"
+  ],
+  "note": "Minor elemental."
+ },
+ {
+  "name": "Chimerling",
+  "group": "Gaian: Enigmatic",
+  "willpower": 3,
+  "rage": 5,
+  "gnosis": 10,
+  "essence": 18,
+  "source": "W20 p. 371",
+  "charms": [
+   "Shapeshift"
+  ],
+  "note": "Chimera's Jaggling."
+ },
+ {
+  "name": "Engling",
+  "group": "Gaian: Enigmatic",
+  "willpower": 5,
+  "rage": 1,
+  "gnosis": 10,
+  "essence": 16,
+  "source": "W20 p. 371",
+  "charms": [],
+  "note": "Gaia's Jaggling, hunted at moots for Gnosis."
+ },
+ {
+  "name": "Curiosus",
+  "group": "Gaian: Enigmatic",
+  "willpower": 5,
+  "rage": 3,
+  "gnosis": 9,
+  "essence": 17,
+  "source": "W20 p. 371",
+  "charms": [
+   "Illuminate"
+  ],
+  "note": "Puzzle spirit; solving it (Perception + Enigmas, difficulty 9) restores Gnosis and Willpower."
+ },
+ {
+  "name": "Fenris' War-Avatar",
+  "group": "Incarna Avatar",
+  "willpower": 15,
+  "rage": 20,
+  "gnosis": 10,
+  "essence": 45,
+  "source": "W20 p. 182",
+  "charms": [
+   "Airt Sense",
+   "Armor",
+   {
+    "name": "Blast",
+    "label": "Blast (Thunderbolt)"
+   },
+   "Materialize",
+   "Re-form",
+   "Tracking"
+  ],
+  "essenceRange": "45–80",
+  "note": "Totem avatar.",
+  "extraCharms": [
+   {
+    "name": "Dreadful Presence",
+    "summary": "Incarna avatars only, always on: lesser spirits are cowed by its presence."
+   },
+   {
+    "name": "Savage",
+    "summary": "The avatar fights with savage, overwhelming ferocity."
+   },
+   {
+    "name": "Swift Running",
+    "summary": "As Swift Flight, but on the ground."
+   }
+  ]
+ },
+ {
+  "name": "Bitter Rage",
+  "group": "Wyrm: Banes",
+  "willpower": 8,
+  "rage": 8,
+  "gnosis": 6,
+  "essence": 22,
+  "source": "W20 p. 441",
+  "charms": [
+   "Airt Sense",
+   "Possession",
+   "Re-form"
+  ],
+  "essenceRange": "22–60",
+  "extraCharms": [
+   {
+    "name": "Raging",
+    "summary": "Each Essence spent raises its target's Rage by one (two Essence for creatures that don't normally have Rage)."
+   }
+  ]
+ },
+ {
+  "name": "Drattosi",
+  "group": "Wyrm: Banes",
+  "willpower": 5,
+  "rage": 7,
+  "gnosis": 8,
+  "essence": 20,
+  "source": "W20 p. 442",
+  "charms": [
+   "Airt Sense"
+  ],
+  "essenceRange": "20–30+",
+  "note": "Essence grows with whatever it has absorbed lately.",
+  "extraCharms": [
+   {
+    "name": "Consume Essence",
+    "summary": "Eats another spirit and takes its Essence; the victim won't Re-form."
+   },
+   {
+    "name": "Illusory Desire",
+    "summary": "Lures travelers toward it with an illusion of what they want."
+   }
+  ]
+ },
+ {
+  "name": "Dream Maker",
+  "group": "Wyrm: Banes",
+  "willpower": 10,
+  "rage": 10,
+  "gnosis": 10,
+  "essence": 50,
+  "source": "W20 p. 443",
+  "charms": [
+   "Airt Sense",
+   "Armor",
+   "Break Reality",
+   "Blighted Touch",
+   "Calcify",
+   "Cleanse the Blight",
+   "Corruption",
+   "Create Fires",
+   "Create Wind",
+   "Disorient",
+   "Flood",
+   "Freeze",
+   "Healing",
+   "Materialize",
+   "Re-form",
+   "Shapeshift",
+   "Solidify Reality",
+   "Tracking",
+   "Umbraquake",
+   "Updraft"
+  ],
+  "essenceRange": "50–300",
+  "note": "Materializes only when its master allows.",
+  "extraCharms": [
+   {
+    "name": "Alter Reality",
+    "summary": "Reshapes its surroundings."
+   },
+   {
+    "name": "Frozen Breath",
+    "summary": "Breathes killing cold."
+   },
+   {
+    "name": "Ice Shards",
+    "summary": "Hurls shards of ice."
+   },
+   {
+    "name": "Lightning Bolts",
+    "summary": "Hurls lightning."
+   }
+  ]
+ },
+ {
+  "name": "Gray Mass",
+  "group": "Wyrm: Banes",
+  "willpower": 2,
+  "rage": 0,
+  "gnosis": 4,
+  "essence": 10,
+  "source": "W20 p. 443",
+  "charms": [
+   "Blighted Touch",
+   "Corruption",
+   "Possession"
+  ],
+  "extraCharms": [
+   {
+    "name": "Sporing",
+    "summary": "Multiplies once it finds a host; spends Essence to spread."
+   }
+  ]
+ },
+ {
+  "name": "Nexus Crawler",
+  "group": "Wyrm: Banes",
+  "willpower": 6,
+  "rage": 10,
+  "gnosis": 10,
+  "essence": 30,
+  "source": "W20 p. 445",
+  "charms": [
+   "Airt Sense",
+   "Materialize",
+   "Re-form"
+  ],
+  "essenceRange": "30–100",
+  "note": "Materialize grants it 12 health levels.",
+  "extraCharms": [
+   {
+    "name": "Warp Reality",
+    "summary": "Willpower roll (difficulty 7) to twist reality; more successes, bigger changes."
+   }
+  ]
+ },
+ {
+  "name": "Ooralath",
+  "group": "Wyrm: Banes",
+  "willpower": 7,
+  "rage": 5,
+  "gnosis": 3,
+  "essence": 15,
+  "source": "W20 p. 445",
+  "charms": [
+   "Airt Sense",
+   "Armor"
+  ],
+  "essenceRange": "15–50",
+  "note": "Hound of the Wyrm. Armor gives four soak dice at no Essence cost. Physical: Strength 4, Dexterity 3, Stamina 3, Perception 3, Intelligence 1, Wits 1; Athletics 4, Brawl 4, Dodge 2, Primal-Urge 4.",
+  "extraCharms": [
+   {
+    "name": "Burrowing",
+    "summary": "Tunnels through the ground, Umbral or physical, like a fish through water."
+   },
+   {
+    "name": "Embody",
+    "summary": "Permanently physical; costs nothing."
+   }
+  ]
+ },
+ {
+  "name": "Phantasmus",
+  "group": "Wyrm: Banes",
+  "willpower": 5,
+  "rage": 10,
+  "gnosis": 6,
+  "essence": 21,
+  "source": "W20 p. 446",
+  "charms": [
+   "Airt Sense",
+   "Materialize"
+  ],
+  "essenceRange": "21–50",
+  "note": "Materialize costs 26 and gives Strength 4, Dexterity 3, Stamina 6, Athletics 3, Brawl 4, Dodge 3, Melee 3."
+ },
+ {
+  "name": "Psychomachia",
+  "group": "Wyrm: Banes",
+  "willpower": 7,
+  "rage": 10,
+  "gnosis": 8,
+  "essence": 25,
+  "source": "W20 p. 446",
+  "charms": [
+   "Airt Sense",
+   "Corruption",
+   "Materialize",
+   "Possession"
+  ],
+  "essenceRange": "25+",
+  "note": "Gains 1 Essence per death its host causes."
+ },
+ {
+  "name": "Scrag",
+  "group": "Wyrm: Banes",
+  "willpower": 6,
+  "rage": 10,
+  "gnosis": 4,
+  "essence": 20,
+  "source": "W20 p. 446",
+  "charms": [
+   "Incite Frenzy",
+   "Possession"
+  ],
+  "note": "Warrior-Bane."
+ },
+ {
+  "name": "Scryer",
+  "group": "Wyrm: Banes",
+  "willpower": 4,
+  "rage": 2,
+  "gnosis": 7,
+  "essence": 13,
+  "source": "W20 p. 447",
+  "charms": [
+   "Airt Sense",
+   "Re-form"
+  ],
+  "essenceRange": "13–30",
+  "extraCharms": [
+   {
+    "name": "Report",
+    "summary": "Keeps a mental link to its patron; 1 Essence per scene."
+   },
+   {
+    "name": "Scry",
+    "summary": "Peeks into the physical world as the Gift: Scent of the True Form."
+   }
+  ]
+ },
+ {
+  "name": "Wyrmhole",
+  "group": "Wyrm: Banes",
+  "willpower": 0,
+  "rage": 0,
+  "gnosis": 10,
+  "essence": 50,
+  "source": "W20 p. 447",
+  "charms": [
+   "Possession",
+   "Re-form"
+  ],
+  "essenceRange": "50–200",
+  "extraCharms": [
+   {
+    "name": "Gateway",
+    "summary": "Uses Materialize on other Banes, paying their Essence itself."
+   }
+  ]
+ },
+ {
+  "name": "Hogling (Smog)",
+  "group": "Wyrm: Elementals",
+  "willpower": 3,
+  "rage": 8,
+  "gnosis": 7,
+  "essence": 18,
+  "source": "W20 p. 448",
+  "charms": [
+   "Airt Sense",
+   "Create Wind",
+   "Re-form",
+   "Updraft"
+  ],
+  "essenceRange": "18–40"
+ },
+ {
+  "name": "Furmling (Balefire)",
+  "group": "Wyrm: Elementals",
+  "willpower": 5,
+  "rage": 10,
+  "gnosis": 5,
+  "essence": 20,
+  "source": "W20 p. 448",
+  "charms": [
+   "Airt Sense",
+   {
+    "name": "Blast",
+    "label": "Blast (Flame)"
+   }
+  ],
+  "essenceRange": "20–40"
+ },
+ {
+  "name": "H'ruggling (Sludge)",
+  "group": "Wyrm: Elementals",
+  "willpower": 9,
+  "rage": 3,
+  "gnosis": 5,
+  "essence": 17,
+  "source": "W20 p. 448",
+  "charms": [
+   "Umbraquake"
+  ],
+  "essenceRange": "17–40"
+ },
+ {
+  "name": "Wakshaani (Toxins)",
+  "group": "Wyrm: Elementals",
+  "willpower": 3,
+  "rage": 7,
+  "gnosis": 7,
+  "essence": 17,
+  "source": "W20 p. 448",
+  "charms": [
+   "Blighted Touch",
+   "Flood"
+  ],
+  "essenceRange": "17–40"
+ },
+ {
+  "name": "Pattern Spider",
+  "group": "Weaver",
+  "willpower": 6,
+  "rage": 4,
+  "gnosis": 6,
+  "essence": 16,
+  "source": "W20 p. 449",
+  "charms": [
+   "Calcify"
+  ]
+ },
+ {
+  "name": "Net-Spider",
+  "group": "Weaver",
+  "willpower": 7,
+  "rage": 4,
+  "gnosis": 8,
+  "essence": 19,
+  "source": "W20 p. 449",
+  "charms": [
+   "Spirit Static"
+  ]
+ },
+ {
+  "name": "Hunter Spider",
+  "group": "Weaver",
+  "willpower": 8,
+  "rage": 10,
+  "gnosis": 6,
+  "essence": 24,
+  "source": "W20 p. 449",
+  "charms": [
+   {
+    "name": "Blast",
+    "label": "Blast (Lightning bolts)"
+   },
+   "Materialize",
+   "Tracking"
+  ],
+  "note": "The Weaver's killers."
+ },
+ {
+  "name": "Structural Geomid",
+  "group": "Weaver",
+  "willpower": 8,
+  "rage": 5,
+  "gnosis": 10,
+  "essence": 30,
+  "source": "W20 p. 449",
+  "charms": [
+   "Materialize",
+   "Spirit Static"
+  ]
+ },
+ {
+  "name": "Atomic Spirit",
+  "group": "Weaver",
+  "willpower": 10,
+  "rage": 5,
+  "gnosis": 10,
+  "essence": 25,
+  "source": "W20 p. 450",
+  "charms": [
+   "Atomic Blast",
+   "Break Reality",
+   "Create Fires",
+   "Materialize"
+  ],
+  "essenceRange": "25+",
+  "note": "Essence rises near a nuclear reaction."
+ },
+ {
+  "name": "Chaos Monitor",
+  "group": "Weaver",
+  "willpower": 7,
+  "rage": 10,
+  "gnosis": 9,
+  "essence": 26,
+  "source": "W20 p. 450",
+  "charms": [
+   "Calcify",
+   "Healing",
+   "Materialize",
+   "Spirit Static"
+  ]
+ },
+ {
+  "name": "Stasis Vector",
+  "group": "Weaver",
+  "willpower": 10,
+  "rage": 6,
+  "gnosis": 10,
+  "essence": 26,
+  "source": "W20 p. 451",
+  "charms": [
+   "Calcify",
+   "Materialize",
+   "Stasis"
+  ]
+ },
+ {
+  "name": "Spark",
+  "group": "Wyld",
+  "willpower": 3,
+  "rage": 1,
+  "gnosis": 6,
+  "essence": 10,
+  "source": "W20 p. 451",
+  "charms": [
+   "Inspire (Spark)",
+   "Materialize",
+   "Swift Flight"
+  ],
+  "essenceRange": "10–15"
+ },
+ {
+  "name": "Echo",
+  "group": "Wyld",
+  "willpower": 5,
+  "rage": 1,
+  "gnosis": 4,
+  "essence": 10,
+  "source": "W20 p. 451",
+  "charms": [
+   "Armor",
+   "Realm Sense",
+   "Tracking"
+  ],
+  "essenceRange": "10–15"
+ },
+ {
+  "name": "Serpentine",
+  "group": "Wyld",
+  "willpower": 4,
+  "rage": 1,
+  "gnosis": 8,
+  "essence": 13,
+  "source": "W20 p. 451",
+  "charms": [
+   "Curing",
+   "Healing",
+   "Materialize",
+   "Realm Sense"
+  ],
+  "essenceRange": "13–20",
+  "note": "Healing snakes."
+ },
+ {
+  "name": "Unraveler",
+  "group": "Wyld",
+  "willpower": 3,
+  "rage": 5,
+  "gnosis": 4,
+  "essence": 15,
+  "source": "W20 p. 452",
+  "charms": [
+   "Materialize",
+   "Unravel"
+  ],
+  "essenceRange": "15–25"
+ },
+ {
+  "name": "Vector",
+  "group": "Wyld",
+  "willpower": 9,
+  "rage": 2,
+  "gnosis": 6,
+  "essence": 17,
+  "source": "W20 p. 452",
+  "charms": [
+   "Materialize",
+   "Swift Flight"
+  ],
+  "essenceRange": "17–30"
+ },
+ {
+  "name": "Sand of Time",
+  "group": "Wyld",
+  "willpower": 5,
+  "rage": 7,
+  "gnosis": 6,
+  "essence": 18,
+  "source": "W20 p. 452",
+  "charms": [
+   "Age Reality",
+   "Materialize",
+   "Realm Sense"
+  ],
+  "essenceRange": "18–30"
+ },
+ {
+  "name": "Twister",
+  "group": "Wyld",
+  "willpower": 8,
+  "rage": 8,
+  "gnosis": 9,
+  "essence": 27,
+  "source": "W20 p. 452",
+  "charms": [
+   "Break Reality"
+  ],
+  "essenceRange": "27–50",
+  "note": "Can show any Charm at any moment, even Weaver and Wyrm ones."
+ },
+ {
+  "name": "Vortex",
+  "group": "Wyld",
+  "willpower": 8,
+  "rage": 8,
+  "gnosis": 10,
+  "essence": 26,
+  "source": "W20 p. 452",
+  "charms": [
+   "Break Reality",
+   "Disorient",
+   "Materialize",
+   "Shapeshift"
+  ],
+  "essenceRange": "26–80"
+ },
+ {
+  "name": "The Nameless",
+  "group": "Wyld",
+  "willpower": 9,
+  "rage": 10,
+  "gnosis": 9,
+  "essence": 30,
+  "source": "W20 p. 453",
+  "charms": [],
+  "note": "Has every Charm that isn't a Weaver or Wyrm Charm; add the ones you need.",
+  "extraCharms": [
+   {
+    "name": "Taking the Name",
+    "summary": "Strips the name from a being, unleashing the forces that hold it together."
+   }
+  ]
+ }
+]

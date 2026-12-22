@@ -1,5 +1,6 @@
 import { MODULE_ID } from "./config.js";
 import { CharmImportMenu } from "./charms.js";
+import { SpiritImportMenu } from "./spirits.js";
 
 export function registerSettings() {
   game.settings.registerMenu(MODULE_ID, "importCharms", {
@@ -8,6 +9,15 @@ export function registerSettings() {
     hint: "WCA.Charm.MenuHint",
     icon: "fas fa-file-import",
     type: CharmImportMenu,
+    restricted: true
+  });
+
+  game.settings.registerMenu(MODULE_ID, "importSpirits", {
+    name: "WCA.Spirit.MenuName",
+    label: "WCA.Spirit.MenuLabel",
+    hint: "WCA.Spirit.MenuHint",
+    icon: "fas fa-ghost",
+    type: SpiritImportMenu,
     restricted: true
   });
 

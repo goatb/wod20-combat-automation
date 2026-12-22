@@ -12,6 +12,7 @@ import { registerBloodHooks } from "./blood.js";
 import { registerObtenebrationHooks } from "./obtenebration.js";
 import "./tentacles.js";
 import { importCharms } from "./charms.js";
+import { importSpirits } from "./spirits.js";
 import { log } from "./logger.js";
 
 /** Resolve the weapon argument of the API: an Item, an item id, or an item name. */
@@ -42,6 +43,8 @@ const api = {
   },
   /** Build or refresh the world compendium of spirit charms (GM). */
   importCharms,
+  /** Build or refresh the world compendium of W20 spirit statlines (GM). */
+  importSpirits,
   /** A spirit's Blast charm: { actor, item, token, targets }. */
   blast: startCharmBlast,
   /** Freeze / Umbraquake: { actor, item, token }. */

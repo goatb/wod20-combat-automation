@@ -220,3 +220,10 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] GM with two NPC tokens selected presses it: two cards. With auto-soak on, taking it soaks automatically.
 - [ ] Umbraquake: half Rage rolled, bashing, note about being thrown down.
 - [ ] Restore Rage: Rage back up, button gone.
+
+## 0.13.0
+- [ ] Settings → Import spirits: progress note, then compendium "Spirits (W20)" with 52 actors; no leftover spirits in the Actors tab.
+- [ ] Open The Wendigo from the pack: spirit sheet, Willpower 7, Rage 10, Gnosis 5, Essence 32/32, charms Blast (Ice), Create Wind, Freeze, Materialize, Tracking, Airt Sense, Re-form.
+- [ ] Drag it onto a scene twice: two unlinked tokens. Blast and Freeze buttons work from the token sheet.
+- [ ] Fenris' War-Avatar: Rage 20 and Willpower 15 kept (not cut to 10).
+- [ ] Run the import again: same 52, "52 old copies replaced", a hand-made actor in the pack is untouched.

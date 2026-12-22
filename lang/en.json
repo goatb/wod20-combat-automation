@@ -388,5 +388,14 @@
   "WCA.Area.Code": "{n} successes",
   "WCA.Area.CardNote": "Area charm: dodge to take successes off the damage, or take it.",
   "WCA.Area.Dodged": "Dodged {n}: {from} → {to} damage successes.",
-  "WCA.Area.QuakeNote": "Everyone standing in the area is thrown to the ground."
+  "WCA.Area.QuakeNote": "Everyone standing in the area is thrown to the ground.",
+  "WCA.Spirit.MenuName": "Spirit compendium",
+  "WCA.Spirit.MenuLabel": "Import spirits",
+  "WCA.Spirit.MenuHint": "Build or refresh the world compendium \"Spirits (W20)\": the spirit statlines from the W20 core book, set up as spirit Creatures with their Charms.",
+  "WCA.Spirit.PackLabel": "Spirits (W20)",
+  "WCA.Spirit.Working": "Importing {n} spirits. This takes a little while; don't close the world.",
+  "WCA.Spirit.Imported": "{pack}: {n} spirits imported ({m} old copies replaced).",
+  "WCA.Spirit.ImportFailed": "Importing the spirits failed. See the console (F12).",
+  "WCA.Spirit.EssenceRange": "Essence varies: {range}. Set it on the sheet.",
+  "WCA.Spirit.Special": "Special Charm"
 }

@@ -164,6 +164,9 @@ Automated on the spirit's sheet (charm rows get a button beside the chat icon):
 
 Charms made by hand with those names work too. The others are rolled with the system's own charm roll (click the name) and applied by hand.
 
+### Spirit compendium
+**Import spirits** (same settings page, GM) builds a world Actor compendium, **Spirits (W20)**, with the 52 spirit statlines in the W20 core book (pp. 182, 368–371, 441–453): animal spirits, Glade Child, Lune, Stormcrow, the Wendigo, the Wild Hunt, a sample ancestor, the elementals, Chimerling, Engling and Curiosus, Fenris' War-Avatar, the sample Banes and Wyrm elementals, and the Weaver and Wyld spirits. Each is a Creature set to the spirit variant, with Willpower, Rage, Gnosis and Essence filled in and its Charms on the sheet, taken from the charm list above (so Blast, Armor, Freeze and the rest are automated). Charms the book gives only for one spirit (Raging, Warp Reality, Taking the Name…) are added with a one-line summary. Where the book gives an Essence range, the spirit gets the low end and its notes give the range. Tokens are unlinked, so drag in as many as you need. The import takes a few seconds per spirit; running it again replaces those spirits and leaves anything else in the pack alone. Epiphlings have no statline in the book and aren't included.
+
 ## Unlocked sheets
 Character sheets stay unlocked for anyone who can edit them, and the lock button is hidden (world setting, on by default). Item sheets keep their lock, which only covers the description and the bonus list.
 
