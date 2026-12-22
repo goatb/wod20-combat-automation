@@ -357,5 +357,22 @@
   "WCA.UI.Essence": "Essence",
   "WCA.UI.EssenceHint": "Current / maximum Essence. The maximum can go up to 50; the boxes above follow it.",
   "WCA.UI.EssenceFull": "Refill",
-  "WCA.UI.EssenceFullHint": "Set current Essence to the maximum."
+  "WCA.UI.EssenceFullHint": "Set current Essence to the maximum.",
+  "WCA.Charm.MenuName": "Spirit charms",
+  "WCA.Charm.MenuLabel": "Import spirit charms",
+  "WCA.Charm.MenuHint": "Creates the world compendium \"Spirit Charms (W20)\" with about 60 charms from W20, the Umbra book and Book of the Wyrm, ready to drag onto spirits. Running it again refreshes those charms (edits to them are overwritten) and leaves anything else in the pack alone.",
+  "WCA.Charm.PackLabel": "Spirit Charms (W20)",
+  "WCA.Charm.Imported": "{pack}: {n} charms added, {m} refreshed.",
+  "WCA.Charm.ImportFailed": "Importing the spirit charms failed. See the console (F12).",
+  "WCA.Charm.GMOnly": "Only a GM can import the spirit charms.",
+  "WCA.Charm.Cost": "Essence {n}.",
+  "WCA.Charm.VariesNote": "The difficulty varies: set it in the roll dialog.",
+  "WCA.Charm.NoEssence": "{name} needs {n} Essence for {charm} and has {have}.",
+  "WCA.Charm.On": "{name}: {charm} is on ({n} Essence spent).",
+  "WCA.Charm.Off": "{name}: {charm} is off.",
+  "WCA.Charm.ArmorOn": "Turn on: spend {n} Essence, soak + Gnosis for the scene",
+  "WCA.Charm.ArmorOff": "On (soak + Gnosis). Click to turn off.",
+  "WCA.Charm.BlastHint": "Blast your target: spend {n} Essence, roll Rage for aggravated damage. No attack roll, can't be dodged.",
+  "WCA.Charm.BlastCard": "Blast charm ({n} Essence): no attack roll, can't be dodged.",
+  "WCA.Charm.Multiplied": "{n} levels per success: {from} → {to}."
 }

@@ -204,3 +204,11 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 ## 0.10.1
 - [ ] Spirit sheet: Essence fields under the boxes. Max 25: 25 boxes. Current 30: stays at 25. Max down to 12 with current 20: current becomes 12. Refill: current = max.
 - [ ] Undo after damage on a full-Essence spirit: back to the maximum, not above.
+
+## 0.11.0
+- [ ] Settings → Import spirit charms: compendium "Spirit Charms (W20)" appears with 61 charms. Run again: "0 added, 61 refreshed".
+- [ ] Drag Healing onto a spirit: click its name on the sheet: the system's roll dialog uses Gnosis, difficulty 6.
+- [ ] Blast on a spirit with a target: burst button on the charm row: Essence -1, card at "Roll damage" with Rage dice, no dodge buttons. Damage, soak and apply work as normal. 0 Essence: warning, no card.
+- [ ] Atomic Blast: damage successes doubled (note on the card).
+- [ ] Armor: shield button: Essence -2, icon fills in; the spirit's soak dialog shows Armor + Gnosis. Click again: off, soak back to normal.
+- [ ] City Tree's Trunk: soak always shows +8.

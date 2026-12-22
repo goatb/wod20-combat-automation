@@ -1,6 +1,6 @@
 import { MODULE_ID, TEMPLATES, HOUSE_RULES } from "./config.js";
 import { registerSettings, isEnabled } from "./settings.js";
-import { startAttack, onRenderChatMessage, getCardState, rerollableSteps, rerollStep } from "./card.js";
+import { startAttack, startCharmBlast, onRenderChatMessage, getCardState, rerollableSteps, rerollStep } from "./card.js";
 import { registerUnlockedSheets, onRenderActorSheet, onRenderTokenHUD, onRenderItemSheet, pickWeapon } from "./ui-hooks.js";
 import { evaluateFaces } from "./dice.js";
 import { registerSocket } from "./socket.js";
@@ -11,6 +11,7 @@ import { registerEffectHooks, registerCelerityInitiative, registerStatusEffects 
 import { registerBloodHooks } from "./blood.js";
 import { registerObtenebrationHooks } from "./obtenebration.js";
 import "./tentacles.js";
+import { importCharms } from "./charms.js";
 import { log } from "./logger.js";
 
 /** Resolve the weapon argument of the API: an Item, an item id, or an item name. */
@@ -39,6 +40,10 @@ const api = {
     if (!item) return null;
     return startAttack({ actor, item, targets, token: options.token, skipDialog: options.skipDialog });
   },
+  /** Build or refresh the world compendium of spirit charms (GM). */
+  importCharms,
+  /** A spirit's Blast charm: { actor, item, token, targets }. */
+  blast: startCharmBlast,
   getCardState,
   HOUSE_RULES,
   evaluateFaces

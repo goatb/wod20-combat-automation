@@ -1,5 +1,6 @@
 import { WEAPON_TYPES, MODULE_ID } from "./config.js";
-import { startAttack } from "./card.js";
+import { startAttack, startCharmBlast } from "./card.js";
+import { renderCharmButtons } from "./charms.js";
 import { attackWeapons, naturalWeaponRule, ammoInfo, firesBullets, ballisticRating, isSpirit } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 import { addEffectHudButtons } from "./effects.js";
@@ -21,7 +22,10 @@ export function onRenderActorSheet(sheet, html) {
   const root = html[0] ?? html;
   // The lock button does nothing while sheets are kept unlocked.
   if (unlocks(sheet)) root?.querySelectorAll?.(".lock-btn").forEach(b => { b.style.display = "none"; });
-  if (isSpirit(actor)) renderEssenceFields(sheet, root);
+  if (isSpirit(actor)) {
+    renderEssenceFields(sheet, root);
+    renderCharmButtons(sheet, root, startCharmBlast);
+  }
   if (root && !root.dataset.wcaShift) {
     root.dataset.wcaShift = "1";
     root.addEventListener("click", event => {

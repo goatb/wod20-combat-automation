@@ -78,3 +78,12 @@
 .wca-essence a {
   cursor: pointer;
 }
+
+/* Charm buttons on spirit sheets */
+.wca-charm {
+  margin-right: 4px;
+  cursor: pointer;
+}
+.wca-charm.active i {
+  color: var(--color-text-hyperlink, #ff6400);
+}

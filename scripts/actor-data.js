@@ -5,6 +5,7 @@
 
 import { MODULE_ID, NATURAL_AGG_FORMS } from "./config.js";
 import { giftIgnoresPain, giftFireLethal, giftSoakParts, giftDamageParts } from "./gifts.js";
+import { charmSoakParts } from "./charms.js";
 import { obtenebrationRating } from "./obtenebration.js";
 
 const num = v => {
@@ -386,6 +387,7 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
     // Spirits soak everything with permanent Willpower (as the system does).
     const wp = num(actor.system.advantages?.willpower?.permanent);
     parts.push({ label: i18n("WCA.Soak.Willpower"), value: wp });
+    parts.push(...charmSoakParts(actor));
   }
   else {
     let staminaSoaks = actor.system.settings?.soak?.[type]?.isrollable !== false;

@@ -153,6 +153,15 @@ Spirit sheets (Creature, variant Spirit) have no attributes, abilities or health
 - **Damage taken:** each level takes 1 Essence (world setting; off puts it on the health track). At 0 the spirit discorporates and gets the skull. No wound penalties. Undo gives the Essence back.
 - A spirit with no weapons gets a plain **Spirit attack** from the token HUD: Willpower to hit, Rage lethal damage. Change the damage type on the card if it should be something else.
 
+### Spirit charms
+**Game Settings → Configure Settings → WoD20 Combat Automation → Import spirit charms** (GM) builds a world compendium, **Spirit Charms (W20)**, with 61 charms from W20 (pp. 366–368, 450–452), the Umbra book and Book of the Wyrm. Drag them onto spirits. Each has its roll (Rage, Gnosis or Willpower and a difficulty) set for the system's own charm roll, its Essence cost, and a short summary in this module's words with the book page. Where the book gives a range ("3 to 9") or the target's Willpower, the difficulty is set to 6 and the summary says to set it in the roll dialog. Running the import again refreshes those charms (your edits to them are overwritten) and leaves anything else in the pack alone.
+
+Automated on the spirit's sheet (charm rows get a button beside the chat icon):
+- **Blast**: spend 1 Essence, then a card that starts at the damage roll: Rage, aggravated, no attack roll and no dodge. **Atomic Blast** counts each success twice.
+- **Armor**: spend 2 Essence to turn it on: soak + Gnosis until you turn it off. **City Tree's Trunk** always adds 8 soak dice, and its button adds Gnosis the same way.
+
+Charms made by hand with those names work too. The others are rolled with the system's own charm roll (click the name) and applied by hand.
+
 ## Unlocked sheets
 Character sheets stay unlocked for anyone who can edit them, and the lock button is hidden (world setting, on by default). Item sheets keep their lock, which only covers the description and the bonus list.
 
@@ -206,6 +215,7 @@ While a health track is full, the token gets the **Unconscious** icon; it's remo
 | Shroud of Night blocks sight | world | on |
 | Damage to spirits comes off Essence | world | on |
 | Keep character sheets unlocked | world | on |
+| Import spirit charms (button) | world | |
 | Werewolf bites and claws by form | world | on |
 | Werewolf bite/claw weapon names | world | bite, claw |
 | Dodge difficulty vs melee/brawl | world | 6 |

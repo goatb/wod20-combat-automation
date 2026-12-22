@@ -1,0 +1,565 @@
+[
+ {
+  "name": "Airt Sense",
+  "group": "Common",
+  "dice": "gnosis",
+  "difficulty": 6,
+  "essence": 0,
+  "source": "W20 p. 366",
+  "summary": "Finds its way through the Umbra and makes or follows spirit tracks at will. Roll Gnosis to locate a particular place or being; a botch can strand it somewhere unpleasant."
+ },
+ {
+  "name": "Materialize",
+  "group": "Common",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 p. 366",
+  "summary": "Takes physical form on Earth if its Gnosis is at least the local Gauntlet. Keeps using its spirit Traits, but has health levels while material; dying there sends it back to Slumber."
+ },
+ {
+  "name": "Realm Sense",
+  "group": "Common",
+  "dice": "gnosis",
+  "difficulty": 6,
+  "essence": 0,
+  "source": "W20 p. 366",
+  "summary": "Senses what happens in its home Domain, in the Umbra and on Earth. Roll Gnosis to sense a specific spot."
+ },
+ {
+  "name": "Re-form",
+  "group": "Common",
+  "dice": "gnosis",
+  "difficulty": 6,
+  "essence": 0,
+  "source": "W20 p. 366",
+  "summary": "Dissolves and re-forms in its home Domain, usually to escape. Takes a full turn and a successful Gnosis roll."
+ },
+ {
+  "name": "Armor",
+  "group": "Specialty",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 2,
+  "source": "W20 p. 366",
+  "summary": "Spend 2 Essence: adds a soak pool equal to its Gnosis for the rest of the scene.",
+  "automation": {
+   "effect": "armor"
+  }
+ },
+ {
+  "name": "Blast",
+  "group": "Specialty",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 1,
+  "source": "W20 p. 366",
+  "summary": "Spend 1 Essence: a ranged attack (fire, glass, sound, lightning...) that needs no roll to hit and can't be dodged. Roll Rage for aggravated damage.",
+  "automation": {
+   "effect": "blast"
+  }
+ },
+ {
+  "name": "Cleanse the Blight",
+  "group": "Specialty",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 366",
+  "summary": "Purges spiritual corruption nearby. Roll Gnosis; the difficulty depends on how strong the Blight is. Usually only where the area matches the spirit's nature."
+ },
+ {
+  "name": "Control Electrical Systems",
+  "group": "Specialty",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Takes over an electronic device: run it, shut it down or overload it. Roll Gnosis, difficulty 3 to 9 by complexity."
+ },
+ {
+  "name": "Create Fires",
+  "group": "Specialty",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Makes fire: difficulty 3 for a torch, 6 for a bonfire, 9 for an inferno. Without fuel it burns one turn."
+ },
+ {
+  "name": "Create Wind",
+  "group": "Specialty",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Raises or calms wind: difficulty 3 for a strong breeze, 6 for a storm, 9 for a tornado."
+ },
+ {
+  "name": "Illuminate",
+  "group": "Specialty",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Lights the area within 20 yards of itself, or changes the color of lights there. No roll."
+ },
+ {
+  "name": "Flood",
+  "group": "Specialty",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 1,
+  "source": "W20 p. 367",
+  "summary": "Spend 1 Essence to raise the water level over an area sized by the spirit's power; bigger floods cost more."
+ },
+ {
+  "name": "Freeze",
+  "group": "Specialty",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Its Rage drops by 1 for the scene, and everyone nearby takes that new Rage in dice of aggravated damage."
+ },
+ {
+  "name": "Healing",
+  "group": "Specialty",
+  "dice": "gnosis",
+  "difficulty": 6,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Heals a physical being: roll Gnosis (6 for lethal, 8 for aggravated) and the target heals health levels equal to the spirit's Gnosis. Once per scene per target."
+ },
+ {
+  "name": "Open Moon Bridge",
+  "group": "Specialty",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Opens a moon bridge anywhere, no caern needed, up to 1000 miles long."
+ },
+ {
+  "name": "Peek",
+  "group": "Specialty",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Looks into the physical world from the Penumbra."
+ },
+ {
+  "name": "Shapeshift",
+  "group": "Specialty",
+  "dice": "willpower",
+  "difficulty": 6,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Takes any appearance; its powers stay the same. Roll Willpower to look like a specific being."
+ },
+ {
+  "name": "Shatter Glass",
+  "group": "Specialty",
+  "dice": "gnosis",
+  "difficulty": 6,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Breaks all the glass in the area. Roll Gnosis."
+ },
+ {
+  "name": "Short Out",
+  "group": "Specialty",
+  "dice": "gnosis",
+  "difficulty": 6,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Fries electrical systems and their circuits. Roll Gnosis."
+ },
+ {
+  "name": "Swift Flight",
+  "group": "Specialty",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Flies at triple speed: 60 + (Willpower x 3) yards per turn."
+ },
+ {
+  "name": "Tracking",
+  "group": "Specialty",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 1,
+  "source": "W20 p. 367",
+  "summary": "Spend 1 Essence to follow its prey without fail."
+ },
+ {
+  "name": "Umbraquake",
+  "group": "Specialty",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Shakes the Umbra: everyone standing falls, and everyone in the area takes half its Rage in dice of bashing damage."
+ },
+ {
+  "name": "Updraft",
+  "group": "Specialty",
+  "dice": "willpower",
+  "difficulty": 6,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Lifts a person-sized creature into the air on a gust. Roll Willpower."
+ },
+ {
+  "name": "Blighted Touch",
+  "group": "Bane",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "When it deals damage (Blast included), the target makes a reflexive Willpower roll. Failure: their worst traits take over for a few hours. Botch: for good."
+ },
+ {
+  "name": "Corruption",
+  "group": "Bane",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Whispers a suggestion the target acts on. Roll Gnosis against the target's Willpower; works across the Gauntlet."
+ },
+ {
+  "name": "Incite Frenzy",
+  "group": "Bane",
+  "dice": "rage",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Drives a werewolf into frenzy. Roll Rage against the target's Willpower; any success frenzies, six or more means the Thrall of the Wyrm."
+ },
+ {
+  "name": "Possession",
+  "group": "Bane",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Inhabits a living being (difficulty its Willpower) or an object (difficulty 4). More successes take less time, from six hours to instantly. Acting otherwise or being attacked breaks the link; a possessed human can become a fomor."
+ },
+ {
+  "name": "Calcify",
+  "group": "Weaver",
+  "dice": "willpower",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 367",
+  "summary": "Binds a target into the Pattern Web. Roll Willpower against the target's Rage; each success removes a Physical Attribute dot (Essence for spirits). At zero the target is stuck in the Web."
+ },
+ {
+  "name": "Solidify Reality",
+  "group": "Weaver",
+  "dice": "gnosis",
+  "difficulty": 6,
+  "essence": 0,
+  "source": "W20 p. 368",
+  "summary": "Strengthens the Pattern Web around a target: +1 Essence or health level per success for a day. Doesn't stack."
+ },
+ {
+  "name": "Spirit Static",
+  "group": "Weaver",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 p. 368",
+  "summary": "Raises the local Gauntlet by 1 (up to 3 spirits together). It must stay and is distracted: -2 dice to all its pools."
+ },
+ {
+  "name": "Break Reality",
+  "group": "Wyld",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 368",
+  "summary": "Changes something's Umbral form, one element per success (water to acid, wall to door). Difficulty by how big the change is. Failure costs 1 Essence; a botch also costs 1 Gnosis."
+ },
+ {
+  "name": "Disorient",
+  "group": "Wyld",
+  "dice": "gnosis",
+  "difficulty": 6,
+  "essence": 0,
+  "source": "W20 p. 368",
+  "summary": "Shifts landmarks and directions. Roll Gnosis, difficulty 6 or the Gauntlet, whichever is higher."
+ },
+ {
+  "name": "Atomic Blast",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 1,
+  "source": "W20 p. 450",
+  "summary": "As Blast, but each success deals two levels of aggravated damage.",
+  "automation": {
+   "effect": "blast",
+   "multiplier": 2
+  }
+ },
+ {
+  "name": "Stasis",
+  "group": "Unique",
+  "dice": "willpower",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 451",
+  "summary": "Shuts down one supernatural power for a turn per success (Willpower against the target's Willpower). Can also force shapeshifters within 30 feet into their natural forms for a turn (Gnosis 8), raise the Gauntlet, or freeze an area in place over hours."
+ },
+ {
+  "name": "Inspire (Spark)",
+  "group": "Unique",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 451",
+  "summary": "Gives a good idea that solves a problem the subject has been stuck on. Roll Gnosis against the local Gauntlet; only when the spirit chooses."
+ },
+ {
+  "name": "Curing",
+  "group": "Unique",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 452",
+  "summary": "Cures disease: difficulty 4 for ordinary, 7 life-threatening, 8 normally incurable, 9 supernatural plague. Vampirism isn't a disease."
+ },
+ {
+  "name": "Unravel",
+  "group": "Unique",
+  "dice": "rage",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 452",
+  "summary": "Breaks one manufactured item down to raw materials. Roll Rage against the local Gauntlet. No effect on the living; unraveling a fetish frees its spirit."
+ },
+ {
+  "name": "Age Reality",
+  "group": "Unique",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 p. 452",
+  "summary": "As Break Reality, but only to age things: a wall crumbles with age instead of opening a door."
+ },
+ {
+  "name": "Brother Against Brother",
+  "group": "Unique",
+  "dice": "rage",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 Umbra p. 123",
+  "summary": "Turns a group against itself until the end of the scene. Roll Rage against each target's Willpower; more successes mean worse infighting, from sulking to open conflict."
+ },
+ {
+  "name": "Obscure",
+  "group": "Unique",
+  "dice": "willpower",
+  "difficulty": 6,
+  "essence": 0,
+  "source": "W20 Umbra p. 124",
+  "summary": "A dull, unremarkable haze spreads 5 feet per Gnosis dot. Noticing anything inside needs more successes than its Willpower roll, and those inside add its Gnosis to hiding rolls."
+ },
+ {
+  "name": "City Tree's Trunk",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 2,
+  "source": "W20 Umbra p. 125",
+  "summary": "Always soaks with 8 dice; spend 2 Essence to add its Gnosis for the scene. One more Essence grants that extra soak to another spirit.",
+  "automation": {
+   "effect": "armor",
+   "passiveSoak": 8
+  }
+ },
+ {
+  "name": "Charmed Journey",
+  "group": "Unique",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 Umbra p. 126",
+  "summary": "Clears the road for the scene: no delays or obstacles on the target's travel. Difficulty 2 + the number of targets."
+ },
+ {
+  "name": "Road Rage",
+  "group": "Unique",
+  "dice": "rage",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 Umbra p. 127",
+  "summary": "Delays and obstacles for the scene: +2 difficulty on Drive and Athletics, and shapeshifters spend 1 less Rage per turn. Roll Rage against the target's Willpower."
+ },
+ {
+  "name": "Demand Audience",
+  "group": "Unique",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 Umbra p. 129",
+  "summary": "A one-turn Rite of Summoning; more successes bring the spirit faster."
+ },
+ {
+  "name": "Royal Decree",
+  "group": "Unique",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 1,
+  "source": "W20 Umbra p. 129",
+  "summary": "As the Gift Command Spirit, for 1 Essence per command; roll Gnosis against the spirit's Gnosis. Also works on half-spirits such as shapeshifters (against their Willpower)."
+ },
+ {
+  "name": "Time Rend",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 2,
+  "source": "W20 Umbra p. 133",
+  "summary": "Spend 2 Essence and attack: each level that would be dealt instead burns a dot of Rage, then Gnosis, then Willpower. With all three gone, the target dies."
+ },
+ {
+  "name": "Coercion",
+  "group": "Unique",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 Umbra p. 134",
+  "summary": "Makes the target feel a chosen emotion. Roll Gnosis against their Willpower; works across the Gauntlet."
+ },
+ {
+  "name": "Gremlin",
+  "group": "Unique",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 1,
+  "source": "W20 Umbra p. 135",
+  "summary": "Spend 1 Essence to possess its vehicle (difficulty 4) or its owner (their Willpower, or 4 if willing). More successes last longer."
+ },
+ {
+  "name": "Inspire",
+  "group": "Unique",
+  "dice": "gnosis",
+  "difficulty": 6,
+  "essence": 0,
+  "source": "W20 Umbra p. 136",
+  "summary": "Lowers the difficulty of someone's action by 1. Roll Gnosis; once per scene per target."
+ },
+ {
+  "name": "Secure Permission",
+  "group": "Unique",
+  "dice": "gnosis",
+  "difficulty": -1,
+  "essence": 0,
+  "source": "W20 Umbra p. 138",
+  "summary": "An authority figure grants its request for the scene, if nobody is put in immediate danger. Roll Gnosis against their Willpower."
+ },
+ {
+  "name": "Everybody's Secret",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 Book of the Wyrm p. 146",
+  "summary": "Every secret in a building slowly spreads to all who live there. Telling an outsider takes a Willpower point and a Willpower roll at 9."
+ },
+ {
+  "name": "Awaken the Blight",
+  "group": "Unique",
+  "dice": "rage",
+  "difficulty": -1,
+  "essence": 2,
+  "source": "W20 Book of the Wyrm p. 146",
+  "summary": "Spend 2 Essence: Rage against the target's Stamina makes their illness flare; their next roll against it loses dice equal to the spirit's Gnosis."
+ },
+ {
+  "name": "Dissolution",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 1,
+  "source": "W20 Book of the Wyrm p. 146",
+  "summary": "Spend 1 Essence when attacking: the target soaks that attack at difficulty 9."
+ },
+ {
+  "name": "Innocuous",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 1,
+  "source": "W20 Book of the Wyrm p. 147",
+  "summary": "Spend 1 Essence: for the scene nobody notices it or its nest unless they're looking, and then only with a Willpower roll at 9."
+ },
+ {
+  "name": "Yawning Void",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 1,
+  "source": "W20 Book of the Wyrm p. 148",
+  "summary": "Spend 1 Essence when anything dies nearby: the soul is swallowed and gone forever."
+ },
+ {
+  "name": "Dream Warp",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 1,
+  "source": "W20 Book of the Wyrm p. 148",
+  "summary": "Spend 1 Essence to poison a sleeper's dream against a loved one; they regain no Willpower from that sleep."
+ },
+ {
+  "name": "Sleaze Aura",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 Book of the Wyrm p. 149",
+  "summary": "Those following its Corruption whispers gain the effect of the Gift Persuasion while they keep following them."
+ },
+ {
+  "name": "Carrion Walk",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 Book of the Wyrm p. 149",
+  "summary": "Possession that works only on a corpse; the corpse uses its living traits and the spirit's Essence as health, and rots fast."
+ },
+ {
+  "name": "Lightning in the Meat",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 1,
+  "source": "W20 Book of the Wyrm p. 150",
+  "summary": "1 Essence a day re-animates the brain of a corpse it holds with Carrion Walk, bringing back traces of memory."
+ },
+ {
+  "name": "Darkweaving",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 0,
+  "source": "W20 Book of the Wyrm p. 151",
+  "summary": "Its Pattern Web work is Wyrm-tainted: -1 Gauntlet for Wyrm spirits where it weaves, and its webs help Banes."
+ },
+ {
+  "name": "Smoke",
+  "group": "Unique",
+  "dice": "",
+  "difficulty": 0,
+  "essence": 1,
+  "source": "W20 Book of the Wyrm p. 152",
+  "summary": "Spend 1 Essence: a sulfurous cloud hides it. +1 difficulty to hit it (+2 for Lupus); it sees through the smoke fine."
+ }
+]

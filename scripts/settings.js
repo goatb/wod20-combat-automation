@@ -1,6 +1,16 @@
 import { MODULE_ID } from "./config.js";
+import { CharmImportMenu } from "./charms.js";
 
 export function registerSettings() {
+  game.settings.registerMenu(MODULE_ID, "importCharms", {
+    name: "WCA.Charm.MenuName",
+    label: "WCA.Charm.MenuLabel",
+    hint: "WCA.Charm.MenuHint",
+    icon: "fas fa-file-import",
+    type: CharmImportMenu,
+    restricted: true
+  });
+
   game.settings.register(MODULE_ID, "enabled", {
     name: "WCA.Settings.Enabled.Name",
     hint: "WCA.Settings.Enabled.Hint",

@@ -10,6 +10,7 @@ import {
   defensePool, soakPlan, fortitude, equippedArmor, naturalWeaponRule, ammoInfo, fireModes
 } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
+import { charmAutomation, spendCharmEssence } from "./charms.js";
 import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
 import { readDamage, maxHealth, addWounds, writeDamage, deriveHealth, sameDamage, WOUND_TYPES, markDead, markStunned, usesEssence, readEssence, writeEssence } from "./health.js";
 import { roundCounts, saveRoundCounts } from "./rounds.js";
@@ -572,6 +573,60 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   return postCard(state, roll, actor, token, targetDoc);
 }
 
+/** Atomic Blast: each damage success is worth more than one level. */
+function multiplied(state, successes, notes) {
+  const m = state.weapon.multiplier ?? 1;
+  if (m <= 1) return successes;
+  notes.push(t("WCA.Charm.Multiplied", { n: m, from: successes, to: successes * m }));
+  return successes * m;
+}
+
+/**
+ * A spirit's Blast charm (W20 p. 366): pay its Essence, then roll Rage for aggravated damage.
+ * No attack roll and no dodge, so the card starts at the damage step.
+ */
+export async function startCharmBlast({ actor, item, token = null, targets = null } = {}) {
+  if (!isEnabled() || !actor || !item) return null;
+  if (!actor.isOwner) return ui.notifications.warn(t("WCA.Notify.NotOwner")), null;
+  const auto = charmAutomation(item);
+  if (auto?.effect !== "blast") return null;
+  token = token ?? actor.token ?? actor.getActiveTokens()[0] ?? null;
+  const targetList = [...(targets ?? game.user.targets)].map(tokenDocOf).filter(Boolean);
+  if (targetList.some(d => !d.actor)) return ui.notifications.warn(t("WCA.Notify.TargetNoActor")), null;
+  if (!(await spendCharmEssence(actor, item, auto.essence ?? 1))) return null;
+
+  const temp = new CONFIG.Item.documentClass({
+    name: item.name, img: item.img, type: "Ranged Weapon",
+    system: { attack: { attribute: "willpower", ability: "", accuracy: 0, isrollable: false }, damage: { attribute: "rage", bonus: 0, type: "aggravated", isrollable: true }, difficulty: 6 }
+  }, { parent: actor });
+  const weapon = describeWeapon(temp);
+  weapon.code = weaponCode(actor, weapon);
+  weapon.multiplier = auto.multiplier ?? 1;
+
+  const notes = [t("WCA.Charm.BlastCard", { n: auto.essence ?? 1 })];
+  if (targetList.length > 1) {
+    ui.notifications.warn(t("WCA.Notify.MultipleTargets"));
+    notes.push(t("WCA.Card.MultipleTargets", { n: targetList.length, name: targetList[0].name }));
+  }
+  const targetDoc = targetList[0] ?? null;
+  const state = {
+    version: CARD_VERSION,
+    step: "damage",
+    outcome: "hit",
+    attacker: combatantRef(actor, token),
+    target: targetDoc ? combatantRef(targetDoc.actor, targetDoc) : null,
+    weapon,
+    damageType: null,
+    attack: null,
+    defense: null,
+    damage: null,
+    soak: null,
+    wounds: null,
+    notes
+  };
+  return postCard(state, null, actor, token, targetDoc);
+}
+
 async function postCard(state, roll, actor, token, targetDoc) {
   const chatData = {
     content: await renderCard(state),
@@ -714,7 +769,8 @@ async function rollDamage(message, { skipDialog = false } = {}) {
   const actor = refActor(state.attacker);
   if (!actor) return ui.notifications.warn(t("WCA.Notify.AttackerMissing"));
 
-  const net = state.defense?.net ?? state.attack.result.total;
+  // A Blast charm has no attack roll: no extra successes.
+  const net = state.defense?.net ?? state.attack?.result.total ?? 1;
   const pool = damagePool(actor, state.weapon, net);
 
   const opts = await promptRoll({
@@ -759,6 +815,7 @@ async function rollDamage(message, { skipDialog = false } = {}) {
     minApplied = true;
   }
 
+  successes = multiplied(state, successes, damageNotes);
   state.damage = { parts, dice, difficulty, result, successes, minApplied, poolRaised: dice > rawDice, notes: damageNotes };
   state.step = "soak";
 
@@ -1058,6 +1115,7 @@ export async function rerollStep(message, key) {
     let successes = result.total;
     const minApplied = successes < HOUSE_RULES.minimumDamageOnHit;
     if (minApplied) successes = HOUSE_RULES.minimumDamageOnHit;
+    successes = multiplied(state, successes, []);
     Object.assign(state.damage, { successes, minApplied });
     state.step = "soak";
   }
