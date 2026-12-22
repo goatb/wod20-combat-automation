@@ -109,9 +109,23 @@ export function usesEssence(actor) {
 }
 
 export const readEssence = actor => num(actor.system.advantages?.essence?.temporary);
+export const essenceMax = actor => num(actor.system.advantages?.essence?.max);
 
+/** Set current Essence, kept between 0 and the spirit's maximum. */
 export function writeEssence(actor, value) {
-  return actor.update({ "system.advantages.essence.temporary": Math.max(0, value) });
+  const max = essenceMax(actor);
+  return actor.update({ "system.advantages.essence.temporary": Math.max(0, max > 0 ? Math.min(max, value) : value) });
+}
+
+/** Highest Essence the module lets a spirit's maximum be set to. */
+export const ESSENCE_LIMIT = 50;
+
+/** Set a spirit's maximum Essence; current Essence comes down with it if needed. */
+export function writeEssenceMax(actor, value) {
+  const max = Math.max(1, Math.min(ESSENCE_LIMIT, value));
+  const update = { "system.advantages.essence.max": max };
+  if (readEssence(actor) > max) update["system.advantages.essence.temporary"] = max;
+  return actor.update(update);
 }
 
 /** Write new damage numbers and the derived values in one update. */

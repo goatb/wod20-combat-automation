@@ -149,6 +149,7 @@ Spirit sheets (Creature, variant Spirit) have no attributes, abilities or health
 - **Attack, dodge and block:** Willpower, with no ability. A weapon's accuracy and difficulty still count.
 - **Damage:** Rage where the weapon says Strength, plus the weapon's bonus and extra successes.
 - **Soak:** Willpower against everything, plus any equipped armor.
+- **Essence:** the spirit's sheet gets **current / maximum** number fields under the Essence boxes, so Essence can be set anywhere from 1 to 50 (the system's sheet stops at 10). The boxes follow the maximum. **Refill** sets current to the maximum.
 - **Damage taken:** each level takes 1 Essence (world setting; off puts it on the health track). At 0 the spirit discorporates and gets the skull. No wound penalties. Undo gives the Essence back.
 - A spirit with no weapons gets a plain **Spirit attack** from the token HUD: Willpower to hit, Rage lethal damage. Change the damage type on the card if it should be something else.
 

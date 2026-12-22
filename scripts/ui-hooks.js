@@ -5,6 +5,7 @@ import { isEnabled } from "./settings.js";
 import { addEffectHudButtons } from "./effects.js";
 import { addTentacleHudButton } from "./tentacles.js";
 import { isGift, giftEffects, presetFor, GIFT_DEFAULTS } from "./gifts.js";
+import { readEssence, essenceMax, writeEssence, writeEssenceMax, ESSENCE_LIMIT } from "./health.js";
 
 const t = key => game.i18n.localize(key);
 
@@ -20,6 +21,7 @@ export function onRenderActorSheet(sheet, html) {
   const root = html[0] ?? html;
   // The lock button does nothing while sheets are kept unlocked.
   if (unlocks(sheet)) root?.querySelectorAll?.(".lock-btn").forEach(b => { b.style.display = "none"; });
+  if (isSpirit(actor)) renderEssenceFields(sheet, root);
   if (root && !root.dataset.wcaShift) {
     root.dataset.wcaShift = "1";
     root.addEventListener("click", event => {
@@ -90,6 +92,39 @@ export function onRenderActorSheet(sheet, html) {
     // Order on the row: ammo/reload, equipped, crosshairs.
     if (reloadEl) holder.prepend(reloadEl);
   });
+}
+
+/**
+ * Spirits' Essence runs anywhere from 1 to 30 or so, but the system's sheet stops at 10 boxes.
+ * Number fields for current and maximum Essence go under the boxes; the boxes follow the maximum.
+ */
+function renderEssenceFields(sheet, root) {
+  const actor = sheet.actor;
+  const boxes = root?.querySelector?.('[data-name="advantages.essence.temporary"]');
+  if (!boxes || root.querySelector(".wca-essence")) return;
+  const dis = sheet.isEditable ? "" : "disabled";
+  const div = document.createElement("div");
+  div.className = "sheet-boxcontainer wca-essence";
+  div.innerHTML = `<label title="${t("WCA.UI.EssenceHint")}">${t("WCA.UI.Essence")}
+      <input type="number" data-key="current" min="0" value="${readEssence(actor)}" ${dis}/> /
+      <input type="number" data-key="max" min="1" max="${ESSENCE_LIMIT}" value="${essenceMax(actor)}" ${dis}/></label>
+    <a data-key="full" title="${t("WCA.UI.EssenceFullHint")}">${t("WCA.UI.EssenceFull")}</a>`;
+  for (const input of div.querySelectorAll("input")) {
+    input.addEventListener("click", event => event.stopPropagation());
+    input.addEventListener("change", event => {
+      event.stopPropagation();
+      const n = parseInt(input.value);
+      if (!Number.isFinite(n)) return;
+      if (input.dataset.key === "max") writeEssenceMax(actor, n);
+      else writeEssence(actor, n);
+    });
+  }
+  div.querySelector("[data-key=full]").addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (sheet.isEditable) writeEssence(actor, essenceMax(actor));
+  });
+  (boxes.closest(".sheet-boxcontainer") ?? boxes).after(div);
 }
 
 /**

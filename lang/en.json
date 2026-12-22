@@ -353,5 +353,9 @@
   "WCA.Settings.spiritEssence.Name": "Damage to spirits comes off Essence",
   "WCA.Settings.spiritEssence.Hint": "Spirit sheets lose 1 Essence per level of damage instead of marking health levels. Off: damage goes on the health track of the Combat tab.",
   "WCA.Settings.unlockSheets.Name": "Keep character sheets unlocked",
-  "WCA.Settings.unlockSheets.Hint": "Actor sheets open unlocked and stay that way for anyone who can edit them, and the lock button is hidden."
+  "WCA.Settings.unlockSheets.Hint": "Actor sheets open unlocked and stay that way for anyone who can edit them, and the lock button is hidden.",
+  "WCA.UI.Essence": "Essence",
+  "WCA.UI.EssenceHint": "Current / maximum Essence. The maximum can go up to 50; the boxes above follow it.",
+  "WCA.UI.EssenceFull": "Refill",
+  "WCA.UI.EssenceFullHint": "Set current Essence to the maximum."
 }

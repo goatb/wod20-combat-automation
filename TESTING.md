@@ -200,3 +200,7 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] Spirit attacks: pool is Willpower, damage Rage. Dodge and soak: Willpower.
 - [ ] Damage applied to a spirit: Essence goes down, health boxes don't change. To 0: discorporates, skull. Undo: Essence and icon back.
 - [ ] Spirit with no weapons: HUD attack button rolls "Spirit attack".
+
+## 0.10.1
+- [ ] Spirit sheet: Essence fields under the boxes. Max 25: 25 boxes. Current 30: stays at 25. Max down to 12 with current 20: current becomes 12. Refill: current = max.
+- [ ] Undo after damage on a full-Essence spirit: back to the maximum, not above.

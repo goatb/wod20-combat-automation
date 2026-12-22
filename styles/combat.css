@@ -64,3 +64,17 @@
   gap: 4px;
   margin-right: 12px;
 }
+
+/* Essence fields on spirit sheets */
+.wca-essence {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.wca-essence input {
+  width: 3.5em;
+}
+.wca-essence a {
+  cursor: pointer;
+}
