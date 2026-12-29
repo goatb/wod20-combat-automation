@@ -8,6 +8,7 @@ import { registerAltClickTargeting } from "./targeting.js";
 import { registerHealthHooks } from "./health.js";
 import { registerWerewolfHooks } from "./werewolf.js";
 import { registerEffectHooks, registerCelerityInitiative, registerStatusEffects } from "./effects.js";
+import { registerFormHooks } from "./forms.js";
 import { registerBloodHooks } from "./blood.js";
 import { registerObtenebrationHooks } from "./obtenebration.js";
 import "./tentacles.js";
@@ -95,6 +96,7 @@ Hooks.once("ready", () => {
   registerHealthHooks();
   registerWerewolfHooks();
   registerEffectHooks();
+  registerFormHooks();
   registerBloodHooks();
   registerDisciplineHooks();
   Hooks.on("renderActorSheet", onRenderActorSheet);

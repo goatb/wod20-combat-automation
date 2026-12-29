@@ -247,7 +247,7 @@ Ignoring wound penalties covers the module's attack, defense, damage and soak po
 ## Token icons
 While a health track is full, the token gets the **Unconscious** icon; it's removed when the track has room again (only if the module put it there). When damage that didn't fit on a full track kills the target, the **skull** overlay is marked (Undo removes it). A vampire's bashing or lethal overflow is torpor instead: noted, no skull.
 
-**Creature forms:** while a "Shapechange - …" power is ticked on a Creature's sheet (Anurana: Anuran, Dagon; Samsa: Ungeziefer; Kerasi: Bandia, Kiforu, Faru; War Wolves and Yeren: Crinos), the token shows that form's icon. The system does this itself for Werewolves. Untick one form before ticking another, or their bonuses add up.
+**Creature forms:** while a "Shapechange - …" power is ticked on a Creature's sheet (Anurana: Anuran, Dagon; Samsa: Ungeziefer; Kerasi: Bandia, Kiforu, Faru; War Wolves and Yeren: Crinos), the token shows that form's icon. The system does this itself for Werewolves. Untick one form before ticking another, or their bonuses add up. The module also makes the form's Attribute bonuses stick (system 4.2.12 undoes them) and applies them to unlinked tokens; the totals follow a moment after the tick.
 
 ## Settings
 | Setting | Scope | Default |

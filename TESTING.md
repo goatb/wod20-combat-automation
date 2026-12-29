@@ -326,3 +326,10 @@ Use a test vampire with blood 10, Willpower 5, per-turn limit 3, Strength 3, Dex
 - [ ] Tick another power, such as Frog Tongue: no form icon.
 - [ ] An unlinked copy of the token: only that token gets the icon.
 - [ ] A Garou changing form still gets only the system's own marker.
+
+## 0.16.2 (Creature form bonuses)
+- [ ] Anurana, linked token: tick Shapechange - Dagon: Strength, Dexterity and Stamina +2 and Appearance 0 within a few seconds, and still so 15 seconds later. Untick: back to normal, and still so 15 seconds later.
+- [ ] The same on an unlinked token; the actor in the sidebar doesn't change.
+- [ ] Tick and untick Dagon five times quickly: stats and token icon end up matching the checkbox.
+- [ ] With two GMs connected: the same results.
+- [ ] Frog Tongue's roll dialog uses the higher Dexterity in Dagon.

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.2
+- Creature forms (Anuran, Dagon and the other Mockery Breed forms) now change the Attributes when ticked, and change them back when unticked, on unlinked tokens too. The system switched the form's bonuses off again right after switching them on.
+
 ## 0.16.1
 - Creature forms get token icons: tick Anuran or Dagon on an Anurana's sheet and the token shows it. Also for Samsa, Kerasi, War Wolves and Yeren. New setting **Creature form token icons** (on).
 

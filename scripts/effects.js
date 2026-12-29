@@ -227,7 +227,7 @@ function iconFor(actor, item) {
 }
 
 /** The form a Creature's "Shapechange - <Form>" power stands for, by its English or translated name; null for other items. */
-function creatureForm(actor, item) {
+export function creatureForm(actor, item) {
   if (actor.type !== "Creature" || item.type !== "Power" || item.system?.type !== "wod.types.power") return null;
   const name = item.name.match(/\s[-–]\s*([^-–]+)$/)?.[1].trim().toLowerCase();
   if (!name) return null;
