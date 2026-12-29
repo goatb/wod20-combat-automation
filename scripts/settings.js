@@ -95,6 +95,7 @@ export function registerSettings() {
   toggle("bloodLimit", true);
   toggle("bloodBuffEndsWithCombat", true);
   toggle("disciplineIcons", true);
+  toggle("creatureFormIcons", true);
   toggle("shroudDarkness", true);
   toggle("spiritEssence", true);
   game.settings.register(MODULE_ID, "unlockSheets", {

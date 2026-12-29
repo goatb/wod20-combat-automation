@@ -7,8 +7,8 @@ install();
 const hooks = {};
 Hooks.on = (name, fn) => { (hooks[name] ??= []).push(fn); };
 const get = game.settings.get;
-game.settings.get = (scope, key) => key === "disciplineIcons" ? true : get(scope, key);
-for (const id of ["celerity", "potence", "fortitude", "bloodbuff"]) CONFIG.statusEffects.push({ id: `wca-${id}` });
+game.settings.get = (scope, key) => ["disciplineIcons", "creatureFormIcons"].includes(key) ? true : get(scope, key);
+for (const id of ["celerity", "potence", "fortitude", "bloodbuff", "form-anuran", "form-dagon", "form-crinos"]) CONFIG.statusEffects.push({ id: `wca-${id}` });
 
 const { registerEffectHooks } = await import("../scripts/effects.js");
 const dc = await import("../scripts/disciplines-combat.js");
@@ -82,4 +82,26 @@ test("blood buff on two Attributes at once: one marker, gone when both end", asy
   assert.deepEqual(a.added, ["wca-bloodbuff"]);
   await a.deleteEmbeddedDocuments("Item", items.map(i => i.id)); await settle();
   assert.equal(a.statuses.size, 0);
+});
+
+const shape = (name, parentType = "wod.types.power") => ({ name, type: "Power", system: { type: parentType, isactive: false } });
+
+test("a Creature's form marker follows its checkbox; other powers do nothing", async () => {
+  const a = new LiveActor({ type: "Creature", items: [shape("Shapechange - Anuran"), shape("Shapechange - Dagon"), shape("Frog Tongue")] });
+  const [anuran, dagon, tongue] = ["Shapechange - Anuran", "Shapechange - Dagon", "Frog Tongue"].map(n => a.items.getName(n));
+  await setActive(tongue, true);
+  assert.deepEqual([...a.statuses], []);
+  await setActive(anuran, true);
+  assert.deepEqual([...a.statuses], ["wca-form-anuran"]);
+  await setActive(anuran, false);
+  await setActive(dagon, true);
+  assert.deepEqual([...a.statuses], ["wca-form-dagon"]);
+  await a.deleteEmbeddedDocuments("Item", [dagon.id]); await settle();
+  assert.deepEqual([...a.statuses], []);
+});
+
+test("a Werewolf's item named like a form gets no module marker", async () => {
+  const a = new LiveActor({ type: "Werewolf", items: [shape("Shapechange - Crinos")] });
+  await setActive(a.items.getName("Shapechange - Crinos"), true);
+  assert.deepEqual(a.added, []);
 });

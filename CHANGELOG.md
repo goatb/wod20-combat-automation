@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.1
+- Creature forms get token icons: tick Anuran or Dagon on an Anurana's sheet and the token shows it. Also for Samsa, Kerasi, War Wolves and Yeren. New setting **Creature form token icons** (on).
+
 ## 0.16.0
 - Razor Claws preset corrected: +2 damage dice and -1 attack difficulty on claws (it was +1 die and no difficulty change). A Gift whose effects box you edited keeps your numbers; use **Reset to preset** to get the new ones.
 - Spur Claws: claw attacks by a character with the Gift offer "Spur Claws: 1 Rage" in the attack dialog. On a hit the claws stay in the target, who has +2 difficulty on attacks and defenses until someone clicks the claws button on their token HUD. A miss keeps the Rage for the next claw attack.

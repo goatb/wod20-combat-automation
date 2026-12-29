@@ -174,6 +174,11 @@ async function burnCombatants(combat) {
 /* -------------------------------------------- */
 
 const PHYSICAL_DISCIPLINES = ["celerity", "potence", "fortitude"];
+/** Creature forms (the Mockery Breeds). The system marks forms on Werewolf actors only; Crinos reuses its icon. */
+const CREATURE_FORMS = {
+  anuran: null, dagon: null, ungeziefer: null, bandia: null, kiforu: null, faru: null,
+  crinos: "systems/worldofdarkness/assets/img/werewolf/form/form_crinos.svg"
+};
 const POWER_TYPES = ["wod.types.disciplinepower", "wod.types.disciplinepathpower"];
 
 /** Token status icons the module adds to the core list (init). */
@@ -182,6 +187,7 @@ export function registerStatusEffects() {
     if (!CONFIG.statusEffects.some(e => e.id === id)) CONFIG.statusEffects.push({ id, name, img });
   };
   for (const d of PHYSICAL_DISCIPLINES) add(`wca-${d}`, `WCA.Status.${d}`, `modules/${MODULE_ID}/icons/${d}.svg`);
+  for (const [f, img] of Object.entries(CREATURE_FORMS)) add(`wca-form-${f}`, `wod.shapes.${f}`, img ?? `modules/${MODULE_ID}/icons/form-${f}.svg`);
   add("wca-bloodbuff", "WCA.Status.bloodbuff", `modules/${MODULE_ID}/icons/blood-buff.svg`);
   add("wca-shadowplay", "WCA.Status.shadowplay", `modules/${MODULE_ID}/icons/shadow-play.svg`);
   add("wca-spurred", "WCA.Status.spurred", `modules/${MODULE_ID}/icons/spur-claws.svg`);
@@ -220,18 +226,38 @@ function iconFor(actor, item) {
   return PHYSICAL_DISCIPLINES.includes(name) ? name : null;
 }
 
+/** The form a Creature's "Shapechange - <Form>" power stands for, by its English or translated name; null for other items. */
+function creatureForm(actor, item) {
+  if (actor.type !== "Creature" || item.type !== "Power" || item.system?.type !== "wod.types.power") return null;
+  const name = item.name.match(/\s[-–]\s*([^-–]+)$/)?.[1].trim().toLowerCase();
+  if (!name) return null;
+  return Object.keys(CREATURE_FORMS).find(f => name === f || name === t(`wod.shapes.${f}`).toLowerCase()) ?? null;
+}
+
 /** Icon changes run one at a time per actor: several items changing at once must not add the same icon twice. */
 const iconQueue = new Map();
+
+function queueIcon(actor, id, isOn) {
+  const run = () => setIcon(actor, id, isOn());
+  const next = (iconQueue.get(actor.uuid) ?? Promise.resolve()).then(run);
+  const settled = next.catch(() => {}).then(() => { if (iconQueue.get(actor.uuid) === settled) iconQueue.delete(actor.uuid); });
+  iconQueue.set(actor.uuid, settled);
+  return next;
+}
 
 export function syncDisciplineIcon(actor, item) {
   if (!actor || !game.settings.get(MODULE_ID, "disciplineIcons")) return Promise.resolve();
   const icon = iconFor(actor, item);
   if (!icon) return Promise.resolve();
-  const run = () => setIcon(actor, `wca-${icon}`, icon === "bloodbuff" ? bloodBuffItems(actor).length > 0 : activeDisciplines(actor).has(icon));
-  const next = (iconQueue.get(actor.uuid) ?? Promise.resolve()).then(run);
-  const settled = next.catch(() => {}).then(() => { if (iconQueue.get(actor.uuid) === settled) iconQueue.delete(actor.uuid); });
-  iconQueue.set(actor.uuid, settled);
-  return next;
+  return queueIcon(actor, `wca-${icon}`, () => icon === "bloodbuff" ? bloodBuffItems(actor).length > 0 : activeDisciplines(actor).has(icon));
+}
+
+/** A Creature's form marker follows the form's checkbox on the sheet. */
+export function syncFormIcon(actor, item) {
+  if (!actor || !game.settings.get(MODULE_ID, "creatureFormIcons")) return Promise.resolve();
+  const form = creatureForm(actor, item);
+  if (!form) return Promise.resolve();
+  return queueIcon(actor, `wca-form-${form}`, () => actor.items.some(i => i.system?.isactive && creatureForm(actor, i) === form));
 }
 
 /* -------------------------------------------- */
@@ -244,6 +270,7 @@ export function registerEffectHooks() {
     const actor = item.parent;
     if (!(actor instanceof Actor) || !["Power", "Bonus"].includes(item.type) || userId !== game.user.id) return;
     syncDisciplineIcon(actor, item).catch(err => log.error("discipline icons failed", err));
+    syncFormIcon(actor, item).catch(err => log.error("form icons failed", err));
   };
   Hooks.on("createItem", (item, options, userId) => onItem(item, userId));
   Hooks.on("updateItem", (item, changes, options, userId) => onItem(item, userId));

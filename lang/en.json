@@ -267,6 +267,8 @@
   "WCA.Settings.bloodBuffEndsWithCombat.Hint": "When a combat is deleted, blood buffs on its combatants are removed. Otherwise end them from the token HUD.",
   "WCA.Settings.disciplineIcons.Name": "Physical discipline token icons",
   "WCA.Settings.disciplineIcons.Hint": "Show a token icon while Celerity, Potence or Fortitude (the discipline or any of its powers) is switched active on the sheet, and while a blood buff is on.",
+  "WCA.Settings.creatureFormIcons.Name": "Creature form token icons",
+  "WCA.Settings.creatureFormIcons.Hint": "Show a token icon while a Creature's form (Anuran, Dagon and the other Mockery Breed forms) is ticked on the sheet.",
   "WCA.Blood.ThisRound": "(this round)",
   "WCA.Blood.BuffNameTemp": "Blood buff: {attr} +{n} (this round)",
   "WCA.Blood.PartTemp": "{attr} +{n} ({temp} over the maximum, this round only)",

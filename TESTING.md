@@ -320,3 +320,9 @@ Use a test vampire with blood 10, Willpower 5, per-turn limit 3, Strength 3, Dex
 - [ ] Token HUD of the target: click the claws button: icon and +2 gone, chat note posted.
 - [ ] As a player who doesn't own the target (GM connected): the target is still marked.
 - [ ] Reroll the defense so the attack misses: the mark comes off and the Rage counts as paid.
+
+## 0.16.1 (Creature forms)
+- [ ] Anurana (Creature) with a token on the scene: tick "Shapechange - Dagon" on the sheet: the token gets the Dagon icon. Untick it: gone. Same for Anuran.
+- [ ] Tick another power, such as Frog Tongue: no form icon.
+- [ ] An unlinked copy of the token: only that token gets the icon.
+- [ ] A Garou changing form still gets only the system's own marker.
