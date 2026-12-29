@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.14.6
+- Fixed: with "Keep character sheets unlocked" on, sheets could stay locked with the lock button hidden, so powers and other items couldn't be edited or deleted.
+
 ## 0.14.5
 - Imported fomori get the "general" sheet type, so the system no longer asks for one when you open them, and their powers section is switched on. Run the import again to update the ones you have.
 - The import notification no longer calls fomori "spirits".

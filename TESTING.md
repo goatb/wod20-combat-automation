@@ -252,3 +252,8 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] Import fetishes, rites, fomori again: "Fomori (Book of the Wyrm): 15 imported (15 old copies replaced)", still 40/53/15.
 - [ ] Open Enticer and War Wolf: no "Set sheet type" prompt; Attributes, Abilities, powers and natural weapons show; War Wolf has Rage 8.
 - [ ] Stepping sideways with one success says "1 success".
+
+## 0.14.6
+- [ ] Open a vampire, a werewolf and a spirit: every power, Gift and Charm row has its edit (pencil) and delete (bin) icons, and both work. No lock button.
+- [ ] Turn "Keep character sheets unlocked" off: the lock button is back and locks / unlocks as the system does.
+- [ ] A player who can only observe the actor still gets a locked sheet.
