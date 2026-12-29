@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.5
+- Imported fomori get the "general" sheet type, so the system no longer asks for one when you open them, and their powers section is switched on. Run the import again to update the ones you have.
+- The import notification no longer calls fomori "spirits".
+- Chat messages say "1 success" instead of "1 successes".
+
 ## 0.14.4
 - Area charms (Freeze, Umbraquake): a "Just soak" button on the area card and on each target's card skips the dodge and rolls soak in one click.
 - Freeze's area card no longer mentions the spirit's Rage going down.

@@ -89,3 +89,6 @@ export const FIRE_SIZE = { torch: 1, bonfire: 2, inferno: 3 };
 
 /** Escape text for HTML. foundry.utils.escapeHTML only exists from Foundry v13; v12 uses Handlebars' own. */
 export const escapeHTML = s => (foundry.utils.escapeHTML ?? Handlebars.escapeExpression)(String(s ?? ""));
+
+/** "1 success" / "3 successes" for chat text. */
+export const successText = n => game.i18n.format(n === 1 ? "WCA.SuccessOne" : "WCA.SuccessMany", { n });

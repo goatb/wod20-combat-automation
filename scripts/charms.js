@@ -1,4 +1,4 @@
-import { MODULE_ID } from "./config.js";
+import { MODULE_ID, successText } from "./config.js";
 import { readEssence, writeEssence, readDamage, writeDamage } from "./health.js";
 import { rollPool } from "./dice.js";
 import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
@@ -189,7 +189,7 @@ export async function healCharm({ actor, item, token = null }) {
   const sceneKey = game.combat?.id ?? null;
   const used = sceneKey ? (item.getFlag(MODULE_ID, "healed")?.[sceneKey] ?? []) : [];
   const { roll, result } = await rollPool({ dice: gnosis, difficulty });
-  const lines = [t("WCA.Heal.CharmRoll", { name: actor.name, charm: item.name, dice: gnosis, diff: difficulty, n: result.total })];
+  const lines = [t("WCA.Heal.CharmRoll", { name: actor.name, charm: item.name, dice: gnosis, diff: difficulty, s: successText(result.total) })];
   const healedNow = [];
   for (const { tk, actor: target } of targets) {
     if (target.system?.settings?.variant === "spirit") { lines.push(t("WCA.Heal.NotSpirit", { name: tk.name })); continue; }

@@ -247,3 +247,8 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] Select a token, press "Just soak" on the area card: its card appears and the soak dialog opens at once. Shift-click: no dialog.
 - [ ] Two tokens selected, "Just soak": one soak dialog after the other.
 - [ ] "I'm in the area", then "Just soak" on your own card: the soak dialog opens at once.
+
+## 0.14.5
+- [ ] Import fetishes, rites, fomori again: "Fomori (Book of the Wyrm): 15 imported (15 old copies replaced)", still 40/53/15.
+- [ ] Open Enticer and War Wolf: no "Set sheet type" prompt; Attributes, Abilities, powers and natural weapons show; War Wolf has Rage 8.
+- [ ] Stepping sideways with one success says "1 success".

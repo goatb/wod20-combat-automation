@@ -1,6 +1,6 @@
 import {
   MODULE_ID, FLAG_KEY, CARD_VERSION, TEMPLATES, HOUSE_RULES, WEAPON_TYPES,
-  DAMAGE_TYPES, HUMAN_TYPES, HALVES_BASHING, SHIFTER_TYPES, FIRE_MODES, RANGE_MODS, COVER_MODS, escapeHTML
+  DAMAGE_TYPES, HUMAN_TYPES, HALVES_BASHING, SHIFTER_TYPES, FIRE_MODES, RANGE_MODS, COVER_MODS, escapeHTML, successText
 } from "./config.js";
 import { rollPool, showDice, clampDifficulty } from "./dice.js";
 import { promptRoll, formatPool } from "./roll-dialog.js";
@@ -720,7 +720,7 @@ function renderAreaCard(area) {
   return `<div class="wca-card wca-area">
     <header class="wca-weapon"><img src="${esc(area.img ?? "")}" alt=""/><span class="wca-weapon-name">${esc(area.charm)}</span>
       <span class="wca-weapon-code">${esc(damageTypeLabel(area.type))}</span></header>
-    <p>${t("WCA.Area.Damage", { n: area.damage.successes, dice: area.damage.dice })} ${faces}</p>
+    <p>${t("WCA.Area.Damage", { s: successText(area.damage.successes), dice: area.damage.dice })} ${faces}</p>
     ${notes.map(n => `<p class="wca-note">${n}</p>`).join("")}
     <div class="wca-buttons">
       <button type="button" data-wca-area="enter"><i class="fa-solid fa-person-falling-burst"></i> ${t("WCA.Area.Enter")}</button>
@@ -777,7 +777,7 @@ async function enterArea(message, { soak = false } = {}) {
       attacker: area.attacker,
       target: combatantRef(tk.actor, tk),
       weapon: {
-        name: area.charm, img: area.img, kind: "area", code: t("WCA.Area.Code", { n: area.damage.successes }),
+        name: area.charm, img: area.img, kind: "area", code: successText(area.damage.successes),
         silver: false, piercing: 0, damage: { attribute: "", bonus: 0, type: area.type, isrollable: true }
       },
       damageType: null,

@@ -1,4 +1,4 @@
-import { MODULE_ID, escapeHTML as esc } from "./config.js";
+import { MODULE_ID, escapeHTML as esc, successText } from "./config.js";
 import { rollPool } from "./dice.js";
 import { isCharm } from "./charms.js";
 
@@ -104,7 +104,7 @@ export async function stepSideways(actor, token = null) {
   const time = shiftTime(result);
   const faces = (result.dice ?? []).map(d => `<span class="wca-die">${d.value ?? d}</span>`).join(" ");
   const lines = [
-    t("WCA.Umbra.Rolled", { name: esc(actor.name), dir: t(opts.dir === "out" ? "WCA.Umbra.Out" : "WCA.Umbra.Into"), dice, diff: difficulty, n: Math.max(0, result.total) }),
+    t("WCA.Umbra.Rolled", { name: esc(actor.name), dir: t(opts.dir === "out" ? "WCA.Umbra.Out" : "WCA.Umbra.Into"), dice, diff: difficulty, s: successText(Math.max(0, result.total)) }),
     `<strong>${t(`WCA.Umbra.Time.${time}`)}</strong>`
   ];
   if (shades) lines.push(t("WCA.Umbra.ShadesUsed", { name: esc(shades.name) }));
@@ -169,7 +169,7 @@ export async function useTalen(actor, item) {
     const r = await rollPool({ dice: pool.dice, difficulty: pool.difficulty });
     roll = r.roll;
     ok = r.result.total > 0;
-    lines.push(t("WCA.Talen.Rolled", { name: esc(actor.name), talen: esc(item.name), n: Math.max(0, r.result.total) }));
+    lines.push(t("WCA.Talen.Rolled", { name: esc(actor.name), talen: esc(item.name), s: successText(Math.max(0, r.result.total)) }));
   }
   if (ok) {
     if (item.system.description) lines.push(item.system.description);
