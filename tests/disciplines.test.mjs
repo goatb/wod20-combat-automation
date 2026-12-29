@@ -1,5 +1,5 @@
 /**
- * V20 combat disciplines (0.15.0): Node mock tests.  Run: node --test tests/
+ * V20 combat disciplines (0.15.0): Node mock tests.  Run: node --test tests/*.test.mjs
  * Attacks go through the real card: startAttack, then the card's own buttons (defense, damage, soak).
  */
 import { test, beforeEach } from "node:test";
@@ -10,10 +10,10 @@ import {
 } from "./mocks.mjs";
 
 install();
-const { startAttack, onRenderChatMessage } = await import("../scripts/card.js");
+const { startAttack, onRenderChatMessage, postBurnCard } = await import("../scripts/card.js");
 const { pickWeapon } = await import("../scripts/ui-hooks.js");
 const dc = await import("../scripts/disciplines-combat.js");
-const { soakPlan, damagePool, attackPool, describeWeapon, isEdged } = await import("../scripts/actor-data.js");
+const { soakPlan, soakDifficulty, damagePool, attackPool, describeWeapon, isEdged } = await import("../scripts/actor-data.js");
 const { HUMAN_TYPES, SHIFTER_TYPES } = await import("../scripts/config.js");
 
 beforeEach(() => reset());
@@ -190,6 +190,22 @@ test("Skin of the Adder: 1 blood + 1 Willpower, Appearance 1, soak difficulty 5,
   await dc.toggleAdder(a, null);
   assert.equal(a.system.attributes.appearance.total, 4);
   assert.equal(soakPlan(a, { type: "aggravated", natural: true }, { HUMAN_TYPES, SHIFTER_TYPES }).diffMax, null);
+});
+
+test("Skin of the Adder: fire keeps its own soak difficulty", async () => {
+  const a = vampire([discipline("Serpentis", 3), discipline("Fortitude", 2)]);
+  await dc.toggleAdder(a, null);
+  const rules = { HUMAN_TYPES, SHIFTER_TYPES };
+  const fire = soakPlan(a, { type: "aggravated", natural: true, fireOrSun: true }, rules);
+  assert.equal(soakDifficulty(8, fire), 8);
+  assert.ok(!fire.notes.some(n => /soak difficulty/.test(n)));
+  assert.equal(soakDifficulty(6, soakPlan(a, { type: "lethal" }, rules)), 5);
+  assert.equal(soakDifficulty(4, soakPlan(a, { type: "lethal" }, rules)), 4, "a cap, not a fixed 5");
+
+  // Through the burn card, as fire damage arrives in play.
+  const m = await postBurnCard(a, null, { levels: 2, heat: 7 });
+  await rollSoak(m);
+  assert.equal(cardState(m).soak.difficulty.final, 7);
 });
 
 test("Skin of the Adder: the bite gets +1 damage die", async () => {

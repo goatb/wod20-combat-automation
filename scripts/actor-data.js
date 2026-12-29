@@ -406,7 +406,7 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
 
   const parts = [];
   const spirit = isSpirit(actor);
-  // Skin of the Adder (V20 p. 209): soak difficulty 5; Stamina soaks aggravated claws and fangs (not fire or sunlight).
+  // Skin of the Adder (V20 p. 209): soak difficulty 5 (not for fire or sunlight, table decision); Stamina soaks aggravated claws and fangs (not fire or sunlight).
   const adder = !spirit && !!actor.getFlag?.(MODULE_ID, "adder");
 
   if (spirit) {
@@ -468,8 +468,8 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
   }
 
   const diffMod = sumBonuses(actor, "soak_diff");
-  const diffMax = adder ? 5 : null;
-  if (adder) notes.push(i18n("WCA.DiscCombat.AdderDiff"));
+  const diffMax = adder && !fireOrSun ? 5 : null;
+  if (diffMax) notes.push(i18n("WCA.DiscCombat.AdderDiff"));
   const dice = parts.reduce((s, p) => s + num(p.value), 0);
 
   return { typeIn, type, converted, parts, dice, diffMod, diffMax, notes, armor: armor.filter(a => a[armorType] > 0).map(a => ({ id: a.id, name: a.name, rating: a[armorType] })) };

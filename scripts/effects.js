@@ -206,11 +206,30 @@ async function setIcon(actor, id, active) {
   await actor.toggleStatusEffect(id, { active });
 }
 
-export async function syncDisciplineIcons(actor) {
-  if (!actor || !game.settings.get(MODULE_ID, "disciplineIcons")) return;
-  const on = activeDisciplines(actor);
-  for (const d of PHYSICAL_DISCIPLINES) await setIcon(actor, `wca-${d}`, on.has(d));
-  await setIcon(actor, "wca-bloodbuff", bloodBuffItems(actor).length > 0);
+/**
+ * The one icon a changed item can affect: its own physical discipline, or the blood buff. Null for everything else,
+ * so switching on Horrid Form (or adding its Bonus items) never touches the Celerity or Fortitude icons.
+ */
+function iconFor(actor, item) {
+  if (item.type === "Bonus") return item.getFlag(MODULE_ID, "bloodBuff") ? "bloodbuff" : null;
+  const disc = POWER_TYPES.includes(item.system?.type) ? actor.items.get(item.system.parentid) : item;
+  if (disc?.system?.type !== "wod.types.discipline") return null;
+  const name = disc.name.trim().toLowerCase();
+  return PHYSICAL_DISCIPLINES.includes(name) ? name : null;
+}
+
+/** Icon changes run one at a time per actor: several items changing at once must not add the same icon twice. */
+const iconQueue = new Map();
+
+export function syncDisciplineIcon(actor, item) {
+  if (!actor || !game.settings.get(MODULE_ID, "disciplineIcons")) return Promise.resolve();
+  const icon = iconFor(actor, item);
+  if (!icon) return Promise.resolve();
+  const run = () => setIcon(actor, `wca-${icon}`, icon === "bloodbuff" ? bloodBuffItems(actor).length > 0 : activeDisciplines(actor).has(icon));
+  const next = (iconQueue.get(actor.uuid) ?? Promise.resolve()).then(run);
+  const settled = next.catch(() => {}).then(() => { if (iconQueue.get(actor.uuid) === settled) iconQueue.delete(actor.uuid); });
+  iconQueue.set(actor.uuid, settled);
+  return next;
 }
 
 /* -------------------------------------------- */
@@ -222,7 +241,7 @@ export function registerEffectHooks() {
   const onItem = (item, userId) => {
     const actor = item.parent;
     if (!(actor instanceof Actor) || !["Power", "Bonus"].includes(item.type) || userId !== game.user.id) return;
-    syncDisciplineIcons(actor).catch(err => log.error("discipline icons failed", err));
+    syncDisciplineIcon(actor, item).catch(err => log.error("discipline icons failed", err));
   };
   Hooks.on("createItem", (item, options, userId) => onItem(item, userId));
   Hooks.on("updateItem", (item, changes, options, userId) => onItem(item, userId));

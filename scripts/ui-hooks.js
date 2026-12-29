@@ -23,8 +23,7 @@ export function onRenderActorSheet(sheet, html) {
   // Shift-click any weapon name on the sheet: automated attack card with no dialog, instead of the system's roll.
   // One capture-phase listener on the sheet runs before every handler the system binds on the rows.
   const root = html[0] ?? html;
-  // The lock button does nothing while sheets are kept unlocked.
-  if (unlocks(sheet)) root?.querySelectorAll?.(".lock-btn").forEach(b => { b.style.display = "none"; });
+  keepUnlocked(sheet, root);
   if (root) renderTalenButtons(sheet, root);
   if (isSpirit(actor)) {
     renderEssenceFields(sheet, root);
@@ -281,6 +280,7 @@ export function onRenderItemSheet(sheet, html) {
  * Keep the system's character sheets unlocked for anyone who can edit them (world setting).
  * The system sets `this.locked = true` whenever a sheet is created and reads it everywhere, so the property is
  * replaced on the sheets' shared base class. Viewers without edit rights keep the normal locked sheet.
+ * Has to run at "ready": Foundry fills CONFIG.Actor.sheetClasses after the "setup" hook.
  */
 export function registerUnlockedSheets() {
   const bases = new Set();
@@ -299,6 +299,22 @@ export function registerUnlockedSheets() {
       set(value) { this._wcaLocked = value; }
     });
   }
+}
+
+/**
+ * Hide the lock button, but only on a sheet that really is unlocked: a locked sheet has no edit or delete icons,
+ * so without the button there'd be no way to get them. If one is still locked (opened before the patch above,
+ * or a sheet class it didn't reach), unlock it and draw it again.
+ */
+function keepUnlocked(sheet, root) {
+  if (!unlocks(sheet)) return;
+  if (sheet.locked) {
+    sheet.locked = false;
+    // After this render has finished; Foundry ignores a render that starts during another.
+    if (!sheet.locked) setTimeout(() => sheet.rendered && sheet.render(false), 0);
+    return;
+  }
+  root?.querySelectorAll?.(".lock-btn").forEach(b => { b.style.display = "none"; });
 }
 
 function unlocks(sheet) {

@@ -83,7 +83,6 @@ Hooks.once("setup", () => {
   registerAltClickTargeting();
   registerCelerityInitiative();
   registerCelerityHooks();
-  registerUnlockedSheets();
 });
 
 Hooks.once("ready", () => {
@@ -92,6 +91,7 @@ Hooks.once("ready", () => {
     return;
   }
   if (!isEnabled()) return;
+  registerUnlockedSheets();
   registerHealthHooks();
   registerWerewolfHooks();
   registerEffectHooks();

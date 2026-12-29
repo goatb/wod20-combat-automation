@@ -5,7 +5,12 @@
 - Discipline weapons (Feral Claws, Tongue of the Asp, Taste of Death, Wing claws) are listed in the weapon picker when the discipline rating is high enough, without being added to the sheet.
 - New token HUD buttons for vampires: Feral Claws (paw), Baal's Caress (skull), Skin of the Adder (dragon), Horrid Form / Chiropteran Marauder (spider).
 - Melee weapon sheets have an **Edged** box, used by Baal's Caress.
+- Skin of the Adder doesn't lower the soak difficulty of fire or sunlight.
+- Fixed: switching any power on or off (Horrid Form, for example) could light the Celerity, Potence or Fortitude token markers. Each marker now follows only its own discipline.
 - Node tests in `tests/` (`node --test`), including a check that the scripts use no Foundry v13-only functions.
+
+## 0.14.6
+- Fixed: with "Keep character sheets unlocked" on, sheets could stay locked with the lock button hidden, so powers and other items couldn't be edited or deleted.
 
 ## 0.14.5
 - Imported fomori get the "general" sheet type, so the system no longer asks for one when you open them, and their powers section is switched on. Run the import again to update the ones you have.

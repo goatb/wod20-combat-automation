@@ -1099,11 +1099,13 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   const staminaPen = staminaPenalty(actor, targetTok, { touchedBy: state.attack?.metamorphosis ?? null });
   const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating, silver, fireOrSun: fireDefault, staminaPenalty: staminaPen, natural: !!state.weapon.isNatural }, { HUMAN_TYPES, SHIFTER_TYPES });
 
+  const soakBase = state.burn?.heat ?? setting("soakDiff");
+  const suggested = clampDifficulty(soakDifficulty(soakBase, preview));
   const opts = await promptRoll({
     title: t("WCA.Dialog.SoakTitle", { name: actor.name, type: damageTypeLabel(preview.type) }),
     parts: preview.parts,
     baseDice: preview.dice,
-    difficulty: clampDifficulty(soakDifficulty(state.burn?.heat ?? setting("soakDiff"), preview)),
+    difficulty: suggested,
     allowWillpower: true,
     willpowerAvailable: willpowerAvailable(actor),
     notes: [...preview.notes, t("WCA.Dialog.SoakTypeHint")],
@@ -1120,6 +1122,8 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   const plan = (!!opts.fields.fireOrSun !== fireDefault || currentType(state) !== preview.typeIn)
     ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, silver, fireOrSun: !!opts.fields.fireOrSun, staminaPenalty: staminaPen, natural: !!state.weapon.isNatural }, { HUMAN_TYPES, SHIFTER_TYPES })
     : preview;
+  // Fire ticked or unticked in the dialog: Skin of the Adder's difficulty follows, unless the difficulty was typed in.
+  if (opts.difficulty === suggested) opts.difficulty = clampDifficulty(soakDifficulty(soakBase, plan));
 
   const parts = [...plan.parts];
   if (opts.diceMod) parts.push({ label: t("WCA.Card.Modifier"), value: opts.diceMod });

@@ -253,6 +253,11 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] Open Enticer and War Wolf: no "Set sheet type" prompt; Attributes, Abilities, powers and natural weapons show; War Wolf has Rage 8.
 - [ ] Stepping sideways with one success says "1 success".
 
+## 0.14.6
+- [ ] Open a vampire, a werewolf and a spirit: every power, Gift and Charm row has its edit (pencil) and delete (bin) icons, and both work. No lock button.
+- [ ] Turn "Keep character sheets unlocked" off: the lock button is back and locks / unlocks as the system does.
+- [ ] A player who can only observe the actor still gets a locked sheet.
+
 ## 0.15.0 (V20 combat disciplines)
 Use a test vampire with blood 10, Willpower 5, per-turn limit 3, Strength 3, Dexterity 3, Stamina 3, Appearance 3, Athletics 2, Medicine 2, and a mortal and a werewolf (Homid breed) to hit. Add discipline items from the Vampire Disciplines folder and set their ratings.
 
@@ -270,7 +275,7 @@ Use a test vampire with blood 10, Willpower 5, per-turn limit 3, Strength 3, Dex
 
 ### Skin of the Adder (Serpentis 3)
 - [ ] Dragon button: blood −1, Willpower −1, Appearance shows 1 on the sheet, chat note. With no Willpower: warning, nothing spent.
-- [ ] Hit the vampire with a natural aggravated weapon (Bite): soak dialog difficulty 5, pool has Stamina, notes for both. With "Fire or sunlight" ticked: no Stamina.
+- [ ] Hit the vampire with a natural aggravated weapon (Bite): soak dialog difficulty 5, pool has Stamina, notes for both. With "Fire or sunlight" ticked: no Stamina, and the soak difficulty is 6 again.
 - [ ] Hit it with a lethal knife: soak difficulty 5.
 - [ ] The vampire's own Bite: damage +1, note on the card.
 - [ ] Dragon button again: Appearance back to 3, soak difficulty back to 6.
@@ -296,6 +301,10 @@ Use a test vampire with blood 10, Willpower 5, per-turn limit 3, Strength 3, Dex
 - [ ] Same on an unlinked (generic enemy) token: totals go up and come back exactly.
 - [ ] Vicissitude 6: dialog also offers Chiropteran Marauder (3 blood). After it: no Wing claws in the picker until **Extend wing claws** succeeds (Strength 6 + Medicine 2 = 8 dice at 6, chat card with dice). Then Wing claws: Strength + 2 aggravated, no +1 brawl bonus.
 - [ ] End the Marauder: Wing claws gone from the picker, Attributes back.
+
+### Token markers
+- [ ] Celerity and Fortitude ticked active on the sheet, their markers removed from the token by hand. Horrid Form on and off, from the HUD and with the sheet's checkbox: neither marker appears.
+- [ ] Tick and untick Celerity itself: its marker comes and goes, Fortitude's doesn't change.
 
 ### Unchanged
 - [ ] A vampire without these disciplines: no new HUD buttons; knife, Potence, Celerity and Fortitude attacks and soaks are as before.

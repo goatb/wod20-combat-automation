@@ -291,7 +291,7 @@ export async function toggleFeralClaws(actor, token) {
     return postNote(actor, token, t("WCA.DiscCombat.ClawsRetracted", { name }));
   }
   if (!await growClaws(actor, token)) return null;
-  return postNote(actor, token, t("WCA.DiscCombat.ClawsGrownChat", { name, left: bloodLeft(actor) }));
+  return postNote(actor, token, t("WCA.DiscCombat.ClawsGrownChat", { name }));
 }
 
 export async function toggleBaal(actor, token) {
@@ -318,7 +318,7 @@ export async function toggleAdder(actor, token) {
   const app = attrTotal(actor, "appearance");
   await addFormItems(actor, "adder", t("WCA.DiscCombat.Power.adder"), [{ attr: "appearance", value: app > 1 ? 1 - app : 0 }]);
   await actor.setFlag(MODULE_ID, "adder", true);
-  return postNote(actor, token, t("WCA.DiscCombat.AdderOn", { name, left: bloodLeft(actor) }));
+  return postNote(actor, token, t("WCA.DiscCombat.AdderOn", { name }));
 }
 
 /** Horrid Form (2 blood) or Chiropteran Marauder (3 blood): Physical +3, Social 0. */
@@ -328,7 +328,7 @@ export async function startForm(actor, token, key) {
   const label = t(`WCA.DiscCombat.Power.${key}`);
   await addFormItems(actor, "horrid", label, [...PHYSICAL.map(attr => ({ attr, value: 3 })), ...socialToZero(actor)]);
   await actor.setFlag(MODULE_ID, "horridForm", { form: key, claws: false });
-  return postNote(actor, token, t("WCA.DiscCombat.FormOn", { name: esc(actor.name), form: label, n: cost, left: bloodLeft(actor) }));
+  return postNote(actor, token, t("WCA.DiscCombat.FormOn", { name: esc(actor.name), form: label, n: cost }));
 }
 
 export async function endForm(actor, token) {
