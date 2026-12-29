@@ -116,6 +116,11 @@ export function fomorUpdateData(f) {
     "system.advantages.willpower.permanent": f.willpower,
     "system.advantages.willpower.temporary": f.willpower,
     "system.notes": `${f.note ? `<p>${esc(f.note)}</p>` : ""}<p><em>${esc(f.source)}</em></p>`,
+    // Without a sheet type the system asks for one every time the sheet opens.
+    "system.settings.variant": "general",
+    "system.settings.variantsheet": "",
+    "system.settings.haswillpower": true,
+    "system.settings.powers.haspowers": true,
     "system.settings.isupdated": false,
     [`flags.${MODULE_ID}.fomor`]: true
   };

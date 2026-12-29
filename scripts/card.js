@@ -1,6 +1,6 @@
 import {
   MODULE_ID, FLAG_KEY, CARD_VERSION, TEMPLATES, HOUSE_RULES, WEAPON_TYPES,
-  DAMAGE_TYPES, HUMAN_TYPES, HALVES_BASHING, SHIFTER_TYPES, FIRE_MODES, RANGE_MODS, COVER_MODS, escapeHTML
+  DAMAGE_TYPES, HUMAN_TYPES, HALVES_BASHING, SHIFTER_TYPES, FIRE_MODES, RANGE_MODS, COVER_MODS, escapeHTML, successText
 } from "./config.js";
 import { rollPool, showDice, clampDifficulty } from "./dice.js";
 import { promptRoll, formatPool } from "./roll-dialog.js";
@@ -288,7 +288,8 @@ function buildContext(state) {
       button("defend-blockBrawl", "defender", t("WCA.Defense.blockBrawl"), "fa-hand-fist");
       button("defend-blockMelee", "defender", t("WCA.Defense.blockMelee"), "fa-shield-halved");
     }
-    button("defend-none", "either", t("WCA.Defense.none"), "fa-forward", t("WCA.Card.NoDefenseHint"));
+    if (state.area) button("area-soak", "defender", t("WCA.Area.Soak"), "fa-shield-heart", t("WCA.Area.SoakHint"));
+    else button("defend-none", "either", t("WCA.Defense.none"), "fa-forward", t("WCA.Card.NoDefenseHint"));
   }
   if (state.step === "damage") button("roll-damage", "attacker", t("WCA.Card.RollDamage"), "fa-burst");
   if (state.step === "apply") button("apply-damage", "defender", t("WCA.Card.ApplyDamage"), "fa-heart-crack", t("WCA.Card.ApplyHint"));
@@ -723,15 +724,15 @@ function renderAreaCard(area) {
   const faces = (area.damage.result.dice ?? []).map(d => `<span class="wca-die">${d.value ?? d}</span>`).join(" ");
   const notes = [t("WCA.Area.Explain")];
   if (area.note) notes.push(t(area.note));
-  if (area.rageLowered) notes.push(t(area.restored ? "WCA.Area.RageRestored" : "WCA.Area.RageLowered", area.rageLowered));
   if (area.entered.length) notes.push(t("WCA.Area.Entered", { names: area.entered.map(e => esc(e.name)).join(", ") }));
   return `<div class="wca-card wca-area">
     <header class="wca-weapon"><img src="${esc(area.img ?? "")}" alt=""/><span class="wca-weapon-name">${esc(area.charm)}</span>
       <span class="wca-weapon-code">${esc(damageTypeLabel(area.type))}</span></header>
-    <p>${t("WCA.Area.Damage", { n: area.damage.successes, dice: area.damage.dice })} ${faces}</p>
+    <p>${t("WCA.Area.Damage", { s: successText(area.damage.successes), dice: area.damage.dice })} ${faces}</p>
     ${notes.map(n => `<p class="wca-note">${n}</p>`).join("")}
     <div class="wca-buttons">
       <button type="button" data-wca-area="enter"><i class="fa-solid fa-person-falling-burst"></i> ${t("WCA.Area.Enter")}</button>
+      <button type="button" data-wca-area="soak" title="${t("WCA.Area.SoakHint")}"><i class="fa-solid fa-shield-heart"></i> ${t("WCA.Area.Soak")}</button>
       ${area.rageLowered && !area.restored ? `<button type="button" data-wca-area="restore"><i class="fa-solid fa-rotate-left"></i> ${t("WCA.Area.Restore")}</button>` : ""}
     </div></div>`;
 }
@@ -752,8 +753,19 @@ async function gmUpdateAreaCard(messageId, area) {
   return true;
 }
 
-/** "I'm in the area": a card for each of this user's selected tokens (or their character's token). */
-async function enterArea(message) {
+/** No dodge on an area card: go to the soak step and roll it in the same click. */
+async function soakAreaNow(message, { skipDialog = false } = {}) {
+  await defend(message, "none");
+  // Nothing left to do if the automatic NPC soak already rolled it (or the damage was 0).
+  const current = game.messages.get(message.id);
+  if (getCardState(current)?.step === "soak") await rollSoak(current, { skipDialog });
+}
+
+/**
+ * "I'm in the area": a card for each of this user's selected tokens (or their character's token).
+ * With soak (the "Just soak" button) each card skips the dodge and rolls soak right away.
+ */
+async function enterArea(message, { soak = false } = {}) {
   const area = getAreaState(message);
   if (!area) return;
   let tokens = (canvas.tokens?.controlled ?? []).filter(tk => tk.actor?.isOwner);
@@ -764,6 +776,7 @@ async function enterArea(message) {
   const fresh = tokens.filter(tk => !area.entered.some(e => e.tokenUuid === tk.document.uuid));
   if (!fresh.length) return ui.notifications.warn(t("WCA.Area.Already"));
   const attacker = refActor(area.attacker);
+  const cards = [];
   for (const tk of fresh) {
     const state = {
       version: CARD_VERSION,
@@ -772,7 +785,7 @@ async function enterArea(message) {
       attacker: area.attacker,
       target: combatantRef(tk.actor, tk),
       weapon: {
-        name: area.charm, img: area.img, kind: "area", code: t("WCA.Area.Code", { n: area.damage.successes }),
+        name: area.charm, img: area.img, kind: "area", code: successText(area.damage.successes),
         silver: false, piercing: 0, damage: { attribute: "", bonus: 0, type: area.type, isrollable: true }
       },
       damageType: null,
@@ -782,12 +795,13 @@ async function enterArea(message) {
       damage: { ...area.damage, auto: true },
       soak: null,
       wounds: null,
-      notes: [t("WCA.Area.CardNote")]
+      notes: soak ? [] : [t("WCA.Area.CardNote")]
     };
-    await postCard(state, null, attacker, null, tk.document);
+    cards.push(await postCard(state, null, attacker, null, tk.document));
   }
   area.entered = [...area.entered, ...fresh.map(tk => ({ tokenUuid: tk.document.uuid, name: tk.name }))];
   await writeAreaCard(message, area);
+  return soak ? cards.filter(Boolean) : [];
 }
 
 /** Freeze: give the spirit its point of Rage back at the end of the scene. */
@@ -827,8 +841,16 @@ function onRenderAreaCard(message, root) {
       const current = game.messages.get(message.id);
       if (!current) return;
       el.disabled = true;
-      const fn = el.dataset.wcaArea === "enter" ? enterArea : restoreAreaRage;
-      runLocked(current, () => fn(current)).finally(() => { el.disabled = false; });
+      const kind = el.dataset.wcaArea;
+      const skipDialog = !!event.shiftKey;
+      let cards = [];
+      runLocked(current, async () => {
+        if (kind === "restore") await restoreAreaRage(current);
+        else cards = await enterArea(current, { soak: kind === "soak" }) ?? [];
+      }).then(async () => {
+        // After the area card is released, so an open soak dialog doesn't block it.
+        for (const c of cards) await runLocked(c, () => soakAreaNow(c, { skipDialog }));
+      }).finally(() => { el.disabled = false; });
     });
   }
 }
@@ -1383,6 +1405,7 @@ const ACTIONS = {
   "defend-blockBrawl": (m, o) => defend(m, "blockBrawl", o),
   "defend-blockMelee": (m, o) => defend(m, "blockMelee", o),
   "defend-none": (m, o) => defend(m, "none", o),
+  "area-soak": soakAreaNow,
   "roll-damage": rollDamage,
   "roll-soak": rollSoak,
   "skip-soak": skipSoak,
