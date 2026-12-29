@@ -1,8 +1,7 @@
-import { MODULE_ID } from "./config.js";
+import { MODULE_ID, escapeHTML as esc } from "./config.js";
 import { buildActorPack } from "./spirits.js";
 
 const t = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
-const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
 const load = file => fetch(`modules/${MODULE_ID}/data/${file}.json`).then(r => r.json());
 
@@ -144,7 +143,7 @@ export function fomorItems(f) {
     items.push({
       name: w.name,
       type: "Melee Weapon",
-      img: "icons/svg/claw.svg",
+      img: "icons/svg/sword.svg",
       system: {
         iscreated: true, isnatural: true, isequipped: true,
         attack: { attribute: "dexterity", ability: "brawl", accuracy: 0, isrollable: true },

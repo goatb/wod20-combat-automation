@@ -86,3 +86,6 @@ export const COVER_MODS = { none: 0, light: 1, good: 2, superior: 3 };
 /** Fire (V20 p. 297): soak difficulty by heat, automatic levels per turn by size. */
 export const FIRE_HEAT = { candle: 3, torch: 5, bunsen: 7, electrical: 8, chemical: 9, molten: 10 };
 export const FIRE_SIZE = { torch: 1, bonfire: 2, inferno: 3 };
+
+/** Escape text for HTML. foundry.utils.escapeHTML only exists from Foundry v13; v12 uses Handlebars' own. */
+export const escapeHTML = s => (foundry.utils.escapeHTML ?? Handlebars.escapeExpression)(String(s ?? ""));

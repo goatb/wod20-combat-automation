@@ -1,4 +1,4 @@
-import { WEAPON_TYPES, MODULE_ID } from "./config.js";
+import { WEAPON_TYPES, MODULE_ID, escapeHTML } from "./config.js";
 import { startAttack, startCharmBlast, startAreaCharm } from "./card.js";
 import { renderCharmButtons } from "./charms.js";
 import { attackWeapons, naturalWeaponRule, ammoInfo, firesBullets, ballisticRating, isSpirit } from "./actor-data.js";
@@ -309,7 +309,7 @@ function renderGiftFields(item, html) {
   const preset = presetFor(item);
   const fx = giftEffects(item) ?? { ...GIFT_DEFAULTS };
   const dis = item.isOwner ? "" : "disabled";
-  const esc = v => foundry.utils.escapeHTML?.(String(v)) ?? String(v).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  const esc = escapeHTML;
   const numField = key => `<label title="${t(`WCA.Gift.${key}Hint`)}">${t(`WCA.Gift.${key}`)} <input type="number" data-key="${key}" value="${fx[key] || 0}" style="width:3.5em" ${dis}/></label>`;
   const boxField = key => `<label title="${t(`WCA.Gift.${key}Hint`)}"><input type="checkbox" data-key="${key}" ${fx[key] ? "checked" : ""} ${dis}/> ${t(`WCA.Gift.${key}`)}</label>`;
   const source = saved ? (preset ? `<a class="wca-gift-reset">${t("WCA.Gift.Reset")}</a>` : "") : (preset ? t("WCA.Gift.FromPreset") : "");

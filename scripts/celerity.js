@@ -1,4 +1,4 @@
-import { MODULE_ID } from "./config.js";
+import { MODULE_ID, escapeHTML } from "./config.js";
 import { celerity } from "./actor-data.js";
 import { hasBlood } from "./blood.js";
 import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
@@ -109,7 +109,7 @@ export async function celerityActions(actor, token = null) {
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor, token: token?.document ?? null }),
-    content: `<div class="wca-card wca-celerity"><div class="wca-note">${t("WCA.Celerity.Done", { name: foundry.utils.escapeHTML(actor.name), n, total: used + n, dex: Math.max(0, cel - used - n), left: pool - n })}</div></div>`
+    content: `<div class="wca-card wca-celerity"><div class="wca-note">${t("WCA.Celerity.Done", { name: escapeHTML(actor.name), n, total: used + n, dex: Math.max(0, cel - used - n), left: pool - n })}</div></div>`
   });
   return n;
 }

@@ -1,4 +1,4 @@
-import { MODULE_ID } from "./config.js";
+import { MODULE_ID, escapeHTML as esc } from "./config.js";
 import { rollPool } from "./dice.js";
 import { isCharm } from "./charms.js";
 
@@ -7,7 +7,6 @@ const num = v => {
   const n = parseInt(v);
   return Number.isFinite(n) ? n : 0;
 };
-const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
 /* -------------------------------------------- */
 /*  The Gauntlet (W20 p. 309)                   */

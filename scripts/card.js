@@ -1,6 +1,6 @@
 import {
   MODULE_ID, FLAG_KEY, CARD_VERSION, TEMPLATES, HOUSE_RULES, WEAPON_TYPES,
-  DAMAGE_TYPES, HUMAN_TYPES, HALVES_BASHING, SHIFTER_TYPES, FIRE_MODES, RANGE_MODS, COVER_MODS
+  DAMAGE_TYPES, HUMAN_TYPES, HALVES_BASHING, SHIFTER_TYPES, FIRE_MODES, RANGE_MODS, COVER_MODS, escapeHTML
 } from "./config.js";
 import { rollPool, showDice, clampDifficulty } from "./dice.js";
 import { promptRoll, formatPool } from "./roll-dialog.js";
@@ -711,7 +711,7 @@ export async function startAreaCharm({ actor, item, token = null } = {}) {
 }
 
 function renderAreaCard(area) {
-  const esc = foundry.utils.escapeHTML;
+  const esc = escapeHTML;
   const faces = (area.damage.result.dice ?? []).map(d => `<span class="wca-die">${d.value ?? d}</span>`).join(" ");
   const notes = [t("WCA.Area.Explain")];
   if (area.note) notes.push(t(area.note));
@@ -1137,7 +1137,7 @@ async function destroyArmor(message, { arg } = {}) {
   if (!item) return ui.notifications.warn(t("WCA.Card.ArmorGone", { name: entry.name }));
   const yes = await Dialog.confirm({
     title: t("WCA.Card.DestroyArmorTitle"),
-    content: `<p>${t("WCA.Card.DestroyArmorAsk", { name: foundry.utils.escapeHTML(item.name), actor: foundry.utils.escapeHTML(actor.name) })}</p>`,
+    content: `<p>${t("WCA.Card.DestroyArmorAsk", { name: escapeHTML(item.name), actor: escapeHTML(actor.name) })}</p>`,
     defaultYes: false
   });
   if (!yes) return;
