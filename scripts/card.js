@@ -1097,15 +1097,18 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   const fireDefault = !!state.burn;
   const targetTok = state.target?.tokenUuid ? fromUuidSync(state.target.tokenUuid) : null;
   const staminaPen = staminaPenalty(actor, targetTok, { touchedBy: state.attack?.metamorphosis ?? null });
-  const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating, silver, fireOrSun: fireDefault, staminaPenalty: staminaPen, natural: !!state.weapon.isNatural }, { HUMAN_TYPES, SHIFTER_TYPES });
+  const planFor = (type, fireOrSun) => soakPlan(actor, { type, piercing, weaponRating, silver, fireOrSun, staminaPenalty: staminaPen, natural: !!state.weapon.isNatural }, { HUMAN_TYPES, SHIFTER_TYPES });
+  const preview = planFor(currentType(state), fireDefault);
 
   const soakBase = state.burn?.heat ?? setting("soakDiff");
-  const suggested = clampDifficulty(soakDifficulty(soakBase, preview));
+  const difficultyFor = plan => clampDifficulty(soakDifficulty(soakBase, plan));
   const opts = await promptRoll({
     title: t("WCA.Dialog.SoakTitle", { name: actor.name, type: damageTypeLabel(preview.type) }),
     parts: preview.parts,
     baseDice: preview.dice,
-    difficulty: suggested,
+    difficulty: difficultyFor(preview),
+    // Fire ticked or unticked: Skin of the Adder's difficulty 5 doesn't apply to it.
+    suggestDifficulty: f => difficultyFor(planFor(f.damageType, f.fireOrSun)),
     allowWillpower: true,
     willpowerAvailable: willpowerAvailable(actor),
     notes: [...preview.notes, t("WCA.Dialog.SoakTypeHint")],
@@ -1120,10 +1123,8 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   // Rebuild the pool if the damage type or fire/sunlight was changed in the dialog.
   setType(state, opts.fields.damageType);
   const plan = (!!opts.fields.fireOrSun !== fireDefault || currentType(state) !== preview.typeIn)
-    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, silver, fireOrSun: !!opts.fields.fireOrSun, staminaPenalty: staminaPen, natural: !!state.weapon.isNatural }, { HUMAN_TYPES, SHIFTER_TYPES })
+    ? planFor(currentType(state), !!opts.fields.fireOrSun)
     : preview;
-  // Fire ticked or unticked in the dialog: Skin of the Adder's difficulty follows, unless the difficulty was typed in.
-  if (opts.difficulty === suggested) opts.difficulty = clampDifficulty(soakDifficulty(soakBase, plan));
 
   const parts = [...plan.parts];
   if (opts.diceMod) parts.push({ label: t("WCA.Card.Modifier"), value: opts.diceMod });

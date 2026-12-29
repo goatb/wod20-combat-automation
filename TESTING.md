@@ -309,3 +309,6 @@ Use a test vampire with blood 10, Willpower 5, per-turn limit 3, Strength 3, Dex
 ### Unchanged
 - [ ] A vampire without these disciplines: no new HUD buttons; knife, Potence, Celerity and Fortitude attacks and soaks are as before.
 - [ ] No console errors on Foundry v12 for any of the above.
+
+## 0.15.1
+- [ ] Skin of the Adder on, soak dialog: tick "Fire or sunlight" and the difficulty goes 5 → 6; untick it and it goes back to 5. Type 7 first: it stays 7.

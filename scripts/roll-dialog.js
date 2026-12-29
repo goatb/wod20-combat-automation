@@ -17,11 +17,12 @@ export function formatPool(parts, total) {
  *
  * `fields` adds extra inputs: [{ type: "number"|"checkbox", name, label, value }].
  * Their values come back in `result.fields[name]`.
+ * `suggestDifficulty(fields)` gives the difficulty for changed fields; the input follows it until a number is typed in.
  */
 export async function promptRoll({
   title, parts, baseDice, difficulty = 6, showDifficulty = true,
   showOffhand = false, allowWillpower = false, willpowerAvailable = 0, notes = [], skip = false,
-  fields = []
+  fields = [], suggestDifficulty = null
 }) {
   const fieldValue = (f, raw) => {
     if (f.type === "checkbox") return !!raw;
@@ -43,6 +44,11 @@ export async function promptRoll({
     }))
   });
 
+  const readFields = form => Object.fromEntries(fields.map(f => {
+    const el = form.elements[`field-${f.name}`];
+    return [f.name, fieldValue(f, f.type === "checkbox" ? el?.checked : el?.value)];
+  }));
+
   return new Promise(resolve => {
     let done = false;
     const finish = value => { if (!done) { done = true; resolve(value); } };
@@ -62,10 +68,7 @@ export async function promptRoll({
               diffMod: showDifficulty ? int("diffMod") : 0,
               offhand: !!form.elements.offhand?.checked,
               willpower: !!form.elements.willpower?.checked,
-              fields: Object.fromEntries(fields.map(f => {
-                const el = form.elements[`field-${f.name}`];
-                return [f.name, fieldValue(f, f.type === "checkbox" ? el?.checked : el?.value)];
-              }))
+              fields: readFields(form)
             });
           }
         },
@@ -76,6 +79,18 @@ export async function promptRoll({
         }
       },
       default: "roll",
+      render: html => {
+        const form = html[0].querySelector("form");
+        const input = form?.elements.difficulty;
+        if (!suggestDifficulty || !input) return;
+        let last = difficulty;
+        form.addEventListener("change", event => {
+          if (!event.target?.name?.startsWith("field-")) return;
+          const next = suggestDifficulty(readFields(form));
+          if (parseInt(input.value) === last) input.value = next;
+          last = next;
+        });
+      },
       close: () => finish(null)
     }, { classes: ["dialog", "wca-dialog"] }).render(true);
   });

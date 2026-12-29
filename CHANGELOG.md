@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.1
+- Soak dialog: with Skin of the Adder on, ticking "Fire or sunlight" now updates the difficulty shown. A difficulty you type in is kept.
+
 ## 0.15.0
 - V20 combat disciplines: Feral Claws, Tongue of the Asp, Skin of the Adder, Baal's Caress, Taste of Death, Horrid Form and Chiropteran Marauder (wing claws). See the README's "Combat disciplines (V20)".
 - Discipline weapons (Feral Claws, Tongue of the Asp, Taste of Death, Wing claws) are listed in the weapon picker when the discipline rating is high enough, without being added to the sheet.
