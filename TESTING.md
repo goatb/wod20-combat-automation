@@ -215,7 +215,7 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 
 ## 0.12.0
 - [ ] Spirit with Freeze: button on the charm row: Rage -1 on the sheet, public area card with the damage successes and "I'm in the area" + "Restore Rage".
-- [ ] As a player, select your token, press "I'm in the area": your own card with Dodge / No defense (no block buttons). Press again: "already has a card".
+- [ ] As a player, select your token, press "I'm in the area": your own card with Dodge / Just soak (no block buttons). Press again: "already has a card".
 - [ ] Dodge with 2 successes against 4: card notes 4 → 2, then soak and apply.
 - [ ] GM with two NPC tokens selected presses it: two cards. With auto-soak on, taking it soaks automatically.
 - [ ] Umbraquake: half Rage rolled, bashing, note about being thrown down.
@@ -240,3 +240,10 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] Enticer from the pack: sheet has its Attributes and Abilities, Claws attack works.
 - [ ] Vampire with Celerity 3 in combat: bolt button, take 2: blood -2, two "(Celerity n)" turns at the end of the tracker, Dexterity attacks get only +1 Celerity die this round. Next round: those turns gone.
 - [ ] Two vampires with extra actions: the higher initiative's extra turn comes first; all first extra actions before any second ones.
+
+## 0.14.4
+- [ ] Celerity extra actions: the chat message doesn't say how much blood is left.
+- [ ] Freeze: the area card doesn't mention Rage. Restore Rage shows only for the GM / the spirit's owner.
+- [ ] Select a token, press "Just soak" on the area card: its card appears and the soak dialog opens at once. Shift-click: no dialog.
+- [ ] Two tokens selected, "Just soak": one soak dialog after the other.
+- [ ] "I'm in the area", then "Just soak" on your own card: the soak dialog opens at once.
