@@ -7,8 +7,9 @@ import { promptRoll, formatPool } from "./roll-dialog.js";
 import {
   describeWeapon, attackPool, damagePool, sumParts, damageAttribute,
   willpowerAvailable, spendWillpower, damageTypeLabel,
-  defensePool, soakPlan, fortitude, equippedArmor, naturalWeaponRule, ammoInfo, fireModes
+  defensePool, soakPlan, soakDifficulty, fortitude, equippedArmor, naturalWeaponRule, ammoInfo, fireModes
 } from "./actor-data.js";
+import { applyDisciplineMods, disciplineAttackFields, payDisciplineAttack, payBaal } from "./disciplines-combat.js";
 import { isEnabled } from "./settings.js";
 import { charmAutomation, spendCharmEssence } from "./charms.js";
 import { asGM, hasRelay, setSocketHandlers } from "./socket.js";
@@ -402,6 +403,9 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     weapon.damage.type = "lethal";
     notes.push(t("WCA.Card.NaturalLethal"));
   }
+  // V20 combat disciplines: Baal's Caress, Horrid Form, Skin of the Adder, discipline weapons (nothing spent yet).
+  applyDisciplineMods(actor, item, weapon, notes);
+  weapon.code = weaponCode(actor, weapon);
 
   token = token ?? actor.token ?? actor.getActiveTokens()[0] ?? null;
 
@@ -426,7 +430,7 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   if (weapon.difficultyVaries) dialogNotes.push(t("WCA.Dialog.DifficultyVaries"));
   if (ammo.tracked) dialogNotes.push(t("WCA.Dialog.AmmoLoaded", { value: ammo.value, max: ammo.max }));
 
-  const fields = [];
+  const fields = [...disciplineAttackFields(actor, weapon)];
   if (modes.length > 1) {
     fields.push({
       type: "select", name: "fireMode", label: t("WCA.Dialog.FireMode"), value: "single",
@@ -463,6 +467,10 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     skip: skipDialog
   });
   if (!opts) return null;
+
+  // Feral Claws' blood, Taste of Death's spit: paid only once the attack is confirmed.
+  if (!await payDisciplineAttack(actor, weapon, opts.fields, notes, { token })) return null;
+  weapon.code = weaponCode(actor, weapon);
 
   const fireMode = modes.includes(opts.fields.fireMode) ? opts.fields.fireMode : "single";
   const fire = FIRE_MODES[fireMode];
@@ -968,12 +976,16 @@ async function rollDamage(message, { skipDialog = false } = {}) {
     skip: skipDialog
   });
   if (!opts) return;
+  // Baal's Caress: this step is only reached after a hit, so its blood is paid here (V20 p. 204).
+  const baal = await payBaal(actor, state);
   setType(state, opts.fields.damageType);
+  // No blood: the dialog's default (aggravated) wasn't a choice, so the weapon's own type stands.
+  if (baal && !baal.paid && state.damageType === "aggravated") state.damageType = null;
 
   // V20: 1 blood point turns the Potence dice into automatic successes.
   let parts = [...pool.parts];
   let autoSuccesses = 0;
-  const damageNotes = [];
+  const damageNotes = baal ? [baal.note] : [];
   if (opts.fields.potenceBlood) {
     if (await spendBlood(actor, 1)) {
       parts = parts.filter(p => !p.potence);
@@ -1063,13 +1075,13 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   const fireDefault = !!state.burn;
   const targetTok = state.target?.tokenUuid ? fromUuidSync(state.target.tokenUuid) : null;
   const staminaPen = staminaPenalty(actor, targetTok, { touchedBy: state.attack?.metamorphosis ?? null });
-  const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating, silver, fireOrSun: fireDefault, staminaPenalty: staminaPen }, { HUMAN_TYPES, SHIFTER_TYPES });
+  const preview = soakPlan(actor, { type: currentType(state), piercing, weaponRating, silver, fireOrSun: fireDefault, staminaPenalty: staminaPen, natural: !!state.weapon.isNatural }, { HUMAN_TYPES, SHIFTER_TYPES });
 
   const opts = await promptRoll({
     title: t("WCA.Dialog.SoakTitle", { name: actor.name, type: damageTypeLabel(preview.type) }),
     parts: preview.parts,
     baseDice: preview.dice,
-    difficulty: clampDifficulty((state.burn?.heat ?? setting("soakDiff")) + preview.diffMod),
+    difficulty: clampDifficulty(soakDifficulty(state.burn?.heat ?? setting("soakDiff"), preview)),
     allowWillpower: true,
     willpowerAvailable: willpowerAvailable(actor),
     notes: [...preview.notes, t("WCA.Dialog.SoakTypeHint")],
@@ -1084,7 +1096,7 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   // Rebuild the pool if the damage type or fire/sunlight was changed in the dialog.
   setType(state, opts.fields.damageType);
   const plan = (!!opts.fields.fireOrSun !== fireDefault || currentType(state) !== preview.typeIn)
-    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, silver, fireOrSun: !!opts.fields.fireOrSun, staminaPenalty: staminaPen }, { HUMAN_TYPES, SHIFTER_TYPES })
+    ? soakPlan(actor, { type: currentType(state), piercing, weaponRating, silver, fireOrSun: !!opts.fields.fireOrSun, staminaPenalty: staminaPen, natural: !!state.weapon.isNatural }, { HUMAN_TYPES, SHIFTER_TYPES })
     : preview;
 
   const parts = [...plan.parts];

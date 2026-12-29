@@ -148,9 +148,22 @@ export function describeWeapon(item) {
     difficulty: num(s.difficulty),
     difficultyVaries: num(s.difficulty) < 0,
     silver: !!item.getFlag?.(MODULE_ID, "silver"),
+    edged: isEdged(item),
     tentacle: !!item.getFlag?.(MODULE_ID, "tentacle"),
     piercing: num(s.piercing)
   };
+}
+
+/**
+ * Bladed weapon, for Baal's Caress (V20 p. 204: knives, swords, even claws and fingernails).
+ * The weapon sheet's Edged box decides; left alone, lethal melee weapons and natural claws or talons count.
+ */
+export function isEdged(item) {
+  if (item?.type !== "Melee Weapon") return false;
+  const flag = item.getFlag?.(MODULE_ID, "edged");
+  if (typeof flag === "boolean") return flag;
+  if (item.system?.isnatural) return /claw|talon|nail/i.test(item.name ?? "");
+  return item.system?.damage?.type === "lethal";
 }
 
 /** Lethal ranged weapons fired with Firearms are ballistic, unless the weapon sheet's Ballistic box says otherwise. */
@@ -350,9 +363,10 @@ export function equippedArmor(actor) {
  * @param {number} hit.piercing      armor piercing (weapon or ammo); reduces the armor part only
  * @param {boolean} hit.fireOrSun    armor doesn't protect at all
  * @param {number} hit.weaponRating  weapon damage rating, for the armor-to-bashing house rule
+ * @param {boolean} hit.natural      claws, fangs and other natural weapons (Skin of the Adder)
  * @param {{HUMAN_TYPES:string[], SHIFTER_TYPES:string[]}} rules
  */
-export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponRating = 0, silver = false, staminaPenalty = null }, { HUMAN_TYPES, SHIFTER_TYPES }) {
+export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponRating = 0, silver = false, staminaPenalty = null, natural = false }, { HUMAN_TYPES, SHIFTER_TYPES }) {
   const i18n = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
   const notes = [];
   const typeIn = type;
@@ -392,6 +406,8 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
 
   const parts = [];
   const spirit = isSpirit(actor);
+  // Skin of the Adder (V20 p. 209): soak difficulty 5; Stamina soaks aggravated claws and fangs (not fire or sunlight).
+  const adder = !spirit && !!actor.getFlag?.(MODULE_ID, "adder");
 
   if (spirit) {
     // Spirits soak everything with permanent Willpower (as the system does).
@@ -415,6 +431,10 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
         breedBlocked = true;
         notes.push(i18n("WCA.Soak.BreedForm"));
       }
+    }
+    if (!staminaSoaks && !breedBlocked && adder && natural && type === "aggravated" && !fireOrSun) {
+      staminaSoaks = true;
+      notes.push(i18n("WCA.DiscCombat.AdderSoak"));
     }
     if (staminaSoaks) {
       const sta = getAttribute(actor, "stamina");
@@ -448,9 +468,17 @@ export function soakPlan(actor, { type, piercing = 0, fireOrSun = false, weaponR
   }
 
   const diffMod = sumBonuses(actor, "soak_diff");
+  const diffMax = adder ? 5 : null;
+  if (adder) notes.push(i18n("WCA.DiscCombat.AdderDiff"));
   const dice = parts.reduce((s, p) => s + num(p.value), 0);
 
-  return { typeIn, type, converted, parts, dice, diffMod, notes, armor: armor.filter(a => a[armorType] > 0).map(a => ({ id: a.id, name: a.name, rating: a[armorType] })) };
+  return { typeIn, type, converted, parts, dice, diffMod, diffMax, notes, armor: armor.filter(a => a[armorType] > 0).map(a => ({ id: a.id, name: a.name, rating: a[armorType] })) };
+}
+
+/** Soak difficulty for a plan: the base (setting or fire heat) plus Bonus items, capped by Skin of the Adder. */
+export function soakDifficulty(base, plan) {
+  const d = base + (plan?.diffMod ?? 0);
+  return plan?.diffMax ? Math.min(d, plan.diffMax) : d;
 }
 
 /**

@@ -111,7 +111,7 @@ export function planBuff({ base, scene, temp, n, max, override = false }) {
  * each attribute's stored total by the change itself (kept in that token's own data).
  * @param {Record<string, number>} deltas  change per attribute key
  */
-async function recalcTotals(actor, deltas) {
+export async function recalcTotals(actor, deltas) {
   if (!actor.isToken) return actor.update({ "system.settings.isupdated": false });
   const update = {};
   for (const [k, d] of Object.entries(deltas)) {

@@ -16,6 +16,7 @@ import { importSpirits } from "./spirits.js";
 import { importFetishes, importRites, importFomori, importLore } from "./compendiums.js";
 import { stepSideways, useTalen } from "./umbra.js";
 import { registerCelerityHooks, celerityActions } from "./celerity.js";
+import { registerDisciplineHooks, toggleFeralClaws, toggleBaal, toggleAdder, formPrompt, extendWingClaws } from "./disciplines-combat.js";
 import { log } from "./logger.js";
 
 /** Resolve the weapon argument of the API: an Item, an item id, or an item name. */
@@ -55,6 +56,8 @@ const api = {
   useTalen,
   /** Spend blood for Celerity extra actions this turn. */
   celerityActions,
+  /** V20 combat disciplines: (actor, token) each. */
+  disciplines: { toggleFeralClaws, toggleBaal, toggleAdder, formPrompt, extendWingClaws },
   /** A spirit's Blast charm: { actor, item, token, targets }. */
   blast: startCharmBlast,
   /** Freeze / Umbraquake: { actor, item, token }. */
@@ -93,6 +96,7 @@ Hooks.once("ready", () => {
   registerWerewolfHooks();
   registerEffectHooks();
   registerBloodHooks();
+  registerDisciplineHooks();
   Hooks.on("renderActorSheet", onRenderActorSheet);
   Hooks.on("renderItemSheet", onRenderItemSheet);
   Hooks.on("renderTokenHUD", onRenderTokenHUD);

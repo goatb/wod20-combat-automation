@@ -1,12 +1,13 @@
 import { WEAPON_TYPES, MODULE_ID, escapeHTML } from "./config.js";
 import { startAttack, startCharmBlast, startAreaCharm } from "./card.js";
 import { renderCharmButtons } from "./charms.js";
-import { attackWeapons, naturalWeaponRule, ammoInfo, firesBullets, ballisticRating, isSpirit } from "./actor-data.js";
+import { attackWeapons, naturalWeaponRule, ammoInfo, firesBullets, ballisticRating, isSpirit, isEdged } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 import { addEffectHudButtons } from "./effects.js";
 import { addTentacleHudButton } from "./tentacles.js";
 import { addStepHudButton, renderTalenButtons } from "./umbra.js";
 import { addCelerityHudButton } from "./celerity.js";
+import { disciplineWeapons, addDisciplineHudButtons } from "./disciplines-combat.js";
 import { isGift, giftEffects, presetFor, GIFT_DEFAULTS } from "./gifts.js";
 import { readEssence, essenceMax, writeEssence, writeEssenceMax, ESSENCE_LIMIT } from "./health.js";
 
@@ -140,10 +141,12 @@ function renderEssenceFields(sheet, root) {
  * With `useLast`, that weapon is returned straight away when it's still available.
  */
 export async function pickWeapon(actor, { useLast = false } = {}) {
-  const all = attackWeapons(actor).filter(w => !naturalWeaponRule(actor, w).hidden);
+  const own = attackWeapons(actor).filter(w => !naturalWeaponRule(actor, w).hidden);
+  // Discipline weapons (Feral Claws, Tongue of the Asp, Taste of Death, wing claws) aren't saved on the actor: always listed.
+  const disc = disciplineWeapons(actor);
   // Only equipped weapons, unless none are equipped.
-  const equipped = all.filter(w => w.system.isequipped);
-  const weapons = equipped.length ? equipped : all;
+  const equipped = own.filter(w => w.system.isequipped);
+  const weapons = [...(equipped.length ? equipped : own), ...disc];
   if (!weapons.length && isSpirit(actor)) return spiritAttack(actor);
   if (!weapons.length) {
     ui.notifications.warn(t("WCA.Notify.NoWeapons"));
@@ -211,6 +214,7 @@ export function onRenderTokenHUD(hud, html) {
     addTentacleHudButton(actor, token, column);
     addStepHudButton(actor, token, column);
     addCelerityHudButton(actor, token, column);
+    addDisciplineHudButtons(actor, token, column);
   }
 }
 
@@ -260,6 +264,7 @@ export function onRenderItemSheet(sheet, html) {
     }
     if (item.type === "Ranged Weapon") checkbox("ballistic", "WCA.UI.BallisticWeapon", "WCA.UI.BallisticWeaponHint", firesBullets(item));
     checkbox("silver", "WCA.UI.Silver", "WCA.UI.SilverHint", !!item.getFlag(MODULE_ID, "silver"));
+    if (item.type === "Melee Weapon") checkbox("edged", "WCA.UI.Edged", "WCA.UI.EdgedHint", isEdged(item));
   }
   else {
     number("WCA.UI.BallisticSoak", "WCA.UI.BallisticSoakHint", ballisticRating(item), parseInt(item.system.soak?.lethal) || 0,
