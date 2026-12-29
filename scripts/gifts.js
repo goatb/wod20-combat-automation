@@ -13,7 +13,9 @@ const num = v => {
 
 export const GIFT_DEFAULTS = {
   damage: 0,          // extra damage dice
-  damageMatch: "",    // comma list of weapon names it applies to; empty = natural weapons (bite, claw...)
+  difficulty: 0,      // change to the attack difficulty (-1 = easier)
+  spur: false,        // offers the Spur Claws option in the attack dialog (see spur.js)
+  damageMatch: "",    // comma list of weapon names the three above apply to; empty = natural weapons (bite, claw...)
   soak: 0,            // extra soak dice
   initiative: 0,      // added to the initiative rating
   ignorePain: false,  // no wound penalties
@@ -23,7 +25,8 @@ export const GIFT_DEFAULTS = {
 
 /** Presets by Gift name (lower case). Numbers are editable on the Gift's sheet. */
 export const GIFT_PRESETS = {
-  "razor claws": { damage: 1, damageMatch: "claw" },
+  "razor claws": { damage: 2, difficulty: -1, damageMatch: "claw" },
+  "spur claws": { spur: true, damageMatch: "claw" },
   "resist pain": { ignorePain: true },
   "spirit of the fray": { initiative: 10 },
   "master of fire": { fireLethal: true, passive: true }
@@ -86,6 +89,28 @@ export function giftAppliesTo(fx, weapon) {
   const match = splitNames(fx.damageMatch);
   if (match.length) return match.some(n => name.includes(n));
   return !!weapon.isNatural || splitNames(naturalNames()).some(n => name.includes(n));
+}
+
+/** Attack difficulty changes from active Gifts for this weapon, as [{ label, value }]. */
+export function giftDifficultyMods(actor, weapon) {
+  return activeGiftEffects(actor)
+    .filter(g => num(g.fx.difficulty) && giftAppliesTo(g.fx, weapon))
+    .map(g => ({ label: g.name, value: num(g.fx.difficulty) }));
+}
+
+/** The Gift that lets this weapon leave its claws in the target. Paid per use, so the active toggle doesn't matter. */
+export function spurGift(actor, weapon) {
+  return actor?.items?.find?.(i => {
+    const fx = isGift(i) ? giftEffects(i) : null;
+    return !!fx?.spur && giftAppliesTo(fx, weapon);
+  }) ?? null;
+}
+
+/** Difficulty added to every action while Spur Claws are stuck in the actor. */
+export const SPUR_DIFFICULTY = 2;
+export const isSpurred = actor => !!actor?.getFlag?.(MODULE_ID, "spurred");
+export function spurMods(actor) {
+  return isSpurred(actor) ? [{ label: game.i18n.localize("WCA.Spur.Stuck"), value: SPUR_DIFFICULTY }] : [];
 }
 
 /** Damage parts from active Gifts for an attack with this weapon. */

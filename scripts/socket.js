@@ -24,6 +24,7 @@ export function registerSocket() {
   socket.register("celerityTurns", (...args) => handlers.celerityTurns?.(...args));
   socket.register("healCharm", (...args) => handlers.healCharm?.(...args));
   socket.register("rageOnHurt", (...args) => handlers.rageOnHurt?.(...args));
+  socket.register("setSpur", (...args) => handlers.setSpur?.(...args));
   socket.register("summonTentacles", (...args) => handlers.summonTentacles?.(...args));
   socket.register("dismissTentacles", (...args) => handlers.dismissTentacles?.(...args));
 }

@@ -4,6 +4,7 @@ import { renderCharmButtons } from "./charms.js";
 import { attackWeapons, naturalWeaponRule, ammoInfo, firesBullets, ballisticRating, isSpirit, isEdged } from "./actor-data.js";
 import { isEnabled } from "./settings.js";
 import { addEffectHudButtons } from "./effects.js";
+import { addSpurHudButton } from "./spur.js";
 import { addTentacleHudButton } from "./tentacles.js";
 import { addStepHudButton, renderTalenButtons } from "./umbra.js";
 import { addCelerityHudButton } from "./celerity.js";
@@ -210,6 +211,7 @@ export function onRenderTokenHUD(hud, html) {
   column?.append(button);
   if (column) {
     addEffectHudButtons(actor, token, column);
+    addSpurHudButton(actor, token, column);
     addTentacleHudButton(actor, token, column);
     addStepHudButton(actor, token, column);
     addCelerityHudButton(actor, token, column);
@@ -339,10 +341,11 @@ function renderGiftFields(item, html) {
   div.className = "infobox clearareaBox wca-gift";
   div.innerHTML = `
     <div><strong>${t("WCA.Gift.Title")}</strong> <span class="wca-gift-source">${source}</span></div>
-    <div class="wca-gift-row">${numField("damage")}
+    <div class="wca-gift-row">${numField("damage")} ${numField("difficulty")}
       <label title="${t("WCA.Gift.damageMatchHint")}">${t("WCA.Gift.damageMatch")} <input type="text" data-key="damageMatch" value="${esc(fx.damageMatch ?? "")}" placeholder="${t("WCA.Gift.damageMatchPlaceholder")}" style="width:8em" ${dis}/></label></div>
     <div class="wca-gift-row">${numField("soak")} ${numField("initiative")}</div>
     <div class="wca-gift-row">${boxField("ignorePain")} ${boxField("fireLethal")} ${boxField("passive")}</div>
+    <div class="wca-gift-row">${boxField("spur")}</div>
     <div class="wca-gift-hint">${t("WCA.Gift.Hint")}</div>`;
 
   const read = () => {

@@ -230,14 +230,17 @@ Table rule, world setting: a Mortal actor (ghouls included) that takes more woun
 - **Rage gain** (table rule): werewolf combatants gain 1 Rage at each new round and whenever they take damage. Player-owned werewolves in the combat also gain 1 when another player character takes damage (packmates). Never above permanent Rage; whispered to the GM and the owners. Undo doesn't take it back.
 
 ## Gifts
-A Gift's item sheet has a **Combat automation effects** box: extra damage dice (on natural weapons, or on weapons whose names you list), extra soak dice, an initiative bonus, **Ignore wound penalties** and **Fire soaks as lethal**. They count while the Gift is toggled active on the sheet, or always with **Always on**. Gifts with these names fill the box in automatically until you change it (**Reset to preset** brings it back). The numbers are from memory, so check them against your book:
+A Gift's item sheet has a **Combat automation effects** box: extra damage dice and an attack difficulty change (on natural weapons, or on weapons whose names you list), extra soak dice, an initiative bonus, **Ignore wound penalties** and **Fire soaks as lethal**. They count while the Gift is toggled active on the sheet, or always with **Always on**. Gifts with these names fill the box in automatically until you change it (**Reset to preset** brings it back). The numbers are from memory, so check them against your book:
 
 | Gift | Preset |
 |---|---|
-| Razor Claws | +1 damage die on weapons named "claw" |
+| Razor Claws | +2 damage dice and -1 attack difficulty on weapons named "claw" |
+| Spur Claws | Adds the Spur Claws option to attacks with weapons named "claw" (see below) |
 | Resist Pain | Ignore wound penalties |
 | Spirit of the Fray | +10 initiative |
 | Master of Fire | Fire soaks as lethal, always on |
+
+**Spur Claws** is paid per use, so its active toggle doesn't matter. Tick **Spur Claws: 1 Rage** in a claw attack's dialog. When the attack hits, the claws stay in the target: +2 difficulty on their attacks and defenses in the module, and a token icon, until you click the claws button on their token HUD (it takes them a full turn) or the combat ends. If the attack misses, the Rage stays paid and the box is already ticked on the next claw attack. The attacker's claws take a full turn to grow back; the card says so, but the module doesn't block other claw attacks. The system's own sheet rolls don't get the +2.
 
 Ignoring wound penalties covers the module's attack, defense, damage and soak pools and the initiative rating. The system's own sheet rolls don't see it.
 

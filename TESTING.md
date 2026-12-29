@@ -168,7 +168,7 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] Unlinked werewolf token hurt: it gains Rage (not the base actor).
 
 ## 0.8.0 (Gifts)
-- [ ] Open a Gift named Razor Claws: the effects box shows +1 damage on "claw" (preset). Toggle the Gift active: a claw attack's damage pool has a "Razor Claws +1" part; a bite's doesn't.
+- [ ] Open a Gift named Razor Claws: the effects box shows +2 damage and -1 attack difficulty on "claw" (preset). Toggle the Gift active: a claw attack is at difficulty 5 and its damage pool has a "Razor Claws +2" part; a bite has neither.
 - [ ] Change a number in the box: it's saved, "Reset to preset" appears; click it: back to the preset.
 - [ ] Resist Pain active on a Wounded werewolf: no wound penalty part on attack, dodge or damage; initiative rating goes back up by the penalty. Toggle off: penalty back.
 - [ ] Spirit of the Fray active: initiative rating +10 (Roll Initiative formula shows it).
@@ -312,3 +312,11 @@ Use a test vampire with blood 10, Willpower 5, per-turn limit 3, Strength 3, Dex
 
 ## 0.15.1
 - [ ] Skin of the Adder on, soak dialog: tick "Fire or sunlight" and the difficulty goes 5 → 6; untick it and it goes back to 5. Type 7 first: it stays 7.
+
+## 0.16.0 (Razor Claws, Spur Claws)
+- [ ] Werewolf with Spur Claws, in Crinos: the claw attack dialog has a "Spur Claws: 1 Rage" box; the bite dialog doesn't.
+- [ ] Tick it and miss: 1 Rage gone. The next claw attack has the box ticked ("Rage already paid") and costs nothing.
+- [ ] Hit and roll damage: the card says the claws are stuck, the target's token has the claws icon, and its next attack and dodge are at +2.
+- [ ] Token HUD of the target: click the claws button: icon and +2 gone, chat note posted.
+- [ ] As a player who doesn't own the target (GM connected): the target is still marked.
+- [ ] Reroll the defense so the attack misses: the mark comes off and the Rage counts as paid.

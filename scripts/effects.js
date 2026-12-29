@@ -1,9 +1,10 @@
 import { MODULE_ID, FIRE_HEAT, FIRE_SIZE } from "./config.js";
 import { celerity } from "./actor-data.js";
-import { giftIgnoresPain, giftInitiative } from "./gifts.js";
+import { giftIgnoresPain, giftInitiative, isSpurred } from "./gifts.js";
 import { readDamage, writeDamage, clearExpiredStuns } from "./health.js";
 import { postBurnCard } from "./card.js";
 import { hasBlood, spendBlood, bloodBuffPrompt, bloodBuffItems } from "./blood.js";
+import { clearSpur } from "./spur.js";
 import { log } from "./logger.js";
 
 const t = (key, data) => data ? game.i18n.format(key, data) : game.i18n.localize(key);
@@ -16,7 +17,7 @@ function whisperTo(actor) {
   ])];
 }
 
-async function postNote(actor, token, cls, text) {
+export async function postNote(actor, token, cls, text) {
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor, token }),
     content: `<div class="wca-card ${cls}"><div class="wca-note">${text}</div></div>`,
@@ -183,6 +184,7 @@ export function registerStatusEffects() {
   for (const d of PHYSICAL_DISCIPLINES) add(`wca-${d}`, `WCA.Status.${d}`, `modules/${MODULE_ID}/icons/${d}.svg`);
   add("wca-bloodbuff", "WCA.Status.bloodbuff", `modules/${MODULE_ID}/icons/blood-buff.svg`);
   add("wca-shadowplay", "WCA.Status.shadowplay", `modules/${MODULE_ID}/icons/shadow-play.svg`);
+  add("wca-spurred", "WCA.Status.spurred", `modules/${MODULE_ID}/icons/spur-claws.svg`);
 }
 
 /**
@@ -200,7 +202,7 @@ function activeDisciplines(actor) {
   return on;
 }
 
-async function setIcon(actor, id, active) {
+export async function setIcon(actor, id, active) {
   if (!CONFIG.statusEffects.some(e => e.id === id) || typeof actor.toggleStatusEffect !== "function") return;
   if (!!actor.statuses?.has(id) === active) return;
   await actor.toggleStatusEffect(id, { active });
@@ -257,6 +259,10 @@ export function registerEffectHooks() {
   Hooks.on("deleteCombat", combat => {
     if (!game.users.activeGM?.isSelf) return;
     clearExpiredStuns(combat, { all: true }).catch(err => log.error("stun cleanup failed", err));
+    // With the fight over there's time to pull Spur Claws out.
+    (async () => {
+      for (const c of combat.combatants) if (isSpurred(c.actor)) await clearSpur(c.actor);
+    })().catch(err => log.error("spur cleanup failed", err));
   });
 }
 

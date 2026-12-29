@@ -17,6 +17,7 @@ import { readDamage, maxHealth, addWounds, writeDamage, deriveHealth, sameDamage
 import { roundCounts, saveRoundCounts } from "./rounds.js";
 import { spendRageForExtraAttack, rageOnHurt } from "./werewolf.js";
 import { spendBlood } from "./blood.js";
+import { spurAttackFields, paySpur, landSpur, takeBackSpur, setSpur } from "./spur.js";
 import { attackAreaMods, defenseAreaMods, staminaPenalty, tenebrousImmune, powerActive, powerName } from "./obtenebration.js";
 import { log } from "./logger.js";
 
@@ -99,6 +100,11 @@ function resolveDefender(state) {
 /** The damage type on the card now: the hand-picked one, else the weapon's. */
 function currentType(state) {
   return state.damageType ?? state.weapon.damage.type;
+}
+
+/** "Razor Claws: difficulty −1": changes already counted in a pool's difficulty, for the dialog and the card. */
+function diffModNotes(pool) {
+  return (pool.diffMods ?? []).map(m => t("WCA.Card.DiffMod", { label: m.label, value: m.value > 0 ? `+${m.value}` : `−${-m.value}` }));
 }
 
 /** Damage type dropdown for a roll dialog. */
@@ -419,7 +425,8 @@ export async function startAttack({ actor, item, token = null, targets = null, s
 
   const pool = attackPool(actor, weapon);
   const baseDice = sumParts(pool.parts);
-  const dialogNotes = [];
+  const dialogNotes = diffModNotes(pool);
+  notes.push(...dialogNotes);
   // Smoke, Shroud of Night, Shadow Play (against the first target).
   const area = attackAreaMods(actor, tokenDocOf(token), targetList[0]?.actor ?? null, targetList[0] ?? null, weapon);
   const areaDiff = area.mods.reduce((s, m) => s + m.value, 0);
@@ -431,7 +438,7 @@ export async function startAttack({ actor, item, token = null, targets = null, s
   if (weapon.difficultyVaries) dialogNotes.push(t("WCA.Dialog.DifficultyVaries"));
   if (ammo.tracked) dialogNotes.push(t("WCA.Dialog.AmmoLoaded", { value: ammo.value, max: ammo.max }));
 
-  const fields = [...disciplineAttackFields(actor, weapon)];
+  const fields = [...disciplineAttackFields(actor, weapon), ...spurAttackFields(actor, weapon)];
   if (modes.length > 1) {
     fields.push({
       type: "select", name: "fireMode", label: t("WCA.Dialog.FireMode"), value: "single",
@@ -482,6 +489,9 @@ export async function startAttack({ actor, item, token = null, targets = null, s
     rounds = fire.rounds === "magazine" ? ammo.value : fire.rounds;
     if (ammo.value < rounds) return ui.notifications.warn(t("WCA.Notify.NotEnoughAmmo", { weapon: item.name, n: rounds, value: ammo.value })), null;
   }
+
+  // Spur Claws: 1 Rage, or nothing if an earlier use hasn't hit yet.
+  await paySpur(actor, weapon, opts.fields, notes);
 
   const parts = [...pool.parts];
   if (fire.dice) parts.push({ label: t(`WCA.Fire.${fireMode}`), value: fire.dice });
@@ -933,7 +943,7 @@ async function defend(message, kind, { skipDialog = false } = {}) {
     difficulty: clampDifficulty(baseDifficulty + pool.diffBonus),
     allowWillpower: true,
     willpowerAvailable: willpowerAvailable(actor),
-    notes: [t("WCA.Dialog.MultipleActionsHint"), ...areaMods.map(m => t("WCA.Dialog.AreaMod", { label: m.label, value: m.value }))],
+    notes: [t("WCA.Dialog.MultipleActionsHint"), ...diffModNotes(pool), ...areaMods.map(m => t("WCA.Dialog.AreaMod", { label: m.label, value: m.value }))],
     skip: skipDialog
   });
   if (!opts) return;
@@ -960,6 +970,7 @@ async function defend(message, kind, { skipDialog = false } = {}) {
   const net = Math.max(0, attackSuccesses - defenseSuccesses);
 
   state.defense = { kind, parts, dice, difficulty, result, net };
+  state.notes = [...(state.notes ?? []), ...diffModNotes(pool).map(n => `${actor.name}: ${n}`)];
   if (state.area) return finishAreaDefense(message, state, defenseSuccesses, roll);
   if (net > 0) state.step = "damage";
   else {
@@ -1031,6 +1042,8 @@ async function rollDamage(message, { skipDialog = false } = {}) {
   }
 
   successes = multiplied(state, successes, damageNotes);
+  // This step is only reached after a hit. With no target yet, the soak step does it.
+  await landSpur(state, refActor(state.target), damageNotes);
   state.damage = { parts, dice, difficulty, result, successes, minApplied, poolRaised: dice > rawDice, notes: damageNotes };
   state.step = "soak";
 
@@ -1141,6 +1154,7 @@ async function rollSoak(message, { skipDialog = false } = {}) {
   const soaked = result.total;
 
   const notes = [...plan.notes];
+  await landSpur(state, actor, notes);
   // V20 p. 274: armor is destroyed when one attack's rolled damage is at least twice its rating.
   // Not done automatically: the card gets a button so the GM or the wearer confirms it.
   state.armorBreak = [];
@@ -1196,7 +1210,9 @@ async function skipSoak(message) {
   const actor = state.target ? refActor(state.target) : null;
   applySilver(state, actor);
   const type = currentType(state);
-  state.soak = { skipped: true, type, typeIn: type, notes: [] };
+  const soakNotes = [];
+  await landSpur(state, actor, soakNotes);
+  state.soak = { skipped: true, type, typeIn: type, notes: soakNotes };
   state.wounds = computeWounds(state, actor, 0, type);
   tenebrousCheck(state, actor, !!state.burn);
   state.step = state.wounds.levels > 0 ? "apply" : "done";
@@ -1346,6 +1362,7 @@ export async function rerollStep(message, key) {
     dice: old.dice, difficulty: old.difficulty.final, kind,
     willpower: !!old.result.willpower, autoSuccesses: old.result.autoSuccesses ?? 0
   });
+  if (key === "attack" || key === "defense") await takeBackSpur(state);
   state[key] = { ...old, result };
   for (const later of def.later) state[later] = null;
   state.undone = null;
@@ -1473,4 +1490,4 @@ export function onRenderChatMessage(message, html) {
   }
 }
 
-setSocketHandlers({ updateCard: gmUpdateCard, updateAreaCard: gmUpdateAreaCard, autoSoak: gmAutoSoak, rageOnHurt });
+setSocketHandlers({ updateCard: gmUpdateCard, updateAreaCard: gmUpdateAreaCard, autoSoak: gmAutoSoak, rageOnHurt, setSpur });

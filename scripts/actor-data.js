@@ -4,7 +4,7 @@
  */
 
 import { MODULE_ID, NATURAL_AGG_FORMS } from "./config.js";
-import { giftIgnoresPain, giftFireLethal, giftSoakParts, giftDamageParts } from "./gifts.js";
+import { giftIgnoresPain, giftFireLethal, giftSoakParts, giftDamageParts, giftDifficultyMods, spurMods } from "./gifts.js";
 import { charmSoakParts } from "./charms.js";
 import { obtenebrationRating } from "./obtenebration.js";
 
@@ -187,12 +187,15 @@ function tentacleAttribute(actor, key) {
 
 /** Attack pool parts for a weapon: attribute + ability + accuracy + wound penalty. Spirits roll Willpower, with no ability. */
 export function attackPool(actor, weapon) {
+  // Named difficulty changes (Razor Claws, Spur Claws stuck in the attacker): already counted in baseDifficulty.
+  const diffMods = [...giftDifficultyMods(actor, weapon), ...spurMods(actor)];
+  const modTotal = sumParts(diffMods);
   if (isSpirit(actor)) {
     const key = actor.system.advantages?.[weapon.attack.attribute] ? weapon.attack.attribute : "willpower";
     const trait = spiritTrait(actor, key);
     const parts = [{ label: trait.label, value: trait.value }];
     if (weapon.attack.accuracy) parts.push({ label: game.i18n.localize("WCA.Card.Accuracy"), value: weapon.attack.accuracy });
-    return { parts, baseDifficulty: weapon.difficultyVaries ? 6 : weapon.difficulty, diffBonus: 0, autoSuccesses: 0 };
+    return { parts, baseDifficulty: (weapon.difficultyVaries ? 6 : weapon.difficulty) + modTotal, diffBonus: modTotal, diffMods, autoSuccesses: 0 };
   }
   const attr = (weapon.tentacle && tentacleAttribute(actor, weapon.attack.attribute)) || getAttribute(actor, weapon.attack.attribute);
   const abil = getAbility(actor, weapon.attack.ability, weapon.attack.secondaryabilityid);
@@ -210,11 +213,12 @@ export function attackPool(actor, weapon) {
 
   // difficulty modifiers from Bonus items, as the system applies them before opening its weapon dialog
   const diffBonus = sumBonuses(actor, "attribute_diff", [weapon.attack.attribute])
-    + sumBonuses(actor, "ability_diff", abilityKeys(weapon.attack.ability));
+    + sumBonuses(actor, "ability_diff", abilityKeys(weapon.attack.ability))
+    + modTotal;
   const autoSuccesses = sumBonuses(actor, "attribute_auto_buff", [weapon.attack.attribute]);
   const baseDifficulty = weapon.difficultyVaries ? 6 : weapon.difficulty;
 
-  return { parts, baseDifficulty: baseDifficulty + diffBonus, diffBonus, autoSuccesses };
+  return { parts, baseDifficulty: baseDifficulty + diffBonus, diffBonus, diffMods, autoSuccesses };
 }
 
 /** The trait behind a weapon's damage (Rage for a spirit's Strength). */
@@ -269,9 +273,11 @@ function woundPart(actor) {
  * @param {"dodge"|"blockBrawl"|"blockMelee"} kind
  */
 export function defensePool(actor, kind) {
+  const diffMods = spurMods(actor);
+  const modTotal = sumParts(diffMods);
   if (isSpirit(actor)) {
     const trait = spiritTrait(actor, "willpower");
-    return { parts: [{ label: trait.label, value: trait.value }], diffBonus: 0, autoSuccesses: 0 };
+    return { parts: [{ label: trait.label, value: trait.value }], diffBonus: modTotal, diffMods, autoSuccesses: 0 };
   }
   const dex = getAttribute(actor, "dexterity");
   let abilityKey = "brawl";
@@ -283,9 +289,9 @@ export function defensePool(actor, kind) {
   const cel = celerityDice(actor);
   if (cel) parts.push({ label: game.i18n.localize("WCA.Disc.Celerity"), value: cel });
   parts.push(...woundPart(actor));
-  const diffBonus = sumBonuses(actor, "attribute_diff", ["dexterity"]) + sumBonuses(actor, "ability_diff", abilityKeys(abilityKey));
+  const diffBonus = sumBonuses(actor, "attribute_diff", ["dexterity"]) + sumBonuses(actor, "ability_diff", abilityKeys(abilityKey)) + modTotal;
   const autoSuccesses = sumBonuses(actor, "attribute_auto_buff", ["dexterity"]);
-  return { parts, diffBonus, autoSuccesses };
+  return { parts, diffBonus, diffMods, autoSuccesses };
 }
 
 /* -------------------------------------------- */
