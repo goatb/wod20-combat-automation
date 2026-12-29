@@ -1,4 +1,4 @@
-import { MODULE_ID, WEAPON_TYPES, escapeHTML as esc } from "./config.js";
+import { MODULE_ID, WEAPON_TYPES, escapeHTML as esc, successText } from "./config.js";
 import { disciplineRating, getAttribute, getAbility, potence, spendWillpower, willpowerAvailable, damageTypeLabel } from "./actor-data.js";
 import { hasBlood, spendBlood, recalcTotals } from "./blood.js";
 import { rollPool } from "./dice.js";
@@ -350,7 +350,7 @@ export async function extendWingClaws(actor, token) {
   const ok = result.total > 0;
   if (ok) await actor.setFlag(MODULE_ID, "horridForm", { ...f, claws: true });
   const faces = (result.dice ?? []).map(d => `<span class="wca-die">${d.value ?? d}</span>`).join(" ");
-  const text = t(ok ? "WCA.DiscCombat.WingsOut" : "WCA.DiscCombat.WingsFailed", { name: esc(actor.name), dice, n: Math.max(0, result.total) });
+  const text = t(ok ? "WCA.DiscCombat.WingsOut" : "WCA.DiscCombat.WingsFailed", { name: esc(actor.name), dice, successes: successText(Math.max(0, result.total)) });
   const extra = roll ? { rolls: [roll] } : {};
   if (roll && !game.dice3d) extra.sound = CONFIG.sounds?.dice;
   return postNote(actor, token, `${text}<br>${faces}`, extra);

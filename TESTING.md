@@ -252,3 +252,51 @@ Place 3 unlinked tokens of one NPC actor and start a combat with them.
 - [ ] Import fetishes, rites, fomori again: "Fomori (Book of the Wyrm): 15 imported (15 old copies replaced)", still 40/53/15.
 - [ ] Open Enticer and War Wolf: no "Set sheet type" prompt; Attributes, Abilities, powers and natural weapons show; War Wolf has Rage 8.
 - [ ] Stepping sideways with one success says "1 success".
+
+## 0.15.0 (V20 combat disciplines)
+Use a test vampire with blood 10, Willpower 5, per-turn limit 3, Strength 3, Dexterity 3, Stamina 3, Appearance 3, Athletics 2, Medicine 2, and a mortal and a werewolf (Homid breed) to hit. Add discipline items from the Vampire Disciplines folder and set their ratings.
+
+### Feral Claws (Protean 2)
+- [ ] Protean 1: no Feral Claws in the HUD weapon picker and no paw button. Protean 2: both appear.
+- [ ] Attack with Feral Claws: blood 10 → 9, card notes "1 blood, the claws are out for the scene", damage Strength + 1 aggravated (+ Potence dice if any).
+- [ ] Attack again on the same scene: no blood spent, "already out this scene".
+- [ ] Against the werewolf in Crinos: the soak pool has Stamina. In Homid (breed form): no Stamina, as for any aggravated hit.
+- [ ] Paw button: "retracts the Feral Claws". Next attack pays 1 blood again. Paw button with claws in: grows them (1 blood, chat note).
+- [ ] Grow them in a combat, delete the combat: the paw button is off again.
+- [ ] A vampire with a weapon item named "Feral Claws" on the sheet: only one Feral Claws in the picker; using it costs 1 blood the first time.
+
+### Tongue of the Asp (Serpentis 2)
+- [ ] Tongue of the Asp in the picker: Dexterity + Brawl at difficulty 6, Strength aggravated; card note about drinking next turn. No blood spent.
+
+### Skin of the Adder (Serpentis 3)
+- [ ] Dragon button: blood −1, Willpower −1, Appearance shows 1 on the sheet, chat note. With no Willpower: warning, nothing spent.
+- [ ] Hit the vampire with a natural aggravated weapon (Bite): soak dialog difficulty 5, pool has Stamina, notes for both. With "Fire or sunlight" ticked: no Stamina.
+- [ ] Hit it with a lethal knife: soak difficulty 5.
+- [ ] The vampire's own Bite: damage +1, note on the card.
+- [ ] Dragon button again: Appearance back to 3, soak difficulty back to 6.
+
+### Baal's Caress (Quietus 4)
+- [ ] Skull button on: chat note, no blood spent. Knife attack card: damage type Aggravated, note "1 blood is used if it hits".
+- [ ] Hit, Roll damage: blood −1, note "1 blood used". Reroll the damage (right-click): no more blood.
+- [ ] Miss (or a dodge that takes all successes): no blood spent.
+- [ ] Blood 0: Roll damage gives "no blood left, so the hit does lethal damage"; the soak is lethal.
+- [ ] Club (bashing): stays bashing, no note. Tick **Edged** on the club's sheet: now aggravated. Feral Claws: no Baal note and only their own blood point.
+- [ ] Skull button off: knife back to lethal.
+
+### Taste of Death (Quietus 5)
+- [ ] Taste of Death in the picker: attack dialog shows Stamina + Athletics at difficulty 6, a range field ("range 30 ft / 9 m" for Strength 3, Potence 0) and the blood field.
+- [ ] Spit 3: blood −3, damage pool 6 dice (+ extra successes), no Strength or Potence part, aggravated.
+- [ ] In combat with 1 blood already spent this turn, spit 3: the per-turn limit asks; No cancels the attack with nothing spent.
+- [ ] Shift-click: 1 blood, 2 dice.
+
+### Horrid Form and Chiropteran Marauder (Vicissitude 4 / 6)
+- [ ] Vicissitude 4: spider button, dialog offers Horrid Form (2 blood) only. Take it: blood −2; sheet shows Strength/Dexterity/Stamina +3 and Charisma/Manipulation/Appearance 0 (Bonus items named "Horrid Form: …").
+- [ ] Brawl attack (fist, claws): damage +1 with a note. Knife: no +1.
+- [ ] Spider button → End the form: Bonus items gone, every Attribute exactly as before (check one with a blood buff on as well).
+- [ ] Same on an unlinked (generic enemy) token: totals go up and come back exactly.
+- [ ] Vicissitude 6: dialog also offers Chiropteran Marauder (3 blood). After it: no Wing claws in the picker until **Extend wing claws** succeeds (Strength 6 + Medicine 2 = 8 dice at 6, chat card with dice). Then Wing claws: Strength + 2 aggravated, no +1 brawl bonus.
+- [ ] End the Marauder: Wing claws gone from the picker, Attributes back.
+
+### Unchanged
+- [ ] A vampire without these disciplines: no new HUD buttons; knife, Potence, Celerity and Fortitude attacks and soaks are as before.
+- [ ] No console errors on Foundry v12 for any of the above.

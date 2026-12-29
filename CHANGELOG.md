@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.0
+- V20 combat disciplines: Feral Claws, Tongue of the Asp, Skin of the Adder, Baal's Caress, Taste of Death, Horrid Form and Chiropteran Marauder (wing claws). See the README's "Combat disciplines (V20)".
+- Discipline weapons (Feral Claws, Tongue of the Asp, Taste of Death, Wing claws) are listed in the weapon picker when the discipline rating is high enough, without being added to the sheet.
+- New token HUD buttons for vampires: Feral Claws (paw), Baal's Caress (skull), Skin of the Adder (dragon), Horrid Form / Chiropteran Marauder (spider).
+- Melee weapon sheets have an **Edged** box, used by Baal's Caress.
+- Node tests in `tests/` (`node --test`), including a check that the scripts use no Foundry v13-only functions.
+
 ## 0.14.5
 - Imported fomori get the "general" sheet type, so the system no longer asks for one when you open them, and their powers section is switched on. Run the import again to update the ones you have.
 - The import notification no longer calls fomori "spirits".

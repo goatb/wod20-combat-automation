@@ -542,6 +542,6 @@
   "WCA.DiscCombat.FormItem": "{form}: {attr} {value}",
   "WCA.DiscCombat.FormTooltip": "Horrid Form / Chiropteran Marauder",
   "WCA.DiscCombat.FormTooltipOn": "Vicissitude form is on: end it or extend the wing claws",
-  "WCA.DiscCombat.WingsOut": "{name} extends the wing claws (Strength + Medicine, {dice} dice, difficulty 6: {n} successes). Wing claws are in the weapon picker.",
+  "WCA.DiscCombat.WingsOut": "{name} extends the wing claws (Strength + Medicine, {dice} dice, difficulty 6: {successes}). Wing claws are in the weapon picker.",
   "WCA.DiscCombat.WingsFailed": "{name} fails to extend the wing claws (Strength + Medicine, {dice} dice, difficulty 6)."
 }

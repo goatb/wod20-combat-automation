@@ -225,7 +225,8 @@ export function install() {
     combat: null,
     combats: new Collection(),
     messages,
-    dice3d: null
+    dice3d: null,
+    system: { id: "worldofdarkness" }
   };
   globalThis.ui = {
     notifications: {
